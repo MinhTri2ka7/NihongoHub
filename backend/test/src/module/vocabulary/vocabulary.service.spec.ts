@@ -41,7 +41,9 @@ describe('VocabularyService', () => {
     };
     const service = new VocabularyService(repository as never);
 
-    await expect(service.listTopics('learner-id', 'bad-cursor')).rejects.toMatchObject({
+    await expect(
+      service.listTopics('learner-id', 'bad-cursor'),
+    ).rejects.toMatchObject({
       status: 400,
       response: expect.objectContaining({ errorCode: 'BAD_REQUEST' }),
     });

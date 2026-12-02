@@ -83,7 +83,10 @@ export class VocabularyTopicPageDto {
   @ApiProperty()
   hasMore!: boolean;
 
-  @ApiProperty({ nullable: true, example: 'eyJ2IjoxLCJraW5kIjoidG9waWMiLC4uLn0' })
+  @ApiProperty({
+    nullable: true,
+    example: 'eyJ2IjoxLCJraW5kIjoidG9waWMiLC4uLn0',
+  })
   nextCursor!: string | null;
 }
 
@@ -97,7 +100,10 @@ export class VocabularyPracticeStagePageDto {
   @ApiProperty()
   hasMore!: boolean;
 
-  @ApiProperty({ nullable: true, example: 'eyJ2IjoxLCJraW5kIjoic3RhZ2UiLC4uLn0' })
+  @ApiProperty({
+    nullable: true,
+    example: 'eyJ2IjoxLCJraW5kIjoic3RhZ2UiLC4uLn0',
+  })
   nextCursor!: string | null;
 }
 
@@ -106,8 +112,7 @@ export class VocabularyTopicDetailDto extends VocabularyTopicDto {
   stages!: VocabularyPracticeStagePageDto;
 }
 
-export class VocabularyTopicListResponseDto extends VocabularyTopicPageDto {
-}
+export class VocabularyTopicListResponseDto extends VocabularyTopicPageDto {}
 
 export class VocabularyTopicEnrollmentDto {
   @ApiProperty()

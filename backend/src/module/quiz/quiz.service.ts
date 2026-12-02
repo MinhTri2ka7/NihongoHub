@@ -1,13 +1,19 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ErrorCode } from '../../common/errors/error-code.js';
 import { QuizRepository } from './quiz.repository.js';
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ANSWER_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 function toAnswerLabel(value: string): (typeof ANSWER_LABELS)[number] {
   const answer = ANSWER_LABELS.find((label) => label === value);
-  if (!answer) throw new Error('Quiz question contains an invalid answer label');
+  if (!answer)
+    throw new Error('Quiz question contains an invalid answer label');
   return answer;
 }
 

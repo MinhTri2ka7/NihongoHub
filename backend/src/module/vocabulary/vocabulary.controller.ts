@@ -58,7 +58,8 @@ export class VocabularyController {
   @Get('quizzes')
   @ApiOperation({
     summary: 'List published vocabulary quizzes',
-    description: 'Returns published vocabulary quiz metadata and word counts, without learner progress.',
+    description:
+      'Returns published vocabulary quiz metadata and word counts, without learner progress.',
   })
   @ApiOkResponse({ type: VocabularyQuizListDto })
   @ApiUnauthorizedResponse({
@@ -72,16 +73,27 @@ export class VocabularyController {
   @Get('quizzes/:quizId/words')
   @ApiOperation({
     summary: 'Get words for a published vocabulary quiz',
-    description: 'Returns the quiz word list in stable order. Learning progress is managed by the frontend.',
+    description:
+      'Returns the quiz word list in stable order. Learning progress is managed by the frontend.',
   })
-  @ApiParam({ name: 'quizId', format: 'uuid', description: 'Published vocabulary quiz ID.' })
+  @ApiParam({
+    name: 'quizId',
+    format: 'uuid',
+    description: 'Published vocabulary quiz ID.',
+  })
   @ApiOkResponse({ type: VocabularyQuizWordsDto })
-  @ApiBadRequestResponse({ description: 'The quiz ID is invalid.', schema: errorResponseSchema })
+  @ApiBadRequestResponse({
+    description: 'The quiz ID is invalid.',
+    schema: errorResponseSchema,
+  })
   @ApiUnauthorizedResponse({
     description: 'The access token is missing, invalid, expired, or revoked.',
     schema: errorResponseSchema,
   })
-  @ApiNotFoundResponse({ description: 'The published vocabulary quiz was not found.', schema: errorResponseSchema })
+  @ApiNotFoundResponse({
+    description: 'The published vocabulary quiz was not found.',
+    schema: errorResponseSchema,
+  })
   getPublishedVocabularyQuizWords(@Param('quizId') quizId: string) {
     return this.vocabulary.getPublishedVocabularyQuizWords(quizId);
   }
@@ -92,9 +104,16 @@ export class VocabularyController {
     description:
       'Returns up to 20 topics in display order. Pass nextCursor as cursor to get the next page.',
   })
-  @ApiQuery({ name: 'cursor', required: false, description: 'Cursor returned by the previous page.' })
+  @ApiQuery({
+    name: 'cursor',
+    required: false,
+    description: 'Cursor returned by the previous page.',
+  })
   @ApiOkResponse({ type: VocabularyTopicListResponseDto })
-  @ApiBadRequestResponse({ description: 'The pagination cursor is invalid.', schema: errorResponseSchema })
+  @ApiBadRequestResponse({
+    description: 'The pagination cursor is invalid.',
+    schema: errorResponseSchema,
+  })
   @ApiUnauthorizedResponse({
     description: 'The access token is missing, invalid, expired, or revoked.',
     schema: errorResponseSchema,
@@ -117,9 +136,16 @@ export class VocabularyController {
     description: 'The topic slug.',
     example: 'greetings',
   })
-  @ApiQuery({ name: 'cursor', required: false, description: 'Stage cursor returned by the previous page.' })
+  @ApiQuery({
+    name: 'cursor',
+    required: false,
+    description: 'Stage cursor returned by the previous page.',
+  })
   @ApiOkResponse({ type: VocabularyTopicDetailDto })
-  @ApiBadRequestResponse({ description: 'The pagination cursor is invalid.', schema: errorResponseSchema })
+  @ApiBadRequestResponse({
+    description: 'The pagination cursor is invalid.',
+    schema: errorResponseSchema,
+  })
   @ApiUnauthorizedResponse({
     description: 'The access token is missing, invalid, expired, or revoked.',
     schema: errorResponseSchema,

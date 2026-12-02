@@ -32,7 +32,6 @@ describe('AuthService registration', () => {
     expect(totpGenerate.generateCode).not.toHaveBeenCalled();
     expect(email.sendVerifyEmailCode).not.toHaveBeenCalled();
   });
-
 });
 
 describe('AuthService verify registration', () => {

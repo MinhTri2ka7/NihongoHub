@@ -21,7 +21,9 @@ export class QuizRepository {
       })
       .from(quizzes)
       .leftJoin(quizQuestions, eq(quizQuestions.quizId, quizzes.id))
-      .where(and(eq(quizzes.quizType, 'custom'), eq(quizzes.status, 'published')))
+      .where(
+        and(eq(quizzes.quizType, 'custom'), eq(quizzes.status, 'published')),
+      )
       .groupBy(quizzes.id)
       .orderBy(asc(quizzes.createdAt), asc(quizzes.id));
   }
@@ -30,7 +32,13 @@ export class QuizRepository {
     return this.db
       .select({ id: quizzes.id })
       .from(quizzes)
-      .where(and(eq(quizzes.id, id), eq(quizzes.quizType, 'custom'), eq(quizzes.status, 'published')))
+      .where(
+        and(
+          eq(quizzes.id, id),
+          eq(quizzes.quizType, 'custom'),
+          eq(quizzes.status, 'published'),
+        ),
+      )
       .limit(1);
   }
 

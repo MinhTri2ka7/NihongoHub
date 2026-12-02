@@ -13,7 +13,11 @@ export class VocabularyQuizDto {
   @ApiProperty({ nullable: true })
   category!: string | null;
 
-  @ApiProperty({ type: [String], enum: ['N1', 'N2', 'N3', 'N4', 'N5'], example: ['N4', 'N5'] })
+  @ApiProperty({
+    type: [String],
+    enum: ['N1', 'N2', 'N3', 'N4', 'N5'],
+    example: ['N4', 'N5'],
+  })
   levels!: string[];
 
   @ApiProperty({ minimum: 0 })

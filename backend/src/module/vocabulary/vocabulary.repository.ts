@@ -43,7 +43,12 @@ export class VocabularyRepository {
       })
       .from(quizzes)
       .leftJoin(vocabularyWords, eq(vocabularyWords.quizId, quizzes.id))
-      .where(and(eq(quizzes.quizType, 'vocabulary'), eq(quizzes.status, 'published')))
+      .where(
+        and(
+          eq(quizzes.quizType, 'vocabulary'),
+          eq(quizzes.status, 'published'),
+        ),
+      )
       .groupBy(quizzes.id)
       .orderBy(asc(quizzes.createdAt), asc(quizzes.id));
   }
@@ -52,7 +57,13 @@ export class VocabularyRepository {
     return this.db
       .select({ id: quizzes.id })
       .from(quizzes)
-      .where(and(eq(quizzes.id, id), eq(quizzes.quizType, 'vocabulary'), eq(quizzes.status, 'published')))
+      .where(
+        and(
+          eq(quizzes.id, id),
+          eq(quizzes.quizType, 'vocabulary'),
+          eq(quizzes.status, 'published'),
+        ),
+      )
       .limit(1);
   }
 

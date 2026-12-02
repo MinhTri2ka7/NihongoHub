@@ -38,9 +38,6 @@ export const quizQuestions = pgTable(
       'quiz_questions_correct_answer_check',
       sql`${table.correctAnswer} IN ('A', 'B', 'C', 'D')`,
     ),
-    check(
-      'quiz_questions_order_check',
-      sql`${table.questionOrder} > 0`,
-    ),
+    check('quiz_questions_order_check', sql`${table.questionOrder} > 0`),
   ],
 );

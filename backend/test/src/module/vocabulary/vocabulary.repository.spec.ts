@@ -9,7 +9,9 @@ describe('VocabularyRepository query construction', () => {
   );
 
   it('scopes topic totals to the learner and orders topics for display', () => {
-    const query = repository.findTopicsWithProgress('learner-id', null, 21).toSQL();
+    const query = repository
+      .findTopicsWithProgress('learner-id', null, 21)
+      .toSQL();
 
     expect(query.sql).toContain('count(distinct');
     expect(query.sql).toContain('"user_word_progress"."user_id"');

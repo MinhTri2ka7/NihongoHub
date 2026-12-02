@@ -13,7 +13,8 @@ import { VOCABULARY_LEVELS } from './dto/vocabulary-topic.dto.js';
 import { VocabularyRepository } from './vocabulary.repository.js';
 
 const VOCABULARY_PAGE_SIZE = 20;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type TopicCursor = { orderIndex: number; id: string };
 type StageCursor = { stageNumber: number; id: string };
@@ -43,8 +44,11 @@ function decodeCursor<T extends TopicCursor | StageCursor>(
 ): T | null {
   if (value === undefined) return null;
   try {
-    if (value.length > 512 || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error();
-    const parsed: unknown = JSON.parse(Buffer.from(value, 'base64url').toString());
+    if (value.length > 512 || !/^[A-Za-z0-9_-]+$/.test(value))
+      throw new Error();
+    const parsed: unknown = JSON.parse(
+      Buffer.from(value, 'base64url').toString(),
+    );
     if (
       typeof parsed !== 'object' ||
       parsed === null ||
@@ -54,7 +58,8 @@ function decodeCursor<T extends TopicCursor | StageCursor>(
       !('id' in parsed) ||
       parsed.version !== 1 ||
       parsed.kind !== kind ||
-      (scope !== undefined && (!('scope' in parsed) || parsed.scope !== scope)) ||
+      (scope !== undefined &&
+        (!('scope' in parsed) || parsed.scope !== scope)) ||
       !Number.isSafeInteger(parsed.position) ||
       !UUID_PATTERN.test(String(parsed.id)) ||
       Object.keys(parsed).length !== (scope === undefined ? 4 : 5)
@@ -106,7 +111,11 @@ export class VocabularyService {
   }
 
   async listTopics(userId: string, cursorValue?: string) {
-    const cursor = decodeCursor<TopicCursor>(cursorValue, 'topics', 'orderIndex');
+    const cursor = decodeCursor<TopicCursor>(
+      cursorValue,
+      'topics',
+      'orderIndex',
+    );
     const rows = await this.repository.findTopicsWithProgress(
       userId,
       cursor,

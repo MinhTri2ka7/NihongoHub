@@ -10,7 +10,10 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard.js';
-import { CustomQuizListDto, CustomQuizQuestionsDto } from './dto/custom-quiz.dto.js';
+import {
+  CustomQuizListDto,
+  CustomQuizQuestionsDto,
+} from './dto/custom-quiz.dto.js';
 import { QuizService } from './quiz.service.js';
 
 const errorResponseSchema = {
@@ -37,7 +40,10 @@ export class QuizController {
     description: 'Returns published A–D quizzes with their question counts.',
   })
   @ApiOkResponse({ type: CustomQuizListDto })
-  @ApiUnauthorizedResponse({ description: 'The access token is missing, invalid, expired, or revoked.', schema: errorResponseSchema })
+  @ApiUnauthorizedResponse({
+    description: 'The access token is missing, invalid, expired, or revoked.',
+    schema: errorResponseSchema,
+  })
   listPublishedCustomQuizzes() {
     return this.quiz.listPublishedCustomQuizzes();
   }
@@ -45,13 +51,27 @@ export class QuizController {
   @Get(':quizId/questions')
   @ApiOperation({
     summary: 'Get all questions for a published custom quiz',
-    description: 'Returns every question in display order, including the correct answer for frontend grading.',
+    description:
+      'Returns every question in display order, including the correct answer for frontend grading.',
   })
-  @ApiParam({ name: 'quizId', format: 'uuid', description: 'Published custom quiz ID.' })
+  @ApiParam({
+    name: 'quizId',
+    format: 'uuid',
+    description: 'Published custom quiz ID.',
+  })
   @ApiOkResponse({ type: CustomQuizQuestionsDto })
-  @ApiBadRequestResponse({ description: 'The quiz ID is invalid.', schema: errorResponseSchema })
-  @ApiUnauthorizedResponse({ description: 'The access token is missing, invalid, expired, or revoked.', schema: errorResponseSchema })
-  @ApiNotFoundResponse({ description: 'The published custom quiz was not found.', schema: errorResponseSchema })
+  @ApiBadRequestResponse({
+    description: 'The quiz ID is invalid.',
+    schema: errorResponseSchema,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'The access token is missing, invalid, expired, or revoked.',
+    schema: errorResponseSchema,
+  })
+  @ApiNotFoundResponse({
+    description: 'The published custom quiz was not found.',
+    schema: errorResponseSchema,
+  })
   getPublishedCustomQuizQuestions(@Param('quizId') quizId: string) {
     return this.quiz.getPublishedCustomQuizQuestions(quizId);
   }

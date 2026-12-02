@@ -1,0 +1,1383 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "1caa688b-2566-4c13-951c-ff64bd9b4056",
+  "prevIds": [
+    "da2e6596-d162-49a1-804f-57a1d0426a2f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|tbl|public.lesson_words",
+        "n|tbl|public.lesson_words",
+        "e|tbl|public.lesson_words",
+        "n|rel|public.lesson_words",
+        "n|type|public.lesson_words",
+        "n|rel|public.lesson_words_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_lesson_progress"
+      ],
+      "writes": [
+        "s|tbl|public.user_lesson_progress",
+        "n|tbl|public.user_lesson_progress",
+        "e|tbl|public.user_lesson_progress",
+        "n|rel|public.user_lesson_progress",
+        "n|type|public.user_lesson_progress",
+        "n|rel|public.user_lesson_progress_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_lessons"
+      ],
+      "writes": [
+        "s|tbl|public.vocabulary_lessons",
+        "n|tbl|public.vocabulary_lessons",
+        "e|tbl|public.vocabulary_lessons",
+        "n|rel|public.vocabulary_lessons",
+        "n|type|public.vocabulary_lessons",
+        "n|rel|public.vocabulary_lessons_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_topics"
+      ],
+      "writes": [
+        "s|tbl|public.vocabulary_topics",
+        "n|tbl|public.vocabulary_topics",
+        "e|tbl|public.vocabulary_topics",
+        "n|rel|public.vocabulary_topics",
+        "n|type|public.vocabulary_topics",
+        "n|rel|public.vocabulary_topics_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_words"
+      ],
+      "writes": [
+        "s|fk|public.vocabulary_words.vocabulary_words_set_id_vocabulary_sets_id_fkey",
+        "n|fk|public.vocabulary_words.vocabulary_words_set_id_vocabulary_sets_id_fkey",
+        "e|fk|public.vocabulary_words.vocabulary_words_set_id_vocabulary_sets_id_fkey",
+        "n|con|public.vocabulary_words.vocabulary_words_set_id_vocabulary_sets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "e|col|public.vocabulary_words.set_id"
+      ]
+    },
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_sets"
+      ],
+      "writes": [
+        "s|tbl|public.vocabulary_sets",
+        "n|tbl|public.vocabulary_sets",
+        "e|tbl|public.vocabulary_sets",
+        "n|rel|public.vocabulary_sets",
+        "n|type|public.vocabulary_sets"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_words",
+        "vocabulary_words_set_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_words_set_created_idx",
+        "n|idx|public.vocabulary_words_set_created_idx",
+        "e|idx|public.vocabulary_words_set_created_idx",
+        "n|rel|public.vocabulary_words_set_created_idx"
+      ],
+      "reads": [
+        "e|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "e|col|public.vocabulary_words.set_id",
+        "e|col|public.vocabulary_words.created_at",
+        "e|col|public.vocabulary_words.id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_words",
+        "level"
+      ],
+      "writes": [
+        "s|col|public.vocabulary_words.level",
+        "n|col|public.vocabulary_words.level",
+        "e|col|public.vocabulary_words.level"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_words",
+        "set_id"
+      ],
+      "writes": [
+        "s|col|public.vocabulary_words.set_id",
+        "n|col|public.vocabulary_words.set_id",
+        "e|col|public.vocabulary_words.set_id"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "lesson_words",
+        "lesson_words_lesson_order_unique"
+      ],
+      "writes": [
+        "s|idx|public.lesson_words_lesson_order_unique",
+        "n|idx|public.lesson_words_lesson_order_unique",
+        "e|idx|public.lesson_words_lesson_order_unique",
+        "n|rel|public.lesson_words_lesson_order_unique"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|col|public.lesson_words.lesson_id",
+        "n|col|public.lesson_words.order_index"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_lesson_progress",
+        "user_lesson_progress_user_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.user_lesson_progress_user_status_idx",
+        "n|idx|public.user_lesson_progress_user_status_idx",
+        "e|idx|public.user_lesson_progress_user_status_idx",
+        "n|rel|public.user_lesson_progress_user_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.user_lesson_progress",
+        "n|sch|public",
+        "n|col|public.user_lesson_progress.user_id",
+        "n|col|public.user_lesson_progress.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_lessons",
+        "vocabulary_lessons_topic_order_unique"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_lessons_topic_order_unique",
+        "n|idx|public.vocabulary_lessons_topic_order_unique",
+        "e|idx|public.vocabulary_lessons_topic_order_unique",
+        "n|rel|public.vocabulary_lessons_topic_order_unique"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.vocabulary_lessons.topic_id",
+        "n|col|public.vocabulary_lessons.order_index"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_lessons",
+        "vocabulary_lessons_topic_level_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_lessons_topic_level_order_idx",
+        "n|idx|public.vocabulary_lessons_topic_level_order_idx",
+        "e|idx|public.vocabulary_lessons_topic_level_order_idx",
+        "n|rel|public.vocabulary_lessons_topic_level_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.vocabulary_lessons.topic_id",
+        "n|col|public.vocabulary_lessons.level",
+        "n|col|public.vocabulary_lessons.order_index"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_topics",
+        "vocabulary_topics_slug_unique"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_topics_slug_unique",
+        "n|idx|public.vocabulary_topics_slug_unique",
+        "e|idx|public.vocabulary_topics_slug_unique",
+        "n|rel|public.vocabulary_topics_slug_unique"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public",
+        "n|col|public.vocabulary_topics.slug"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_topics",
+        "vocabulary_topics_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_topics_order_idx",
+        "n|idx|public.vocabulary_topics_order_idx",
+        "e|idx|public.vocabulary_topics_order_idx",
+        "n|rel|public.vocabulary_topics_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public",
+        "n|col|public.vocabulary_topics.order_index",
+        "n|col|public.vocabulary_topics.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_words",
+        "vocabulary_words_level_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_words_level_idx",
+        "n|idx|public.vocabulary_words_level_idx",
+        "e|idx|public.vocabulary_words_level_idx",
+        "n|rel|public.vocabulary_words_level_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.level",
+        "n|col|public.vocabulary_words.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "n|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "e|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "n|con|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.lesson_words.lesson_id",
+        "n|col|public.vocabulary_lessons.id",
+        "e|uniqueness|public.vocabulary_lessons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "n|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "e|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "n|con|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.lesson_words.word_id",
+        "n|col|public.vocabulary_words.id",
+        "e|uniqueness|public.vocabulary_words.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_lesson_progress"
+      ],
+      "writes": [
+        "s|fk|public.user_lesson_progress.user_lesson_progress_user_id_users_id_fkey",
+        "n|fk|public.user_lesson_progress.user_lesson_progress_user_id_users_id_fkey",
+        "e|fk|public.user_lesson_progress.user_lesson_progress_user_id_users_id_fkey",
+        "n|con|public.user_lesson_progress.user_lesson_progress_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_lesson_progress",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.user_lesson_progress.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_lesson_progress"
+      ],
+      "writes": [
+        "s|fk|public.user_lesson_progress.user_lesson_progress_lesson_id_vocabulary_lessons_id_fkey",
+        "n|fk|public.user_lesson_progress.user_lesson_progress_lesson_id_vocabulary_lessons_id_fkey",
+        "e|fk|public.user_lesson_progress.user_lesson_progress_lesson_id_vocabulary_lessons_id_fkey",
+        "n|con|public.user_lesson_progress.user_lesson_progress_lesson_id_vocabulary_lessons_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_lesson_progress",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.user_lesson_progress.lesson_id",
+        "n|col|public.vocabulary_lessons.id",
+        "e|uniqueness|public.vocabulary_lessons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_lessons"
+      ],
+      "writes": [
+        "s|fk|public.vocabulary_lessons.vocabulary_lessons_topic_id_vocabulary_topics_id_fkey",
+        "n|fk|public.vocabulary_lessons.vocabulary_lessons_topic_id_vocabulary_topics_id_fkey",
+        "e|fk|public.vocabulary_lessons.vocabulary_lessons_topic_id_vocabulary_topics_id_fkey",
+        "n|con|public.vocabulary_lessons.vocabulary_lessons_topic_id_vocabulary_topics_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public",
+        "n|col|public.vocabulary_lessons.topic_id",
+        "n|col|public.vocabulary_topics.id",
+        "e|uniqueness|public.vocabulary_topics.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_words"
+      ],
+      "writes": [
+        "s|ck|public.vocabulary_words.vocabulary_words_level_check",
+        "n|ck|public.vocabulary_words.vocabulary_words_level_check",
+        "e|ck|public.vocabulary_words.vocabulary_words_level_check",
+        "n|con|public.vocabulary_words.vocabulary_words_level_check"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.level"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "lesson_words",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_lesson_progress",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "vocabulary_lessons",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "vocabulary_topics",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "word_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "order_index",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "lesson_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'in_progress'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "completed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "topic_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "order_index",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "slug",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "order_index",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_lesson_order_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lesson_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "user_lesson_progress_user_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "vocabulary_lessons_topic_order_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "topic_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "vocabulary_lessons_topic_level_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "topic_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "vocabulary_topics_slug_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "slug",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "vocabulary_topics_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_level_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "lesson_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_lessons",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_word_id_vocabulary_words_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "word_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_words",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "user_lesson_progress_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "user_lesson_progress_lesson_id_vocabulary_lessons_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "lesson_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_lessons",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "vocabulary_lessons_topic_id_vocabulary_topics_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "topic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_topics",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_pkey",
+        "columns": [
+          "lesson_id",
+          "word_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "user_lesson_progress_pkey",
+        "columns": [
+          "user_id",
+          "lesson_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "vocabulary_lessons_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "vocabulary_topics_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_order_check",
+        "value": "\"order_index\" BETWEEN 1 AND 10",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "user_lesson_progress_status_check",
+        "value": "\"status\" IN ('in_progress', 'completed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_lesson_progress",
+        "name": "user_lesson_progress_completed_at_check",
+        "value": "(\"status\" = 'completed' AND \"completed_at\" IS NOT NULL) OR (\"status\" = 'in_progress' AND \"completed_at\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "vocabulary_lessons_level_check",
+        "value": "\"level\" IN ('N1', 'N2', 'N3', 'N4', 'N5')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_level_check",
+        "value": "\"level\" IN ('N1', 'N2', 'N3', 'N4', 'N5')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"vocabulary_sets\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_sets\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_sets\",\"user_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_sets\",\"name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_sets\",\"description\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_sets\",\"level\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_sets\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_sets\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_words\",\"set_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"vocabulary_sets_user_created_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"vocabulary_words_set_created_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"vocabulary_sets\",\"vocabulary_sets_user_id_users_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"vocabulary_words\",\"vocabulary_words_set_id_vocabulary_sets_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"vocabulary_sets\",\"vocabulary_sets_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"vocabulary_sets\",\"vocabulary_sets_level_check\"]"
+    }
+  ]
+}

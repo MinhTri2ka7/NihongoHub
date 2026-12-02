@@ -1,2 +1,12 @@
 export { users } from './users.schema.js';
 export { refreshTokens } from './refresh-tokens.schema.js';
+export { quizzes } from './quizzes.schema.js';
+export { quizQuestions } from './quiz-questions.schema.js';
+export { quizAttempts } from './quiz-attempts.schema.js';
+export { vocabularyTopics } from './vocabulary-topics.schema.js';
+export { vocabularyLessons } from './vocabulary-lessons.schema.js';
+export { vocabularyWords } from './vocabulary-words.schema.js';
+export { lessonWords } from './lesson-words.schema.js';
+export { userWordProgress } from './user-word-progress.schema.js';
+export { userLessonProgress } from './user-lesson-progress.schema.js';
+export { userTopicEnrollments } from './user-topic-enrollments.schema.js';

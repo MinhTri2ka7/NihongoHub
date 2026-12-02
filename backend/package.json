@@ -74,14 +74,15 @@
   },
   "overrides": {
     "brace-expansion": "5.0.12",
+    "cross-spawn": "7.1.0",
     "fast-uri": "3.1.9",
     "source-map-js": "1.2.2",
     "vite": "8.2.4",
     "@nestjs/cli": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.9"
     },
     "@stryker-mutator/core": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.9"
     },
     "typed-rest-client": {
       "qs": "6.16.1"

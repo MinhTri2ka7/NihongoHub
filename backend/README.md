@@ -180,21 +180,23 @@ keep vulnerable transitive dependencies on reviewed patched versions:
 | Dependency | Pinned version | Scope |
 | ---------- | -------------- | ----- |
 | `brace-expansion` | `5.0.12` | Transitive glob handling |
+| `cross-spawn` | `7.1.0` | Transitive command spawning |
 | `fast-uri` | `3.1.9` | Transitive URI handling |
 | `source-map-js` | `1.2.2` | Build/test source maps |
 | `vite` | `8.2.4` | Vitest/Vite toolchain |
-| `minimatch` | `11.0.1` | Under `@nestjs/cli` and `@stryker-mutator/core` |
+| `minimatch` | `11.0.9` | Under `@nestjs/cli` and `@stryker-mutator/core` |
 | `qs` | `6.16.1` | Under `typed-rest-client` only |
 | `undici` | `6.29.1` | Under `@nestjs/mau` only |
 | `tmp` | `0.2.7` | Under `external-editor` only |
 
 These overrides are temporary security constraints, not application dependencies.
-The approved Stryker security fix replaces `minimatch@10.2.6` and the
-`typed-rest-client` copy of `qs@6.15.1` to address the five reported CVEs.
-Only `package.json`, `package-lock.json` and this README are in scope. Install
-with `npm install --ignore-scripts`, then verify `npm audit`, typecheck, unit and
-integration tests, lint, build and the mutation pilot. The `minimatch` major
-override requires the mutation pilot to confirm compatibility on Node.js 24.
+The Stryker security fix replaces `minimatch@10.2.6` and the `typed-rest-client`
+copy of `qs@6.15.1`. The later Trivy findings are addressed by pinning
+`cross-spawn@7.1.0` in both apps and raising the scoped backend `minimatch`
+override to `11.0.9`; the frontend lockfile already resolves `minimatch@11.0.9`.
+Install with `npm install --ignore-scripts`, then verify `npm audit`, typecheck,
+unit and integration tests, lint, build and the mutation pilot. The `minimatch`
+major override requires the mutation pilot to confirm compatibility on Node.js 24.
 
 Implemented and verified on Node.js 24: a clean `npm ci --ignore-scripts` and
 `npm audit` report zero vulnerabilities including development dependencies.
@@ -209,7 +211,7 @@ sequenceDiagram
     participant N as npm
     participant D as Dependency
     participant T as Kiểm tra
-    N->>D: Cài minimatch 11.0.1 và qs 6.16.1 theo override
+    N->>D: Cài cross-spawn 7.1.0, minimatch 11.0.9 và qs 6.16.1 theo override
     D-->>N: Cập nhật lockfile
     N->>T: Chạy audit, test, build và mutation test
     alt Tất cả kiểm tra đạt

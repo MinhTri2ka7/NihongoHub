@@ -37,6 +37,8 @@ Không đưa secret vào NEXT_PUBLIC hoặc dùng khóa JWT backend ở frontend
 
 Phiên bản chính xác tại [package.json](package.json) và [package-lock.json](package-lock.json): Axios 1.21.1, Next 16.4.6, React/React DOM 19.3.1, Zod 4.6.7, Zustand 5.1.0, server-only 0.0.1, TypeScript 5.9.3, ESLint 10.15.0, eslint-config-next 16.4.6, type Node 24/React 19 tương ứng. Không thêm UI kit, font CDN hoặc thư viện form.
 
+`cross-spawn` được khóa ở `7.1.0` qua npm override để nhận bản vá cho dependency bắc cầu.
+
 `src/types/web-platform.d.ts` bổ sung hai tên URLPattern mà Next 16.4 tham chiếu nhưng DOM TypeScript 5.9 chưa có, dựa trên type Node 24. ESNext lib cung cấp PromiseWithResolvers. Giữ strict và skipLibCheck false; không bỏ qua lỗi type thư viện.
 
 Next dev bổ sung block hướng dẫn framework vào AGENTS.md; giữ block này cùng quy tắc frontend. Các file sinh trong .next được gitignore.

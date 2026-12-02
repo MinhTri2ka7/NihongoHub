@@ -129,7 +129,7 @@ export function renderSummary(report) {
     '| --- | --- | --- | --- |',
     ...rows,
     '',
-    'Only the first 100 findings are listed here. Download trivy-security-report for all sanitized findings.',
+    'This summary lists up to 100 sanitized findings.',
     'Secret values and source snippets are omitted. This scans the checked-out tree, not Git history.',
     '',
   ].join('\n');

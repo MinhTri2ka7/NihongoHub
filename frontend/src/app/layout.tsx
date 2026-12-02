@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { AuthProvider } from '@/features/auth/components/auth-provider';
+import { AuthProvider } from '@/features/auth/providers/auth-provider';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {

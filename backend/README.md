@@ -39,7 +39,8 @@ only. See [configuration](src/config/README.md) for validated SMTP settings.
 Email is disabled by default in `.env.example`. Local configuration supplied by the
 user is stored only in the Git-ignored `.env.local`; no real email is sent at startup
 or in tests. `AUTH_EMAIL_VERIFICATION_KEY` is configured separately from JWT settings
-but is not yet used by an auth implementation. Sending a reminder does not schedule
+and is used by the auth verification-token helper. AuthModule is not yet wired into
+AppModule and has no HTTP routes or email flow. Sending a reminder does not schedule
 it; the caller owns delivery policy and timing. SMTP acceptance is not inbox delivery.
 
 ## Continuous integration
@@ -51,12 +52,12 @@ PR or branch cancels the older run. It uses Node.js 24 and runs five independent
 
 - **Tests and code style:** `npm ci`, `npm run format:check`, `npm run lint`,
   and `npm test` for unit and integration tests.
-- **Code coverage:** `npm ci`, `npm run test:cov`, summary publishing and report upload.
+- **Code coverage:** `npm ci`, `npm run test:cov`, summary publishing.
 - **Typecheck and build:** `npm ci`, `npm run typecheck`, and `npm run build`.
 - **Security - Trivy:** scans the checked-out repository for dependency vulnerabilities,
-  supported configuration issues and exposed secrets; publishes a sanitized summary and artifact.
+  supported configuration issues and exposed secrets; publishes a sanitized summary.
 - **Mutation testing pilot:** `npm ci`, `npm run test:mutation`, summary publishing
-  and report upload for JWT verification and request logging middleware.
+  for JWT verification and request logging middleware.
 
 Commands run from `backend/`. Format checking reports differences without rewriting
 files; use `npm run format` locally to fix them. Tests use mocks and test settings,
@@ -109,24 +110,39 @@ required check remains pending and prevents merging.
 
 ### Code coverage
 
-The dedicated coverage job measures test coverage with Vitest V8 across `src/**/*.ts`,
-including source files not reached by tests, excluding test files and type
-declarations. The percentages include both unit tests and isolated HTTP integration tests.
-Coverage is informational; no minimum percentage is enforced. The coverage job runs
-the `.spec.ts` suite independently from the test job, so failures in either job do
-not prevent the other job from starting. The suite also includes isolated HTTP
-integration tests for shared error handling.
+Vitest V8 measures coverage across src/**/*.ts, including source files not reached
+by the unit and isolated HTTP integration tests, excluding test/type declaration
+files. Coverage is informational; no minimum percentage is enforced.
 
-- **GitHub Actions:** open a workflow run's Summary to see lines, branches,
-  functions and statements, with covered/total counts.
-- **Detailed report:** download the `backend-coverage` artifact from that run,
-  extract it and open `index.html`. Reports are retained for 14 days and also
-  contain `lcov.info` and `coverage-summary.json`.
-- **Local:** run `npm run test:cov` in `backend/`, then open
-  `coverage/index.html`. Generated reports are ignored by Git.
+On GitHub, open the workflow Summary or PR Checks to view lines, branches,
+functions and statements with covered/total counts. Locally, npm run test:cov
+prints coverage in the terminal only. No HTML or LCOV report is exported.
 
-Reports are generated even when tests fail where possible; publishing steps run
-when a summary file is available, without overriding the failing test result.
+Approved output policy: coverage, mutation and security results are displayed in
+GitHub Checks/Summary and job logs, without downloadable artifacts. CI creates
+only temporary machine-readable JSON needed to build its summaries under
+RUNNER_TEMP. Local coverage scratch data and Stryker sandboxes use the operating
+system temporary directory, outside backend/. Stryker cleans its sandbox after
+both successful and failed runs; an interrupted process can leave temporary data.
+No coverage/, reports/ or .stryker-tmp/ output is created inside backend/.
+
+Verified locally on 2026-11-26: 337 tests with coverage, typecheck, lint,
+format checking and build passed. The mutation pilot passed with an 88.89%
+score (31 killed, 1 timeout, 4 survived). Both GitHub summary scripts were run
+against the real temporary JSON reports; missing input fails instead of silently
+passing. All 14 security report tests passed. After testing, no report directories
+were present in backend/. The updated workflow still needs to be pushed to run on GitHub.
+
+```mermaid
+sequenceDiagram
+    participant T as Test và scan
+    participant R as Thư mục tạm runner
+    participant G as GitHub Summary
+    T->>R: Ghi JSON trung gian khi chạy trên CI
+    T->>G: Hiển thị kết quả và lỗi trong log
+    R->>G: Tạo bảng coverage, mutation và security
+    G-->>T: Check thành công hoặc thất bại theo policy hiện có
+```
 
 ### Security scanning
 
@@ -141,10 +157,10 @@ Lower severity dependency/configuration findings remain visible in the report.
 Scanner failures or a missing/invalid report fail the job rather than imply a clean scan.
 
 Open the **Security - Trivy** job or workflow Summary for counts and locations.
-Download **trivy-security-report** for the sanitized JSON report, retained for 14 days,
-including when findings fail the policy. The report omits secret matches, source snippets,
-descriptions and raw scanner metadata. The temporary raw report is never uploaded and
-is deleted by the reporting step. No SARIF containing source snippets is published.
+Up to 100 sanitized findings appear in the Summary. No report artifact is uploaded.
+Intermediate raw/sanitized JSON stays in the runner temporary directory. Secret
+matches, source snippets and raw scanner metadata are omitted from public output;
+the raw report is deleted by the reporting step. Git history is not scanned.
 
 Run the report safety/policy checks from the repository root with:
 
@@ -213,12 +229,12 @@ Nest generation in dry-run mode and temporary-file creation/cleanup without depl
 Run `npm run test:mutation` in `backend/` to assess whether tests detect deliberately
 changed behavior in JWT verification and request logging middleware. StrykerJS
 `10.1.1` runs the related Vitest tests first, then evaluates mutations in a sandbox.
-Only the two source files listed in `stryker.config.json` are mutated; the original
+Only the two source files listed in `stryker.config.mjs` are mutated; the original
 source is not rewritten. Environment files are excluded from the sandbox and tests
 use the existing mocked configuration/integrations.
 
-- Open `reports/mutation/index.html` for the interactive report.
-- `reports/mutation/mutation.json` contains machine-readable results.
+- The mutation score and status counts appear in the GitHub Summary and terminal.
+- Local runs do not export report files; CI writes only temporary JSON for the Summary.
 - `Killed` means a test caught a mutation; `Survived` needs investigation.
 - `NoCoverage` means no test exercised the mutation; `Timeout` means the mutant
   exceeded the runner timeout. Errors and ignored mutants are reported separately.
@@ -227,8 +243,7 @@ use the existing mocked configuration/integrations.
 
 The **Mutation testing pilot** job runs alongside the other jobs in
 [Backend CI](../.github/workflows/backend-ci.yml) on pull requests targeting `main`
-and every push to `main`, including merged commits. Open the same workflow run to see its status, summary and
-`backend-mutation-report` artifact, retained for 14 days. Its score does not enforce
+and every push to `main`, including merged commits. Open the same workflow run to see its status, Summary and job logs. Its score does not enforce
 a minimum threshold. Failing baseline tests or runner errors still fail the job.
 
 Stryker's sandbox and generated reports are ignored by Git and excluded from Vitest

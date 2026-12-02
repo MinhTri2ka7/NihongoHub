@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Brand } from './brand';
+import { Brand } from '@/components/layout/brand';
 
 export function LearningVisual() {
   return <div className="learning-visual" aria-hidden="true"><div className="visual-grid" /><div className="visual-orbit" /><div className="kana-shadow" /><div className="kana-card"><span className="kana-card-label" lang="ja">ひらがな</span><span className="kana-letter" lang="ja">あ</span><span className="kana-sound">a<span className="sound-bars"><i /><i /><i /><i /><i /></span></span></div><div className="kana-mini" lang="ja">い<span>i</span></div><div className="kana-mini kana-mini-second" lang="ja">う<span>u</span></div><div className="visual-stamp">日</div></div>;

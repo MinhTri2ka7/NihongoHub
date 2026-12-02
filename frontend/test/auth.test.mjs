@@ -4,6 +4,7 @@ import axios from 'axios';
 import { createApiClient, createAuthenticatedClient } from '../src/lib/axios.ts';
 import { createAuthSession } from '../src/features/auth/services/auth-session.ts';
 import { createAuthService } from '../src/features/auth/services/auth.service.ts';
+import { authErrorMessage } from '../src/features/auth/services/auth-errors.ts';
 import { loginSchema, registerSchema, otpSchema, resetPasswordSchema, userSchema } from '../src/features/auth/schemas/auth.schema.ts';
 import { useAuthStore } from '../src/stores/auth.store.ts';
 
@@ -27,6 +28,21 @@ test('global store contains no tokens and clears user on logout', () => {
   assert.deepEqual(Object.keys(useAuthStore.getState()).sort(), ['clearSession', 'setProfilePending', 'setUser', 'status', 'user']);
   useAuthStore.getState().clearSession();
   assert.equal(useAuthStore.getState().user, null);
+});
+
+test('access token restores from local storage and is removed when the session clears', () => {
+  const values = new Map([['nihongo.accessToken', 'persisted-access']]);
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+  const session = createAuthSession(storage);
+  assert.equal(session.getToken(), 'persisted-access');
+  session.setToken('rotated-access');
+  assert.equal(values.get('nihongo.accessToken'), 'rotated-access');
+  session.clear();
+  assert.equal(values.has('nihongo.accessToken'), false);
 });
 
 test('multiple expired requests share one refresh, including a delayed old-token 401', async () => {
@@ -143,7 +159,7 @@ test('register, verification and reset use separate contracts without sending id
   const client = createApiClient('https://example.invalid');
   const calls = [];
   client.defaults.adapter = async (config) => {
-    calls.push({ url: config.url, body: config.data ? JSON.parse(config.data) : undefined, credentials: config.withCredentials });
+    calls.push({ url: config.url, body: config.data ? JSON.parse(config.data) : undefined, credentials: config.withCredentials, timeout: config.timeout });
     if (config.url === '/auth/register' || config.url === '/auth/password-reset/request') return ok(config, { verificationToken: 'opaque-test-token', expiresIn: 60 });
     if (config.url === '/auth/register/verify') return ok(config, { accessToken: 'test-access', tokenType: 'Bearer', expiresIn: 900 });
     return { ...ok(config), status: 204 };
@@ -158,6 +174,23 @@ test('register, verification and reset use separate contracts without sending id
   assert.deepEqual(Object.keys(calls[3].body).sort(), ['newPassword', 'otp', 'verificationToken']);
   assert.equal(calls[1].credentials, true);
   assert.equal(calls[3].credentials, true);
+  assert.equal(calls[0].timeout, 70_000);
+  assert.equal(calls[2].timeout, 70_000);
+  assert.equal(calls[1].timeout, 30_000);
+  assert.equal(calls[3].timeout, 30_000);
   await assert.rejects(service.verifyRegister({ verificationToken: 'opaque', otp: '012345', email: 'must-not-be-used@example.com' }));
   assert.equal(calls.length, 4);
+});
+
+test('API client allows backend email delivery to finish and reports provider errors clearly', () => {
+  const client = createApiClient('https://example.invalid');
+  assert.equal(client.defaults.timeout, 30_000);
+  const providerError = new axios.AxiosError('Unavailable', 'ERR_BAD_RESPONSE', undefined, undefined, {
+    status: 503,
+    statusText: 'Service Unavailable',
+    headers: {},
+    config: {},
+    data: { code: 'AUTH_PROVIDER_UNAVAILABLE' },
+  });
+  assert.equal(authErrorMessage(providerError), 'Máy chủ chưa thể xác minh yêu cầu. Vui lòng thử lại sau.');
 });

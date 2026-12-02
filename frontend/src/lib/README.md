@@ -11,7 +11,7 @@ Task Axios ban đầu và phần mở rộng auth được người dùng duyệ
 Contract:
 
 - Bên gọi cung cấp base URL đúng môi trường. Module không tự chọn endpoint, đọc env hay gửi request khi import/khởi tạo.
-- Timeout mặc định 15.000 ms; header `Accept: application/json`.
+- Timeout mặc định 30.000 ms; header `Accept: application/json`. Thời hạn này cho backend thêm thời gian hoàn tất các thao tác phụ thuộc dịch vụ ngoài như gửi email.
 - API `get/post/put/patch/delete` và cấu hình từng request giữ nguyên của Axios.
 - Response trả nguyên `AxiosResponse<T>`; lỗi reject nguyên lỗi Axios, không bọc hay nuốt lỗi.
 - Hủy request bằng `signal` từ `AbortController`.

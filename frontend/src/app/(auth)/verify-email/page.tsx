@@ -1,4 +1,4 @@
 import type { Metadata } from 'next';
-import { AuthForm } from '@/features/auth/components/auth-form';
+import { VerifyEmail } from '@/features/auth/screens/verify-email';
 export const metadata: Metadata = { title: 'Xác minh email' };
-export default function Page() { return <AuthForm mode="verify" />; }
+export default function Page() { return <VerifyEmail />; }

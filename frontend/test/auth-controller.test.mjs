@@ -18,7 +18,7 @@ function harness(overrides = {}) {
     clearSession: () => Object.assign(state, { user: null, status: 'unauthenticated' }),
   };
   const unsupported = async () => { throw new Error('Unexpected service call'); };
-  const service = { login: unsupported, register: unsupported, verifyRegister: unsupported, requestPasswordReset: unsupported, confirmPasswordReset: unsupported, refresh: unsupported, logout: unsupported, getMe: async () => user, ...overrides };
+  const service = { login: unsupported, register: unsupported, sendRegistrationCode: unsupported, verifyRegister: unsupported, requestPasswordReset: unsupported, confirmPasswordReset: unsupported, refresh: unsupported, logout: unsupported, getMe: async () => user, ...overrides };
   const controller = createAuthController(session, () => service, () => store);
   return { session, state, controller };
 }
@@ -43,6 +43,29 @@ test('startup refresh finishes before a new login can replace its cookie', async
   assert.equal(cookieOwner, 'B');
   assert.equal(session.getToken(), 'access-B');
   assert.equal(state.user.id, 'B');
+});
+
+test('startup restores a local token and loads profile without refreshing it first', async () => {
+  const events = [];
+  const session = createAuthSession({
+    getItem: () => 'persisted-access',
+    setItem: () => {},
+    removeItem: () => {},
+  });
+  const state = { user: null, status: 'checking' };
+  const store = {
+    setUser: (value) => Object.assign(state, { user: value, status: 'authenticated' }),
+    setProfilePending: () => Object.assign(state, { user: null, status: 'profile-pending' }),
+    clearSession: () => Object.assign(state, { user: null, status: 'unauthenticated' }),
+  };
+  const controller = createAuthController(session, () => ({
+    getMe: async () => { events.push(`me:${session.getToken()}`); return user; },
+    refresh: async () => { events.push('refresh'); return response('rotated-access'); },
+  }), () => store);
+  await controller.bootstrapAuth();
+  assert.deepEqual(events, ['me:persisted-access']);
+  assert.equal(session.getToken(), 'persisted-access');
+  assert.equal(state.status, 'authenticated');
 });
 
 test('logout waits for an active refresh even after local session invalidation', async () => {

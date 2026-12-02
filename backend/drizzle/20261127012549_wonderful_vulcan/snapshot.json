@@ -1,0 +1,279 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "170c4f96-7c12-46bc-8d7a-c3e85a468c72",
+  "prevIds": [
+    "91e4166b-05c9-4ba9-be36-3dda6154a30d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refresh_tokens",
+        "session_id"
+      ],
+      "writes": [
+        "s|col|public.refresh_tokens.session_id",
+        "n|col|public.refresh_tokens.session_id",
+        "e|col|public.refresh_tokens.session_id"
+      ],
+      "reads": [
+        "n|tbl|public.refresh_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refresh_tokens",
+        "absolute_expires_at"
+      ],
+      "writes": [
+        "s|col|public.refresh_tokens.absolute_expires_at",
+        "n|col|public.refresh_tokens.absolute_expires_at",
+        "e|col|public.refresh_tokens.absolute_expires_at"
+      ],
+      "reads": [
+        "n|tbl|public.refresh_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refresh_tokens",
+        "consumed_at"
+      ],
+      "writes": [
+        "s|col|public.refresh_tokens.consumed_at",
+        "n|col|public.refresh_tokens.consumed_at",
+        "e|col|public.refresh_tokens.consumed_at"
+      ],
+      "reads": [
+        "n|tbl|public.refresh_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "refresh_tokens",
+        "replaced_by_id"
+      ],
+      "writes": [
+        "s|col|public.refresh_tokens.replaced_by_id",
+        "n|col|public.refresh_tokens.replaced_by_id",
+        "e|col|public.refresh_tokens.replaced_by_id"
+      ],
+      "reads": [
+        "n|tbl|public.refresh_tokens",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "email_verified_at"
+      ],
+      "writes": [
+        "s|col|public.users.email_verified_at",
+        "n|col|public.users.email_verified_at",
+        "e|col|public.users.email_verified_at"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "refresh_tokens",
+        "refresh_tokens_session_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.refresh_tokens_session_id_idx",
+        "n|idx|public.refresh_tokens_session_id_idx",
+        "e|idx|public.refresh_tokens_session_id_idx",
+        "n|rel|public.refresh_tokens_session_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.refresh_tokens",
+        "n|sch|public",
+        "n|col|public.refresh_tokens.session_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "refresh_tokens",
+        "refresh_tokens_family_expiry_idx"
+      ],
+      "writes": [
+        "s|idx|public.refresh_tokens_family_expiry_idx",
+        "n|idx|public.refresh_tokens_family_expiry_idx",
+        "e|idx|public.refresh_tokens_family_expiry_idx",
+        "n|rel|public.refresh_tokens_family_expiry_idx"
+      ],
+      "reads": [
+        "n|tbl|public.refresh_tokens",
+        "n|sch|public",
+        "n|col|public.refresh_tokens.session_id",
+        "n|col|public.refresh_tokens.absolute_expires_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refresh_tokens",
+        "name": "session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refresh_tokens",
+        "name": "absolute_expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refresh_tokens",
+        "name": "consumed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refresh_tokens",
+        "name": "replaced_by_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "email_verified_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_session_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "session_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "refresh_tokens",
+        "name": "refresh_tokens_family_expiry_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "session_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "absolute_expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

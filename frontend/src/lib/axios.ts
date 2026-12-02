@@ -5,7 +5,7 @@ import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 export function createApiClient(baseURL: string): AxiosInstance {
   return axios.create({
     baseURL,
-    timeout: 15_000,
+    timeout: 30_000,
     headers: {
       Accept: 'application/json',
     },

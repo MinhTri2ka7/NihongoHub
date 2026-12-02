@@ -8,6 +8,9 @@ export class JwtSignService {
 
   signToken(payload: SignJwtDto): Promise<string> {
     const dto = SignJwtDto.fromPayload(payload);
-    return this.jwt.signAsync({ sub: dto.sub });
+    return this.jwt.signAsync({
+      sub: dto.sub,
+      ...(dto.sid ? { sid: dto.sid } : {}),
+    });
   }
 }

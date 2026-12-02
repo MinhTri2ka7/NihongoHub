@@ -1,0 +1,291 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3973b538-0e9a-4e92-9e76-8c368af2904f",
+  "prevIds": [
+    "1caa688b-2566-4c13-951c-ff64bd9b4056"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "n|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "e|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "n|con|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "e|col|public.lesson_words.lesson_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "n|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "e|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "n|con|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "e|col|public.lesson_words.word_id"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lesson_words",
+        "level"
+      ],
+      "writes": [
+        "s|col|public.lesson_words.level",
+        "n|col|public.lesson_words.level",
+        "e|col|public.lesson_words.level"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_lessons",
+        "vocabulary_lessons_id_level_unique"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_lessons_id_level_unique",
+        "n|idx|public.vocabulary_lessons_id_level_unique",
+        "e|idx|public.vocabulary_lessons_id_level_unique",
+        "n|rel|public.vocabulary_lessons_id_level_unique"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.vocabulary_lessons.id",
+        "n|col|public.vocabulary_lessons.level"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_words",
+        "vocabulary_words_id_level_unique"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_words_id_level_unique",
+        "n|idx|public.vocabulary_words_id_level_unique",
+        "e|idx|public.vocabulary_words_id_level_unique",
+        "n|rel|public.vocabulary_words_id_level_unique"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.id",
+        "n|col|public.vocabulary_words.level"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_lesson_level_fkey",
+        "n|fk|public.lesson_words.lesson_words_lesson_level_fkey",
+        "e|fk|public.lesson_words.lesson_words_lesson_level_fkey",
+        "n|con|public.lesson_words.lesson_words_lesson_level_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.lesson_words.lesson_id",
+        "n|col|public.lesson_words.level",
+        "n|col|public.vocabulary_lessons.id",
+        "n|col|public.vocabulary_lessons.level",
+        "e|uniqueness|public.vocabulary_lessons.id.level"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_word_level_fkey",
+        "n|fk|public.lesson_words.lesson_words_word_level_fkey",
+        "e|fk|public.lesson_words.lesson_words_word_level_fkey",
+        "n|con|public.lesson_words.lesson_words_word_level_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.lesson_words.word_id",
+        "n|col|public.lesson_words.level",
+        "n|col|public.vocabulary_words.id",
+        "n|col|public.vocabulary_words.level",
+        "e|uniqueness|public.vocabulary_words.id.level"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "vocabulary_lessons_id_level_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_id_level_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_lesson_level_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "lesson_id",
+          "level"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_lessons",
+        "columnsTo": [
+          "id",
+          "level"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_word_level_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "word_id",
+          "level"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_words",
+        "columnsTo": [
+          "id",
+          "level"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"lesson_words\",\"lesson_words_lesson_id_vocabulary_lessons_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"lesson_words\",\"lesson_words_word_id_vocabulary_words_id_fkey\"]"
+    }
+  ]
+}

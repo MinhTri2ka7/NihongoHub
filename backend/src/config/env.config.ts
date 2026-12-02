@@ -42,12 +42,67 @@ function readEmailConfig() {
   return settings;
 }
 
-function readEmailVerificationKey(): string {
+function readAuthConfig() {
   const key = process.env.AUTH_EMAIL_VERIFICATION_KEY ?? '';
   if (key && !/^[a-fA-F0-9]{64}$/.test(key)) {
     throw new Error('AUTH_EMAIL_VERIFICATION_KEY must be a 32-byte hex key');
   }
-  return key;
+  if (key && key === process.env.JWT_SECRET) {
+    throw new Error('Auth verification and JWT keys must be separate');
+  }
+  const keyId = process.env.AUTH_EMAIL_VERIFICATION_KEY_ID ?? 'v1';
+  const ttl = process.env.AUTH_VERIFICATION_TOKEN_TTL_SECONDS ?? '300';
+  const refreshIdle = process.env.AUTH_REFRESH_IDLE_TTL_SECONDS ?? '2592000';
+  const refreshAbsolute =
+    process.env.AUTH_REFRESH_ABSOLUTE_TTL_SECONDS ?? '7776000';
+  const cookieSecureFlag =
+    process.env.AUTH_REFRESH_COOKIE_SECURE ??
+    (process.env.NODE_ENV === 'production' ? 'true' : 'false');
+  const allowedOrigins = (
+    process.env.AUTH_ALLOWED_ORIGINS ??
+    'http://localhost:3001,http://localhost:5173'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (!/^[A-Za-z0-9_-]{1,32}$/.test(keyId)) {
+    throw new Error('AUTH_EMAIL_VERIFICATION_KEY_ID must be a valid key ID');
+  }
+  if (!/^\d+$/.test(ttl) || Number(ttl) < 60 || Number(ttl) > 900) {
+    throw new Error('AUTH_VERIFICATION_TOKEN_TTL_SECONDS must be 60 to 900');
+  }
+  if (
+    !/^\d+$/.test(refreshIdle) ||
+    Number(refreshIdle) < 60 ||
+    Number(refreshIdle) > 7776000 ||
+    !/^\d+$/.test(refreshAbsolute) ||
+    Number(refreshAbsolute) < Number(refreshIdle) ||
+    Number(refreshAbsolute) > 31536000
+  )
+    throw new Error('Auth refresh token TTL configuration is invalid');
+  if (!['true', 'false'].includes(cookieSecureFlag))
+    throw new Error('AUTH_REFRESH_COOKIE_SECURE must be true or false');
+  for (const origin of allowedOrigins) {
+    try {
+      const parsed = new URL(origin);
+      if (
+        !['http:', 'https:'].includes(parsed.protocol) ||
+        parsed.origin !== origin
+      )
+        throw new Error();
+    } catch {
+      throw new Error('AUTH_ALLOWED_ORIGINS must contain valid origins');
+    }
+  }
+  return {
+    emailVerificationKey: key,
+    emailVerificationKeyId: keyId,
+    verificationTokenTtlSeconds: Number(ttl),
+    refreshIdleTtlSeconds: Number(refreshIdle),
+    refreshAbsoluteTtlSeconds: Number(refreshAbsolute),
+    refreshCookieSecure: cookieSecureFlag === 'true',
+    allowedOrigins,
+  };
 }
 
 function parseQueueUrls(value: string): Readonly<Record<string, string>> {
@@ -98,10 +153,16 @@ function parseQueueUrls(value: string): Readonly<Record<string, string>> {
 
 export const envConfig = {
   email: readEmailConfig(),
-  auth: { emailVerificationKey: readEmailVerificationKey() },
+  auth: readAuthConfig(),
   nodeEnv: process.env.NODE_ENV ?? 'development',
   port: Number(process.env.PORT ?? 3000),
   requestLog: { directory: process.env.REQUEST_LOG_DIR ?? 'logs' },
+  redis: {
+    enabled: process.env.REDIS_ENABLED === 'true',
+    host: process.env.REDIS_HOST ?? 'localhost',
+    port: Number(process.env.REDIS_PORT ?? 6379),
+    password: process.env.REDIS_PASSWORD ?? '',
+  },
   database: {
     url: process.env.DATABASE_URL ?? '',
     poolMax: Number(process.env.DATABASE_POOL_MAX ?? 10),

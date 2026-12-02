@@ -13,18 +13,28 @@ import { CloudwatchModule } from './infrastructure/cloudwatch/cloudwatch.module.
 import { S3Module } from './infrastructure/storage/s3.module.js';
 import { SqsModule } from './infrastructure/queue/sqs.module.js';
 import { EmailModule } from './infrastructure/email/email.module.js';
+import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { VerificationsModule } from './common/verifications/verifications.module.js';
+import { AuthModule } from './module/auth/auth.module.js';
+import { UserModule } from './module/user/user.module.js';
+import { VocabularyModule } from './module/vocabulary/vocabulary.module.js';
+import { QuizModule } from './module/quiz/quiz.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
     VerificationsModule,
+    AuthModule,
+    UserModule,
+    VocabularyModule,
+    QuizModule,
     DatabaseModule,
     CloudwatchModule,
     S3Module,
     SqsModule,
     EmailModule,
+    RedisModule,
     HealthModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com

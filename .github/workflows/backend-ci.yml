@@ -112,11 +112,13 @@ jobs:
         run: npm run test:cov
 
       - name: Publish coverage summary
-        if: ${{ !cancelled() && hashFiles('backend/coverage/coverage-summary.json') != '' }}
+        if: ${{ !cancelled() }}
+        env:
+          COVERAGE_SUMMARY: ${{ runner.temp }}/nihongo-coverage/coverage-summary.json
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync, appendFileSync } from 'node:fs';
-          const { total } = JSON.parse(readFileSync('coverage/coverage-summary.json', 'utf8'));
+          const { total } = JSON.parse(readFileSync(process.env.COVERAGE_SUMMARY, 'utf8'));
           const rows = ['lines', 'branches', 'functions', 'statements'].map((key) => {
             const metric = total[key];
             return `| ${key} | ${metric.pct}% | ${metric.covered} / ${metric.total} |`;
@@ -129,20 +131,10 @@ jobs:
             ...rows,
             '',
             'Covers the unit and integration test suite, including source files not reached by tests.',
-            'Download the backend-coverage artifact and open index.html for per-file details.',
             'Coverage is informational; no minimum threshold is enforced.',
             '',
           ].join('\n'));
           NODE
-
-      - name: Upload coverage report
-        if: ${{ !cancelled() && hashFiles('backend/coverage/coverage-summary.json') != '' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: backend-coverage
-          path: backend/coverage/
-          if-no-files-found: error
-          retention-days: 14
 
   security:
     name: Security - Trivy
@@ -194,15 +186,6 @@ jobs:
           TRIVY_RAW_REPORT: ${{ runner.temp }}/trivy-raw.json
           TRIVY_SAFE_REPORT: ${{ runner.temp }}/trivy-safe/report.json
         run: node .github/scripts/trivy-report.mjs
-
-      - name: Upload sanitized security report
-        if: ${{ !cancelled() && steps.security_report.outputs.report-ready == 'true' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: trivy-security-report
-          path: ${{ runner.temp }}/trivy-safe/report.json
-          if-no-files-found: error
-          retention-days: 14
 
   build:
     name: Typecheck and build
@@ -257,11 +240,13 @@ jobs:
         run: npm run test:mutation
 
       - name: Publish mutation summary
-        if: ${{ !cancelled() && hashFiles('backend/reports/mutation/mutation.json') != '' }}
+        if: ${{ !cancelled() }}
+        env:
+          MUTATION_REPORT: ${{ runner.temp }}/nihongo-mutation.json
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync, appendFileSync } from 'node:fs';
-          const report = JSON.parse(readFileSync('reports/mutation/mutation.json', 'utf8'));
+          const report = JSON.parse(readFileSync(process.env.MUTATION_REPORT, 'utf8'));
           const statuses = ['Killed', 'Survived', 'NoCoverage', 'Timeout', 'CompileError', 'RuntimeError', 'Ignored'];
           const counts = Object.fromEntries(statuses.map(status => [status, 0]));
           for (const file of Object.values(report.files)) {
@@ -279,15 +264,6 @@ jobs:
             'Score = (Killed + Timeout) / (Killed + Timeout + Survived + NoCoverage).',
             'Survivors need review; some mutations may preserve observable behavior.',
             'No score threshold is enforced. Baseline or runner failures still fail the job.',
-            'Download backend-mutation-report and open index.html to inspect each mutation.', '',
+            'Inspect mutation details in the job logs.', '',
           ].join('\n'));
           NODE
-
-      - name: Upload mutation report
-        if: ${{ !cancelled() && hashFiles('backend/reports/mutation/mutation.json') != '' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: backend-mutation-report
-          path: backend/reports/mutation/
-          if-no-files-found: error
-          retention-days: 14

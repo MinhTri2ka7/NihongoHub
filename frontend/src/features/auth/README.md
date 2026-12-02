@@ -2,11 +2,15 @@
 
 ## Thiết kế đã duyệt và hiện trạng
 
-Người dùng duyệt ngày 2026-11-25: API trực tiếp, access token ở bộ nhớ riêng ngoài Zustand, refresh cookie HttpOnly, store global, giao diện học tiếng Nhật đơn giản ít bo góc. Đã triển khai frontend. Backend auth/user hiện chỉ có thiết kế, chưa có endpoint thực. Không có tài khoản demo hoặc backend giả trong ứng dụng.
+Ngày 2026-11-27: theo yêu cầu mới nhất, access JWT được lưu trong `localStorage` dưới khóa `nihongo.accessToken`; refresh token dùng cookie HttpOnly do backend quản lý. Zustand không chứa token. Verify đăng ký trả access JWT và đặt refresh cookie; frontend chạy cổng 3001, backend cổng 3000.
+
+Khởi tạo trang xác minh phải render cùng markup trên server và client. Hook đọc flow OTP từ browser session và đồng hồ chỉ sau mount; trạng thái tải ban đầu không đọc `window`, `localStorage`, flow client hoặc `Date.now()` trong render.
 
 Đọc [Frontend README](../../../README.md) và [AGENTS frontend](../../../AGENTS.md).
 
-Giao diện cập nhật theo yêu cầu hiện đại hơn và ít chữ mô tả: title trực tiếp, label/input/link chính 16px; bỏ caption, tagline và footnote thừa. Các bước auth, trường dữ liệu, validation, hook/store/service giữ nguyên. Không thêm dependency.
+Giao diện cập nhật theo yêu cầu hiện đại hơn và ít chữ mô tả: title trực tiếp, label/input/link chính 16px; bỏ caption, tagline và footnote thừa. Các bước auth, trường dữ liệu, validation, hook/store/service giữ nguyên. Điều hướng sau đăng nhập dùng `BrandLoadingState` chung với logo loading và nút tải lại trang. Không thêm dependency.
+
+Theo yêu cầu thu gọn gần nhất, khung auth inset nhẹ khỏi mép cửa sổ và form giảm vừa phải về chiều rộng, tiêu đề, input, nút cùng khoảng cách. Chi tiết responsive nằm trong [styles README](../../styles/README.md); không đổi luồng hoặc contract auth.
 
 ## File và trách nhiệm
 
@@ -19,7 +23,7 @@ Người dùng yêu cầu sửa hai lỗi: refresh cũ ghi đè cookie sau login
 - `auth-client.ts`: wiring queue/controller dùng chung trong tab; không dùng singleton này phía server.
 - `auth.store.ts`: thêm trạng thái `profile-pending` và action tương ứng, không thêm credential.
 - Khi login/verify đã trả access token: lưu token bộ nhớ, xóa flow OTP đã dùng ngay, chuyển profile-pending. Get Me lỗi tạm thời không xóa token; UI cho retry Get Me hoặc logout, không gửi lại verify đã tiêu thụ.
-- `auth-form.tsx`: dùng Button/FormMessage hiện có để hiển thị retry hồ sơ. Không thay payload API hoặc thêm component chung.
+- `screens/login.tsx` và `screens/verify-email.tsx`: dùng Button/FormMessage hiện có để hiển thị retry hồ sơ. Không thay payload API.
 - Test bổ sung gọi controller thật với service giả: refresh/login/logout theo thứ tự, queue sau lỗi/hủy, verify thành công rồi Get Me lỗi/retry; không gọi API/email thật.
 
 ```mermaid
@@ -48,18 +52,50 @@ sequenceDiagram
     end
 ```
 
-- `components/auth-form.tsx`: năm loại form, validation/loading/lỗi/thành công và thiếu/hết flow OTP. Route trong app chỉ cung cấp mode.
-- `components/auth-provider.tsx`: khôi phục phiên một lần ở client bằng refresh và Get Me.
+- Mỗi trang auth có một file trong `screens/`: login, register, verify-email, forgot-password và reset-password; route trong app gọi trực tiếp màn hình tương ứng.
+- `components/auth-field.tsx`: field feature-local dùng chung giữa các form, gồm label, validation và password visibility component hiện có.
+- `components/auth-state.tsx`: trạng thái profile-pending và xác thực thành công dùng lại ở login/verify.
+- `providers/auth-provider.tsx`: khôi phục phiên một lần ở client bằng refresh và Get Me.
+- `components/auth-layout.tsx`: bố cục chỉ dành cho route auth; Brand vẫn dùng chung ở `src/components/layout/`.
 - `services/auth.service.ts`: tách login, register, verifyRegister, requestPasswordReset, confirmPasswordReset, logout, refresh, getMe; Zod kiểm tra payload/response, không import React/store.
 - `services/auth-client.ts`: wiring browser, client public/protected và cập nhật global store; không dùng làm phiên server.
+- `getProtectedApiClient()` cung cấp protected Axios client có Bearer/refresh hiện hữu cho service feature cần API đăng nhập; không dùng làm singleton phiên phía server.
 - `services/auth-controller.ts`: điều phối action và hàng đợi cookie, khôi phục phiên, tách chấp nhận credential khỏi tải hồ sơ; không phụ thuộc React hoặc singleton store.
-- `services/auth-session.ts`: factory giữ access token, generation, promise refresh và verification flow trong closure; không storage/persist/log.
+- `services/auth-session.ts`: giữ access token/generation/refresh trong closure, đồng bộ access token vào `localStorage` phía browser; không persist token ở Zustand hoặc server. Verification flow vẫn chỉ ở bộ nhớ.
 - `services/auth-errors.ts`: map mã lỗi sang tiếng Việt; không render raw message/stack API. 429 hiển thị Retry-After dạng giây nếu có, không tự gửi lại.
+- HTTP client mặc định chờ 30 giây; gửi OTP đăng ký chạy riêng với timeout 130 giây để phù hợp SMTP timeout 120 giây. `AUTH_PROVIDER_UNAVAILABLE` hiển thị lỗi gửi mã và nút thử lại tại màn hình verify.
 - `schemas/auth.schema.ts`: form/request/response Zod. Email trim, mật khẩu không trim; confirmPassword không gửi API.
 - `types/auth.types.ts`: request/response auth; User import từ src/types/user.ts.
 - `server/auth.ts`: server-only, getServerUser(accessToken, signal?) tạo client riêng từng lần và xác thực bằng GET /users/me; không chỉ decode JWT. Không tự đọc token bộ nhớ browser hoặc refresh từ server.
 
 Store thuộc [src/stores](../../stores/README.md), component chung thuộc [components](../../components/README.md), HTTP infrastructure thuộc [lib](../../lib/README.md).
+
+## Cấu trúc feature
+
+Màn Auth được tách thành từng trang độc lập; các route Next.js gọi trực tiếp màn hình tương ứng:
+
+```text
+src/features/auth/
+├── README.md
+├── components/
+│   ├── auth-field.tsx
+│   ├── auth-layout.tsx
+│   └── auth-state.tsx
+├── hooks/
+├── providers/auth-provider.tsx
+├── schemas/
+├── screens/
+│   ├── login.tsx
+│   ├── register.tsx
+│   ├── verify-email.tsx
+│   ├── forgot-password.tsx
+│   └── reset-password.tsx
+├── server/
+├── services/
+└── types/
+```
+
+Mỗi screen sở hữu nội dung, validation và submit riêng. Các screen tái sử dụng `use-auth`, `use-auth-request` và `use-verification-flow`; task tách màn không thêm custom hook, store hoặc dependency.
 
 ## Custom hook
 
@@ -71,13 +107,14 @@ Store thuộc [src/stores](../../stores/README.md), component chung thuộc [com
 
 ## Contract frontend để ghép backend
 
-Theo thiết kế [backend auth](../../../../backend/src/module/auth/README.md) và [backend user](../../../../backend/src/module/user/README.md). Backend chưa có DTO/OpenAPI triển khai; các schema sau là contract frontend dự kiến, phải đối chiếu lại khi backend có code.
+Đối chiếu [backend auth](../../../../backend/src/module/auth/README.md) và [backend user](../../../../backend/src/module/user/README.md). Register, verify, login, refresh và `GET /users/me` đã có backend DTO/controller; logout, reset password và các chức năng profile khác chưa triển khai, nên các phần đó vẫn là contract dự kiến.
 
 | API | Body | Response kỳ vọng |
 | --- | --- | --- |
 | POST /auth/login | email, password | accessToken, tokenType Bearer, expiresIn giây |
-| POST /auth/register | email, password | verificationToken, expiresIn giây |
-| POST /auth/register/verify | verificationToken, otp | accessToken, tokenType Bearer, expiresIn giây |
+| POST /auth/register | email, password | verificationToken, expiresIn giây; không chờ gửi mail |
+| POST /auth/register/send-code | verificationToken | HTTP 204; được gọi nền từ màn hình verify, lỗi gửi cho phép thử lại |
+| POST /auth/register/verify | verificationToken, otp | accessToken, tokenType Bearer, expiresIn giây; refresh token qua cookie HttpOnly |
 | POST /auth/password-reset/request | email | verificationToken, expiresIn giây; giống nhau cho email có/không tồn tại |
 | POST /auth/password-reset/confirm | verificationToken, otp, newPassword | HTTP 2xx, không phụ thuộc body |
 | POST /auth/refresh | Không body, browser gửi cookie | accessToken, tokenType Bearer, expiresIn giây |
@@ -86,9 +123,11 @@ Theo thiết kế [backend auth](../../../../backend/src/module/auth/README.md) 
 
 UI giới hạn mật khẩu mới 8–128 ký tự, email tối đa 254, OTP 6 chữ số giữ số 0 đầu. Đây là policy frontend đề xuất, chưa có policy DTO backend để xác nhận đồng nhất. expiresIn giây của response OTP là lựa chọn frontend cần backend xác nhận. OTP và mật khẩu mới được gửi cùng request reset confirm; không tự tạo endpoint kiểm tra OTP riêng.
 
-Backend phải thực hiện hash/verify, SES, OTP/TTL/rate limit/chống replay, cấp/xóa cookie, CORS allowlist với credentials và kiểm tra Origin/CSRF theo deployment. Client dùng withCredentials ở login/verify/refresh/logout/reset confirm; không đoán endpoint/header CSRF. Trước production phải chốt cookie SameSite/Secure/Path và CSRF. Frontend không thay thế các cơ chế server chưa tồn tại.
+Backend API mặc định ở `http://localhost:3000`; frontend dev dùng `http://localhost:3001`. Backend đã triển khai hash/verify, email OTP, TTL/chống replay, cấp cookie, CORS allowlist với credentials và `GET /users/me`. Client dùng withCredentials ở login/verify/refresh/logout/reset confirm. Logout và reset chưa có route backend; CSRF cần xác minh theo deployment trước production.
 
 ## Luồng đăng nhập và refresh
+
+Sau login thành công, controller chỉ trả về sau khi `GET /users/me` xác thực hồ sơ. Form tự mở dashboard bằng `router.replace('/')`, không thêm entry login vào lịch sử Back; nếu mở `/login` khi phiên đã authenticated, route cũng tự chuyển về `/` và không hiển thị success screen. Nếu login/Get Me lỗi, vẫn ở form; nếu Get Me tạm lỗi sau khi token được chấp nhận thì giữ `profile-pending` và cho retry. Route `/` đọc Zustand và chỉ render dashboard ở trạng thái `authenticated`; xem thiết kế route tại [app README](../../app/README.md). Guard client không thay thế kiểm tra quyền ở backend.
 
 ```mermaid
 sequenceDiagram
@@ -102,11 +141,11 @@ sequenceDiagram
     S->>A: POST đăng nhập
     alt API chấp nhận
         A-->>S: Access token và cookie HttpOnly
-        S->>S: Giữ token trong closure
+        S->>S: Lưu access token trong localStorage và closure
         S->>A: GET người dùng hiện tại với Bearer token
         A-->>S: User an toàn
         S-->>F: Cập nhật user và trạng thái global
-        F-->>U: Hiển thị thành công
+        F-->>U: Tự chuyển đến `/` sau khi hồ sơ tải xong
     else API từ chối hoặc không kết nối
         A-->>S: Lỗi hoặc không có phản hồi
         S-->>F: Kết quả lỗi
@@ -141,10 +180,13 @@ sequenceDiagram
     participant M as Email người dùng
     U->>F: Nhập email và dữ liệu đăng ký hoặc reset
     F->>F: Validate đầu vào
-    F->>A: Gửi yêu cầu
+    F->>A: POST /auth/register
+    A-->>F: Verification token và thời hạn
+    F->>F: Giữ flow trong bộ nhớ, chuyển trang xác minh ngay
+    F->>A: POST /auth/register/send-code chạy nền
     A->>M: Gửi OTP
-    A-->>F: Verification token và thời hạn dự kiến
-    F->>F: Giữ flow trong bộ nhớ, chuyển trang xác minh
+    M-->>A: Kết quả gửi
+    A-->>F: 204 hoặc lỗi để hiển thị thử lại
     U->>F: Nhập OTP và mật khẩu mới nếu reset
     F->>A: Gửi token opaque kèm dữ liệu xác minh
     alt Xác minh thành công
@@ -156,8 +198,8 @@ sequenceDiagram
     end
 ```
 
-Flow chỉ trong bộ nhớ: tải lại verify/reset yêu cầu bắt đầu lại. Không đưa email/OTP/token vào URL hoặc storage. Không giữ mật khẩu để tự gửi lại đăng ký; mã mới cần bắt đầu lại form. TTL client chỉ phục vụ UI; backend quyết định hiệu lực thật.
+Đăng ký trả token trước khi gửi email. Màn hình verify tự gọi send-code ở nền; lỗi/timeout gửi được hiển thị kèm nút gửi lại và không khóa nhập OTP. SMTP timeout phía backend 120 giây, timeout request gửi mã phía client 130 giây; timeout đăng ký chỉ 30 giây. Flow OTP chỉ trong bộ nhớ: tải lại verify/reset yêu cầu bắt đầu lại. Không đưa email/OTP/verification token vào URL hoặc storage. Access JWT là ngoại lệ theo yêu cầu, được lưu trong localStorage. TTL client chỉ phục vụ UI; backend quyết định hiệu lực thật.
 
 ## Kiểm chứng
 
-Chạy npm run typecheck, npm run lint, npm test, npm run build. Test Node dùng Axios adapter giả và controller thật với service giả, không HTTP/email thật. Bộ test hiện có 18 ca, trong đó 10 ca kiểm tra controller: thứ tự refresh/login/logout/reset, hủy UI/queue, queue sau lỗi, OTP sai, verify thành công rồi lỗi/retry hồ sơ, bootstrap lỗi hồ sơ và Get Me đến muộn. Cookie trong regression test được mô phỏng; cần kiểm thử với backend/browser thật khi endpoint sẵn sàng. Không xác nhận login, gửi email hoặc đổi mật khẩu thật khi backend chưa có endpoint.
+Chạy npm run typecheck, npm run lint, npm test, npm run build. Test Node dùng Axios adapter giả và controller thật với service giả, không HTTP/email thật. Test hiện có 21 ca, trong đó có kiểm thử timeout email 70 giây, khôi phục access token localStorage, thứ tự refresh/login/logout/reset, queue, OTP sai, tải hồ sơ và Get Me đến muộn. Cookie được mô phỏng; cần kiểm thử với backend/browser thật. Endpoint hồ sơ và reset password chưa có; không xác nhận các luồng đó hoạt động thật.

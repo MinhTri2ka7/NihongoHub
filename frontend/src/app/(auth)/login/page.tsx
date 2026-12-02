@@ -1,4 +1,4 @@
 import type { Metadata } from 'next';
-import { AuthForm } from '@/features/auth/components/auth-form';
+import { Login } from '@/features/auth/screens/login';
 export const metadata: Metadata = { title: 'Đăng nhập' };
-export default function Page() { return <AuthForm mode="login" />; }
+export default function Page() { return <Login />; }

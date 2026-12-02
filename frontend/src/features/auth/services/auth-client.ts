@@ -1,5 +1,6 @@
 'use client';
 
+import type { AxiosInstance } from 'axios';
 import { createApiClient, createAuthenticatedClient } from '../../../lib/axios.ts';
 import { getBrowserApiUrl } from '../../../config/api.ts';
 import { useAuthStore } from '../../../stores/auth.store.ts';
@@ -9,6 +10,7 @@ import { createAuthController } from './auth-controller.ts';
 
 export const authSession = createAuthSession();
 let service: ReturnType<typeof createAuthService> | undefined;
+let protectedClient: AxiosInstance | undefined;
 export const authController = createAuthController(authSession, getAuthService, useAuthStore.getState);
 
 export function getAuthService() {
@@ -16,7 +18,7 @@ export function getAuthService() {
   if (service) return service;
   const baseURL = getBrowserApiUrl();
   const publicClient = createApiClient(baseURL);
-  const protectedClient = createAuthenticatedClient(baseURL, {
+  protectedClient = createAuthenticatedClient(baseURL, {
     getToken: authSession.getToken,
     getGeneration: authSession.getGeneration,
     refresh: authController.refreshAccessToken,
@@ -24,6 +26,12 @@ export function getAuthService() {
   });
   service = createAuthService(publicClient, protectedClient);
   return service;
+}
+
+export function getProtectedApiClient() {
+  getAuthService();
+  if (!protectedClient) throw new Error('Authenticated API client unavailable');
+  return protectedClient;
 }
 
 export const bootstrapAuth = authController.bootstrapAuth;

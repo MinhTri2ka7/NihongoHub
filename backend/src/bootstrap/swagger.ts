@@ -12,6 +12,7 @@ export function setupSwagger(app: INestApplication): void {
     .setTitle(swagger.title)
     .setDescription('Nihongo backend API documentation')
     .setVersion(swagger.version)
+    .addBearerAuth({ type: 'http', scheme: 'bearer' }, 'access-token')
     .build();
 
   SwaggerModule.setup(

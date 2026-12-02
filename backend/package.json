@@ -22,7 +22,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "test:mutation": "stryker run",
+    "test:mutation": "stryker run stryker.config.mjs",
     "test:debug": "vitest --inspect-brk --no-file-parallelism"
   },
   "dependencies": {
@@ -37,6 +37,7 @@
     "@nestjs/observe": "^0.3.0",
     "@nestjs/platform-express": "^12.4.0",
     "@nestjs/swagger": "^12.1.2",
+    "argon2": "0.45.2",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.10",
@@ -45,6 +46,7 @@
     "nodemailer": "10.6.1",
     "otplib": "^13.6.0",
     "pg": "^8.23.1",
+    "redis": "^5.12.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -72,14 +74,15 @@
   },
   "overrides": {
     "brace-expansion": "5.0.12",
+    "cross-spawn": "7.1.0",
     "fast-uri": "3.1.9",
     "source-map-js": "1.2.2",
     "vite": "8.2.4",
     "@nestjs/cli": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.9"
     },
     "@stryker-mutator/core": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.9"
     },
     "typed-rest-client": {
       "qs": "6.16.1"

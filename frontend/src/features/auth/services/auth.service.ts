@@ -2,6 +2,8 @@ import type { AxiosInstance } from 'axios';
 import { authResponseSchema, loginSchema, forgotPasswordSchema, registerRequestSchema, verifyRequestSchema, resetRequestSchema, verificationResponseSchema, userSchema } from '../schemas/auth.schema.ts';
 import type { LoginRequest, RegisterRequest, ResetPasswordRequest, VerifyRequest } from '../types/auth.types.ts';
 
+const EMAIL_REQUEST_TIMEOUT_MS = 130_000;
+
 export function createAuthService(publicClient: AxiosInstance, protectedClient: AxiosInstance) {
   const credentialOptions = { withCredentials: true };
   return {
@@ -13,13 +15,16 @@ export function createAuthService(publicClient: AxiosInstance, protectedClient: 
       const { data } = await publicClient.post('/auth/register', registerRequestSchema.parse(input), { signal });
       return verificationResponseSchema.parse(data);
     },
+    async sendRegistrationCode(verificationToken: string) {
+      await publicClient.post('/auth/register/send-code', { verificationToken }, { timeout: EMAIL_REQUEST_TIMEOUT_MS });
+    },
     async verifyRegister(input: VerifyRequest, signal?: AbortSignal) {
       const { data } = await publicClient.post('/auth/register/verify', verifyRequestSchema.parse(input), { ...credentialOptions, signal });
       return authResponseSchema.parse(data);
     },
     async requestPasswordReset(email: string, signal?: AbortSignal) {
       const input = forgotPasswordSchema.parse({ email });
-      const { data } = await publicClient.post('/auth/password-reset/request', input, { signal });
+      const { data } = await publicClient.post('/auth/password-reset/request', input, { signal, timeout: EMAIL_REQUEST_TIMEOUT_MS });
       return verificationResponseSchema.parse(data);
     },
     async confirmPasswordReset(input: ResetPasswordRequest, signal?: AbortSignal) {

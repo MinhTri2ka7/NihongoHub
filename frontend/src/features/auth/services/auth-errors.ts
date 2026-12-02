@@ -20,6 +20,7 @@ export function authErrorMessage(error: unknown): string {
   if (error instanceof ZodError) return 'Dữ liệu không khớp hợp đồng API. Vui lòng thử lại sau.';
   if (axios.isAxiosError(error)) {
     const code = error.response?.data?.code;
+    if (code === 'AUTH_PROVIDER_UNAVAILABLE') return 'Máy chủ chưa thể xác minh yêu cầu. Vui lòng thử lại sau.';
     if (error.response?.status === 429) {
       const seconds = Number(error.response.headers['retry-after']);
       return Number.isFinite(seconds) && seconds > 0 ? `Bạn thao tác quá nhanh. Vui lòng thử lại sau ${Math.ceil(seconds)} giây.` : messages.TOO_MANY_REQUESTS;

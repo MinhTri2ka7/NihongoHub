@@ -2,31 +2,122 @@
 
 ## Trạng thái và cách đọc
 
-Ngày 2026-11-24: đây là **thiết kế trước triển khai**. Module chỉ có README, chưa có code auth, Argon2, SES hoặc Redis tích hợp. Tài liệu không tự cho phép cài package, sửa code hay chạy migration.
+Ngày 2026-11-27: nền tảng Argon2id, verification token, Redis, đăng ký/xác minh email, login, JWT access và refresh rotation đã được triển khai. Access JWT chỉ được trả cho client để lưu localStorage; backend không lưu JWT. Hash refresh token lưu trong bảng `refresh_tokens` hiện có. Migration mở rộng bảng này và thêm trạng thái xác minh email được tạo nhưng chưa áp dụng database.
 
 AI phải đọc lại README này trước mỗi task auth, cùng [hướng dẫn backend](../../../AGENTS.md), [tài liệu backend](../../../../docs/backend/README.md) và [quy tắc AI chung](../../../../docs/ai-rules/README.md).
+
+Đã duyệt thay đổi transport ngày 2026-11-25: dùng TOTP hiện có và Nodemailer SendmailService; thư mục `ses/` giữ nguyên, không triển khai adapter SES. Auth gọi EmailService; đăng ký chỉ tạo phiên và trả token nhanh. Màn hình xác minh gọi `POST /auth/register/send-code` riêng để gửi OTP, không chặn chuyển trang. Không gửi email thật trong test.
+
+## Thiết kế đã duyệt — gửi OTP nền sau khi chuyển màn hình
+
+`POST /auth/register` kiểm tra email, hash mật khẩu, sinh secret TOTP và mã hóa thông tin vào verification token; không gọi SMTP. Frontend lưu token trong bộ nhớ rồi chuyển ngay đến màn hình xác minh. Màn hình đó tự gọi `POST /auth/register/send-code` với token; API xác thực token/purpose, áp dụng cooldown Redis theo jti, sinh OTP tại thời điểm gửi và gọi EmailService. Lỗi gửi hiển thị ở màn hình xác minh cùng nút thử lại; form nhập OTP vẫn dùng được.
+
+```mermaid
+sequenceDiagram
+    actor U as Người dùng
+    participant F as Frontend
+    participant A as Backend Auth
+    participant R as Redis
+    participant M as EmailService
+    U->>F: Gửi đăng ký
+    F->>A: POST /auth/register
+    A->>A: Kiểm tra email, hash mật khẩu, tạo secret và token
+    A-->>F: Token xác minh và thời hạn
+    F-->>U: Chuyển ngay đến màn hình xác minh
+    F->>A: POST /auth/register/send-code ở nền
+    A->>A: Xác thực token đăng ký
+    A->>R: Đặt cooldown gửi theo jti
+    A->>A: Sinh OTP tại thời điểm gửi
+    A->>M: Gửi email OTP
+    alt Gửi thành công
+        M-->>A: Đã nhận yêu cầu gửi
+        A-->>F: HTTP 204
+    else Gửi lỗi hoặc timeout
+        M-->>A: Lỗi gửi
+        A-->>F: HTTP 503 để hiện nút thử lại
+    end
+    U->>F: Nhập OTP
+    F->>A: POST /auth/register/verify
+    A->>A: Verify TOTP trong cửa sổ còn hạn token
+    A->>R: Tiêu thụ jti với TTL còn lại
+    A-->>F: Access JWT và cookie refresh
+```
+
+OTP được tạo lúc yêu cầu gửi bắt đầu, thay vì lúc đăng ký, để độ trễ SMTP không làm mã hết hạn trước khi đến. Xác minh cho phép mã từ thời điểm phát hành token trở về sau, tối đa trong TTL token, không chấp nhận mã tương lai. `send-code` chỉ nhận token opaque; cooldown Redis giảm gửi lặp. Khi OTP đúng, khóa `auth:otp:used:<jti>` vẫn được tạo atomic với TTL hiệu lực còn lại trước khi insert user.
+
+## Kế hoạch triển khai — chờ duyệt từng task
+
+1. Nền tảng mật khẩu Argon2id và verification token mã hóa.
+2. Redis chống replay, giới hạn thử/gửi lại và policy TOTP gửi email (được gộp vào task đăng ký/xác minh đã duyệt).
+3. Schema/repository credential version, session và refresh token rotation; chỉ tạo migration sau khi được duyệt, không chạy trên database thật.
+4. Đăng ký/xác minh email, gửi mã qua EmailService/Nodemailer, login và cấp JWT đã triển khai ngày 2026-11-27; refresh rotation nằm trong task kế tiếp.
+5. Refresh/logout, cookie, Origin/CSRF, CORS và JWT sid.
+6. Reset mật khẩu, thu hồi mọi phiên và interface đổi mật khẩu cho module user.
+
+Mỗi task có test và tài liệu riêng, chỉ triển khai task cụ thể sau phê duyệt.
+
+### Task 1 — đã duyệt, triển khai và kiểm chứng
+
+- Mục tiêu: hash/verify Argon2id và mã hóa/giải mã verification token bằng AES-256-GCM của Node.js crypto. Xác thực tag, version, key ID, purpose, cấu trúc payload và hạn do server đặt trước khi dùng dữ liệu.
+- Dependency mới duy nhất: `argon2@0.45.2`, cài bằng `npm install --save-exact argon2@0.45.2` trong backend. Metadata hỗ trợ Node >=16.17, phù hợp Node 24; native addon cần kiểm tra cài đặt trên Windows và CI Linux. Các dependency hiện có chưa cung cấp Argon2id.
+- Tạo `src/module/auth/auth.module.ts`, `auth-password.service.ts`, `auth-verification-token.service.ts` và `dto/verification-token.dto.ts`; module export các service nội bộ để task tiếp theo dùng, chưa nối route hoặc import vào AppModule.
+- Test mới đối xứng tại `test/src/module/auth/auth-password.service.spec.ts`, `auth-verification-token.service.spec.ts`; kiểm tra config bổ sung tại `test/src/config/auth.config.spec.ts`.
+- Sửa `src/config/env.config.ts`, `src/config/README.md`, `.env.example`, `package.json`, lockfile và README auth. Dùng khóa AUTH_EMAIL_VERIFICATION_KEY đã có, thêm key ID và TTL token (đề xuất 300 giây), không đọc/sửa env thật. Chưa đổi period/tolerance của common TOTP trong task này.
+- Test hash/verify thật, không trim mật khẩu, token round-trip, ciphertext/tag/nonce bị sửa, sai purpose/key/version, payload không hợp lệ, hết hạn và lỗi không lộ dữ liệu. Argon2id đề xuất memoryCost 65536 KiB, timeCost 3, parallelism 1, salt ngẫu nhiên cho mỗi hash.
+- Kiểm chứng: `npm audit`, `npm run typecheck`, `npm test`, `npm run lint`, `npm run format:check`, `npm run build`. Hoàn thành khi các service được kiểm thử và tất cả check đạt; chưa tuyên bố có API auth hoạt động.
+
+Contract đã triển khai:
+
+- `AuthPasswordService.hashPassword(password)` trả Argon2id PHC hash với salt riêng; `verifyPassword(hash, password)` trả boolean cho mật khẩu đúng/sai. Helper nhận 1–1024 UTF-8 byte, không trim/normalize; đây là giới hạn kỹ thuật, policy độ mạnh cho endpoint sẽ chốt ở task API. Hash hỏng/lỗi native trả lỗi nội bộ an toàn, không coi là mật khẩu sai và không đính kèm raw cause.
+- `AuthVerificationTokenService.issueToken({ purpose, user, secret })` trả `{ verificationToken, expiresIn }`. Service tự tạo version 1, UUID jti, iat và exp (giây), không nhận thời gian/jti từ caller. Register user chỉ chứa email đã chuẩn hóa/passwordHash; reset user chỉ chứa userId/email/credentialVersion. Không nhận raw password hoặc field thừa.
+- `readToken(token, expectedPurpose)` trả VerificationTokenDto nội bộ sau xác thực GCM và validate. Secret dùng validation Base32 hiện có trong common, không thay đổi common TOTP. Token không chứng minh OTP đúng, không chống replay và chưa cho phép tạo user/reset; những bước đó cần task Redis/API.
+- Envelope `v1.<keyId>.<nonce>.<ciphertext>.<tag>` dùng base64url canonical, nonce 12 byte, tag 16 byte; AAD gắn namespace/version/key ID. Giới hạn token 8192 ký tự/ciphertext 4096 byte. Chỉ parse plaintext sau GCM final thành công. Sai token trả `401 INVALID_TOKEN`, token hết hạn trả `410 TOKEN_EXPIRED`, không đưa payload/credential vào lỗi.
+- Cấu hình chỉ chấp nhận key ID hiện tại; thay key/key ID sẽ vô hiệu token cũ, chưa có keyring nhiều khóa. Không có fallback sang khóa JWT. Khóa được phép trống khi module chưa tích hợp; khởi tạo AuthVerificationTokenService thiếu khóa sẽ thất bại an toàn.
+
+Kiểm chứng ngày 2026-11-25 trên Node.js 24/Windows: 68 test mới, toàn backend 337 test/28 file đạt; typecheck, lint, format:check và build đạt; npm audit gồm dev dependency báo 0 lỗ hổng. Native Argon2 hash/verify đã chạy thật; cấu hình và email được mock, không đọc env local hoặc gửi SMTP. Chưa xác minh native addon trên CI Linux, chưa có API, Redis hoặc database integration cho auth. Các README backend/config/email và test/setup.ts được đồng bộ với config mới.
+
+```mermaid
+sequenceDiagram
+    participant A as Auth caller
+    participant P as Password service
+    participant V as Verification token service
+    participant C as Node crypto
+    A->>P: Hash hoặc verify mật khẩu
+    P-->>A: Hash Argon2id hoặc kết quả verify
+    A->>V: Mã hóa payload do server tạo
+    V->>C: AES-256-GCM với nonce mới
+    C-->>V: Ciphertext và authentication tag
+    V-->>A: Verification token opaque
+    A->>V: Giải mã token và kiểm tra purpose
+    V->>C: Xác thực tag và giải mã
+    alt Tag, payload, purpose và thời hạn hợp lệ
+        V-->>A: Payload nội bộ đã validate
+    else Token sai hoặc hết hạn
+        V-->>A: Lỗi an toàn, không trả payload
+    end
+```
 
 ## Yêu cầu đã chốt
 
 - Mật khẩu lưu dưới dạng Argon2id hash. Login dùng `verify(hash, password)`, không hash mới rồi so sánh chuỗi.
-- TOTP gửi qua AWS SES dùng cho đăng ký và quên mật khẩu; không phải bước Authenticator thứ hai khi login.
+- TOTP hiện có gửi qua Nodemailer SMTP dùng cho đăng ký và quên mật khẩu; không phải bước Authenticator thứ hai khi login.
 - **Không lưu TOTP secret hoặc phiên OTP trong database.** Backend mã hóa secret cùng thông tin user thành `verificationToken`, gửi frontend; frontend giữ token như chuỗi opaque rồi gửi lại cùng OTP.
 - Backend giải mã có xác thực để lấy secret và danh tính bên trong token. Không chọn user từ `userId`, email, secret hoặc payload định danh gửi riêng ở bước verify.
 - Khi OTP đúng, đánh dấu token đã dùng trong Redis với TTL bằng thời gian hiệu lực còn lại; chỉ request giành quyền tiêu thụ token atomic thành công mới được tiếp tục ghi database hoặc cấp JWT.
 - Tái sử dụng TOTP/JWT trong `common/verifications`. Xác minh đăng ký thành công tạo user rồi cấp JWT; login đúng cấp JWT. Reset xong yêu cầu đăng nhập lại.
 - Khi đăng ký được xác minh hoặc login thành công, cấp cặp access JWT và refresh token. Mỗi lần refresh hợp lệ thay refresh token cũ bằng token mới; nghiệp vụ phiên thuộc auth, không đưa vào common JWT.
-- Access JWT giữ trong bộ nhớ frontend và gửi qua `Authorization: Bearer <accessToken>`. Refresh token chỉ truyền bằng cookie `HttpOnly`; login/verify/refresh không trả refresh token trong JSON.
+- Access JWT do client lưu trong `localStorage` và gửi qua `Authorization: Bearer <accessToken>`. Backend chỉ ký/trả access JWT, không ghi JWT vào PostgreSQL. Refresh token chỉ truyền bằng cookie `HttpOnly`; database chỉ lưu hash của refresh token trong bảng `refresh_tokens` hiện có.
 - Logout thu hồi family ở backend, xóa cookie refresh token và xóa access JWT/cache riêng tư ở frontend.
 
 ## 1. Hiện trạng
 
-- `users` đã có `id`, `email`, `passwordHash`, timestamp và unique index trên `lower(email)`; `refresh_tokens` hỗ trợ thu hồi refresh token nhưng chưa có luồng auth sử dụng.
+- `users` có `id`, `email`, `passwordHash`, `emailVerifiedAt`, timestamp và unique index trên `lower(email)`. Auth dùng bảng `refresh_tokens` hiện có để lưu hash refresh token, family ID và trạng thái rotation.
 - `TotpGenerateService.generateCode(secret)` sinh mã 6 chữ số, SHA-1, chu kỳ 30 giây.
 - `TotpVerifyService.verifyCode(otp, secret)` dùng thời gian server, chu kỳ 30 giây, tolerance 30 giây và trả boolean.
-- `JwtSignService.signToken({ sub })` ký theo `envConfig.jwt`.
-- Schema `refresh_tokens` hiện chỉ có `id`, `userId`, `tokenHash`, `expiresAt`, `revokedAt`, `createdAt`; chưa có session/family, liên kết token kế nhiệm hoặc trạng thái rotation. Common JWT hiện chỉ có contract `sub`, chưa hỗ trợ session claim.
-- Chưa có sinh secret, mã hóa verification token, Redis blacklist, giới hạn thử hoặc gửi email. `common/verifications` và database chưa có README riêng; khi sửa cần khảo sát code và hướng dẫn thư mục cha.
-- Kiểm tra code ngày 2026-11-24: chưa có `res.cookie()`/`res.clearCookie()`, cookie parser hoặc cấu hình CORS credentials trong bootstrap; `src/module/auth/` vẫn chỉ có README. Quy tắc cookie bên dưới là hướng dẫn cần triển khai, không phải tính năng đã chạy.
+- `JwtSignService` ký access JWT với `sub` và `sid`; backend trả JWT cho client và không lưu JWT vào database.
+- Schema `refresh_tokens` có session/family, `absoluteExpiresAt`, `consumedAt` và `replacedById`; refresh token thô chỉ tồn tại trong cookie HttpOnly, PostgreSQL chỉ lưu hash.
+- Đã tích hợp Argon2id, verification token mã hóa, Redis chống dùng lại verification, email OTP, đăng ký/xác minh, login, refresh rotation, cookie persistent và AuthGuard. Reset password, logout route và `/users/me` chưa triển khai.
+- CSRF và kiểm thử HTTP qua browser thật vẫn cần hoàn thiện/xác minh trước production.
 
 ## 2. Tổ chức module và contract API
 
@@ -52,13 +143,14 @@ Controller nhận DTO và gọi interface; session service quyết định polic
 - Giữ `src/module/auth/`: controller, service, repository, `dto/`, `interfaces/` và README; chỉ tạo file có nhu cầu thực tế.
 - Auth service sở hữu phát hành/giải mã token, chọn user từ token, policy thử/gửi lại và tiêu thụ qua interface Redis. Không tự ghép SQL.
 - `auth-session.service.ts` sở hữu cấp cặp token, rotation, logout và phát hiện refresh token dùng lại; `auth.service.ts` gọi interface này sau khi xác thực user. Giữ trong cùng module auth, không tạo module JWT/session riêng khi chưa có nhu cầu.
-- Repository truy vấn user, tạo user, quản lý phiên refresh và cập nhật mật khẩu/thu hồi phiên. Không có bảng phiên OTP, không lưu secret. Hash mật khẩu và gọi SES nằm ngoài transaction DB.
+- Repository truy vấn user, tạo user, quản lý phiên refresh và cập nhật mật khẩu/thu hồi phiên. Không có bảng phiên OTP, không lưu secret. Hash mật khẩu và gọi SMTP nằm ngoài transaction DB.
 - Common sở hữu TOTP/JWT và tiện ích mật mã trung lập nếu cần tái sử dụng. Không sao chép thuật toán TOTP vào auth.
-- Adapter email dự kiến ở `src/infrastructure/email/`; Redis ở `src/infrastructure/redis/`, export interface rõ ràng. Các adapter không chứa nghiệp vụ auth.
+- Tái sử dụng EmailModule/EmailService, SendmailService và template HBS ở `src/infrastructure/email/`; Redis ở `src/infrastructure/redis/`, export interface rõ ràng. Các adapter không chứa nghiệp vụ auth.
 
 | Method và route đề xuất | Input | Output dự kiến |
 | --- | --- | --- |
 | `POST /auth/register` | email, password | verificationToken, thời hạn |
+| `POST /auth/register/send-code` | verificationToken | HTTP 204; gửi OTP riêng, cooldown Redis 30 giây, lỗi SMTP là `503 AUTH_PROVIDER_UNAVAILABLE` |
 | `POST /auth/register/verify` | verificationToken, otp | JSON access JWT, cookie refresh token sau khi tạo user/phiên thành công |
 | `POST /auth/login` | email, password | JSON access JWT, cookie refresh token sau khi xác thực/lưu phiên thành công |
 | `POST /auth/refresh` | Cookie refresh token, kiểm tra CSRF | JSON access JWT mới, thay cookie refresh token, token cũ bị tiêu thụ |
@@ -74,12 +166,12 @@ Lỗi theo `{ code, message, details, requestId }`, dùng `ErrorCode`; Swagger t
 
 | Thành phần | Nơi lưu | Cách gửi |
 | --- | --- | --- |
-| Access JWT | Bộ nhớ frontend, xóa khi logout; không localStorage/sessionStorage | Header `Authorization: Bearer <accessToken>` khi gọi API được bảo vệ |
+| Access JWT | `localStorage` phía client; xóa khi logout hoặc refresh thất bại do phiên hết hạn/thu hồi | Header `Authorization: Bearer <accessToken>` khi gọi API được bảo vệ |
 | Refresh token | Cookie `refreshToken` do backend đặt qua `Set-Cookie`; frontend JavaScript không đọc | Client tự gửi cookie tới refresh/logout; không gửi trong body, query hoặc Authorization |
 | Hash refresh token | PostgreSQL, gắn với session/family | Chỉ dùng nội bộ để tra cứu/rotation; không trả client |
 | verificationToken OTP | Bộ nhớ tạm trong luồng đăng ký/reset | Body cùng OTP; không dùng làm access/refresh token |
 
-`Authorization` là nơi truyền access JWT, không phải kho lưu token. Response login, verify đăng ký và refresh trả `accessToken`, `tokenType: 'Bearer'`, `expiresIn` trong JSON; refresh token chỉ nằm trong `Set-Cookie`. Response chứa credential đặt `Cache-Control: no-store`.
+`Authorization` là nơi truyền access JWT; client giữ access JWT trong `localStorage`. Backend không lưu JWT ở database. Response login, verify đăng ký và refresh trả `accessToken`, `tokenType: 'Bearer'`, `expiresIn` trong JSON; refresh token chỉ nằm trong `Set-Cookie`, còn database lưu hash trong bảng `refresh_tokens`. Response chứa credential đặt `Cache-Control: no-store`.
 
 ### Cookie, credentials và CSRF
 
@@ -90,7 +182,7 @@ Lỗi theo `{ code, message, details, requestId }`, dùng `ErrorCode`; Swagger t
 - Các endpoint thay đổi cookie/phiên phải kiểm tra origin được phép và cơ chế CSRF đã xác minh. Chốt token/header CSRF và cách cấp trước khi code; không coi `HttpOnly`, CORS hoặc `SameSite` đơn lẻ là đủ cho mọi deployment.
 - Nếu frontend và API thực sự cross-site, cần duyệt cấu hình `SameSite=None; Secure`, CSRF và khả năng browser chặn third-party cookie; không tự đổi vì khác origin đồng nghĩa khác site.
 - App native phải có cookie jar hỗ trợ nhận, gửi, thay và xóa cookie đúng trên từng nền tảng. Khảo sát và kiểm thử trong task mobile; không tự chuyển refresh token sang body/secure storage để tạo contract song song, không suy ra semantics browser của `HttpOnly` áp dụng giống native.
-- Frontend refresh một lần khi khởi động lại để lấy access JWT nếu cookie còn hợp lệ. Refresh thất bại do token hết hạn/thu hồi thì xóa access JWT/cache và yêu cầu login; không lặp refresh vô hạn.
+- Khi khởi động, client dùng access JWT từ `localStorage` nếu còn hạn; nếu thiếu/hết hạn thì gọi refresh một lần bằng cookie persistent để nhận JWT mới và cập nhật `localStorage`. Refresh thất bại do token hết hạn/thu hồi thì xóa access JWT/cache và yêu cầu login; không lặp refresh vô hạn.
 
 ### Cách thêm cookie trong NestJS/Express
 
@@ -184,7 +276,7 @@ sequenceDiagram
     participant Client as Frontend/Mobile
     participant Auth as Backend Auth
     participant Common as Common TOTP/JWT
-    participant SES as AWS SES
+    participant Mail as EmailService / Nodemailer
     participant Redis as Redis blacklist
     participant DB as Database
     User->>Client: Nhập email và mật khẩu
@@ -193,42 +285,44 @@ sequenceDiagram
     Auth->>Common: Sinh secret riêng và OTP theo thời gian server
     Common-->>Auth: Secret và OTP dùng nội bộ
     Auth->>Auth: Mã hóa user, secret, purpose, jti, iat và exp
-    Auth->>SES: Gửi OTP đến email trong user đã mã hóa
-    alt SES chấp nhận yêu cầu gửi
-        SES-->>User: Gửi email OTP nếu giao thành công
-        Auth-->>Client: Trả verificationToken và thời hạn
-        User->>Client: Nhập OTP
-        Client->>Auth: Gửi verificationToken và OTP
-        Auth->>Auth: Giải mã, xác thực tag, purpose, user và hạn dùng
-        Auth->>Redis: Kiểm tra blacklist và giới hạn thử
-        Redis-->>Auth: Trạng thái token
-        Auth->>Common: Verify OTP với secret lấy từ token
-        Common-->>Auth: Kết quả OTP
-        alt Token hợp lệ và OTP đúng
-            Auth->>Redis: SET khóa jti với NX và PX bằng TTL còn lại
-            Redis-->>Auth: Giành quyền tiêu thụ hoặc token đã dùng
-            alt Giành quyền tiêu thụ thành công
-                Auth->>Auth: Chuẩn bị refresh token ngẫu nhiên và hash
-                Auth->>DB: Tạo user và phiên refresh trong cùng transaction
-                DB-->>Auth: User đã tạo hoặc lỗi constraint
-                opt Tạo user thành công
-                    Auth->>Common: Ký JWT với userId vừa tạo
-                    Common-->>Auth: JWT
-                    Auth-->>Client: JSON access JWT và Set-Cookie refresh token
-                    Client-->>User: Đăng ký thành công
-                end
-            else Token đã dùng hoặc Redis lỗi
-                Auth-->>Client: Từ chối, không tạo user hoặc cấp JWT
+    Auth->>Mail: Thử gửi OTP đến email trong user đã mã hóa
+    alt SMTP chấp nhận yêu cầu gửi
+        Mail-->>User: Chấp nhận email OTP để giao
+    else SMTP báo lỗi hoặc timeout
+        Mail-->>Auth: Báo lỗi gửi
+        Note over Auth: Bỏ qua lỗi gửi để tiếp tục luồng đăng ký
+    end
+    Auth-->>Client: Trả verificationToken và thời hạn
+    Client-->>User: Mở màn hình xác minh
+    User->>Client: Nhập OTP
+    Client->>Auth: Gửi verificationToken và OTP
+    Auth->>Auth: Giải mã, xác thực tag, purpose, user và hạn dùng
+    Auth->>Redis: Kiểm tra blacklist và giới hạn thử
+    Redis-->>Auth: Trạng thái token
+    Auth->>Common: Verify OTP với secret lấy từ token
+    Common-->>Auth: Kết quả OTP
+    alt Token hợp lệ và OTP đúng
+        Auth->>Redis: SET khóa jti với NX và PX bằng TTL còn lại
+        Redis-->>Auth: Giành quyền tiêu thụ hoặc token đã dùng
+        alt Giành quyền tiêu thụ thành công
+            Auth->>Auth: Chuẩn bị refresh token ngẫu nhiên và hash
+            Auth->>DB: Tạo user và phiên refresh trong cùng transaction
+            DB-->>Auth: User đã tạo hoặc lỗi constraint
+            opt Tạo user thành công
+                Auth->>Common: Ký JWT với userId vừa tạo
+                Common-->>Auth: JWT
+                Auth-->>Client: JSON access JWT và Set-Cookie refresh token
+                Client-->>User: Đăng ký thành công
             end
-        else Token sai, hết hạn hoặc OTP sai
-            Auth-->>Client: Trả lỗi an toàn, không cấp JWT
+        else Token đã dùng hoặc Redis lỗi
+            Auth-->>Client: Từ chối, không tạo user hoặc cấp JWT
         end
-    else SES lỗi hoặc timeout
-        Auth-->>Client: Không trả token sử dụng được, không cấp JWT
+    else Token sai, hết hạn hoặc OTP sai
+        Auth-->>Client: Trả lỗi an toàn, không cấp JWT
     end
 ```
 
-Không ghi secret vào database ở bất kỳ bước nào. SES chấp nhận gửi không bảo đảm email đến hộp thư. Sau khi token đã bị tiêu thụ, nếu tạo user hoặc ký JWT thất bại thì giữ blacklist; người dùng yêu cầu token mới hoặc đăng nhập nếu user đã tạo. Lỗi unique email xử lý theo contract, không cấp JWT từ một lần insert thất bại.
+Không ghi secret vào database ở bất kỳ bước nào. Kết quả gửi email không làm thay đổi response đăng ký; SMTP chấp nhận gửi cũng không bảo đảm email đến hộp thư. Nếu SMTP lỗi, frontend vẫn chuyển đến màn hình xác minh nhưng người dùng có thể không nhận được OTP. Sau khi token đã bị tiêu thụ, nếu tạo user hoặc ký JWT thất bại thì giữ blacklist; người dùng yêu cầu token mới hoặc đăng nhập nếu user đã tạo. Lỗi unique email xử lý theo contract, không cấp JWT từ một lần insert thất bại.
 
 ## 6. Đăng nhập
 
@@ -270,7 +364,7 @@ sequenceDiagram
     participant Auth as Backend Auth
     participant DB as Database
     participant Common as Common TOTP
-    participant SES as AWS SES
+    participant Mail as EmailService / Nodemailer
     participant Redis as Redis blacklist
     User->>Client: Nhập email cần reset
     Client->>Auth: Yêu cầu reset mật khẩu
@@ -281,8 +375,8 @@ sequenceDiagram
         Auth->>Common: Sinh secret riêng và OTP
         Common-->>Auth: Secret và OTP dùng nội bộ
         Auth->>Auth: Mã hóa user từ DB, secret, purpose, jti và thời hạn
-        Auth->>SES: Gửi OTP reset
-        SES-->>User: Gửi email nếu giao thành công
+        Auth->>Mail: Gửi OTP reset
+        Mail-->>User: Gửi email nếu giao thành công
     end
     Auth-->>Client: Trả verificationToken và thông báo chung
     User->>Client: Nhập OTP và mật khẩu mới
@@ -309,7 +403,7 @@ sequenceDiagram
     end
 ```
 
-Email không tồn tại vẫn nhận phản hồi cùng schema và token opaque có kích thước/thời hạn tương đương; token giả không được đủ điều kiện reset tài khoản nào. Nội dung phản hồi, lỗi SES, giới hạn thử và khác biệt thời gian không được trở thành kênh dò user. Chi tiết cơ chế này cần được chốt và kiểm thử khi triển khai.
+Email không tồn tại vẫn nhận phản hồi cùng schema và token opaque có kích thước/thời hạn tương đương; token giả không được đủ điều kiện reset tài khoản nào. Nội dung phản hồi, lỗi SMTP, giới hạn thử và khác biệt thời gian không được trở thành kênh dò user. Chi tiết cơ chế này cần được chốt và kiểm thử khi triển khai.
 
 ## 8. Redis blacklist và chống verify lần hai
 
@@ -327,13 +421,13 @@ Mỗi token dùng secret và jti mới. Khi gửi lại, phải blacklist token 
 
 Đây là rotation refresh token, không phải xoay khóa ký JWT. Access token là JWT ngắn hạn; refresh token là chuỗi opaque sinh ngẫu nhiên mật mã, tối thiểu 32 byte entropy. Database chỉ lưu SHA-256 hash của refresh token để tra cứu; Argon2id dành cho mật khẩu. Không lưu token thô, không dùng access JWT hoặc verificationToken OTP để refresh.
 
-### Dữ liệu phiên cần bổ sung trước khi triển khai
+### Dữ liệu phiên đã triển khai
 
 - Mỗi lần login hoặc đăng ký thành công tạo một session/family riêng; refresh kế tiếp giữ nguyên session ID. Không coi mọi thiết bị của một user là cùng family.
-- Đề xuất `auth_sessions`: ID, userId, ngày tạo, hạn tuyệt đối, hạn không hoạt động và trạng thái thu hồi. Đây là hàng ổn định để khóa khi rotation, logout hoặc reset; chưa có trong schema.
-- Bổ sung `sessionId`, `consumedAt`, `replacedByTokenId` cho `refresh_tokens`, hoặc mô hình tương đương được duyệt. Dùng FK/index/constraint để token mới thuộc đúng user/family và token cũ chỉ có một kế nhiệm.
+- Mỗi refresh token trong bảng `refresh_tokens` mang `session_id` làm family ID ổn định, cùng hạn tuyệt đối, trạng thái đã dùng và liên kết token kế nhiệm. Không tạo bảng session riêng.
+- Schema hiện dùng `sessionId`, `consumedAt`, `replacedById` và index family trên bảng `refresh_tokens` hiện có.
 - Giữ hash và quan hệ token đã dùng để phát hiện replay đến khi cả family hết hiệu lực; không xóa ngay token cũ sau rotation. Cleanup có giới hạn, không quét/xóa toàn bảng trong request.
-- Access JWT dự kiến thêm `sid` lấy từ phiên do server tạo; `sub` lấy từ user đã xác thực. Algorithm, issuer, audience và expiry phải được verify. Cần mở rộng DTO/sign/verify và test common hiện có trước khi dùng `sid`; không coi đã được hỗ trợ.
+- Access JWT có `sid` do server tạo và `sub` lấy từ user đã xác thực; verifier kiểm tra chữ ký, algorithm, issuer, audience và hạn dùng.
 - Hạn access JWT ngắn, refresh có hạn không hoạt động và hạn tuyệt đối của family; rotation không được kéo dài quá hạn tuyệt đối. Chốt giá trị qua `envConfig`, chưa cố định TTL trong tài liệu này.
 
 ### Sơ đồ refresh và phát hiện replay
@@ -454,7 +548,7 @@ sequenceDiagram
 - Body chỉ có `code`, `message` dạng chuỗi, `details` và `requestId`; status ở HTTP response. `details` là `string[]` theo exception filter hiện tại, chỉ chứa lỗi validation an toàn, không có input thật, password, token hoặc dữ liệu nội bộ.
 - `message` trong bảng dưới là thông điệp API tiếng Anh; frontend hiển thị bản dịch theo mã lỗi. Request ID dùng để hỗ trợ tra cứu, không phải thông tin xác thực.
 - Global filter hiện giữ mã lỗi được khai báo trong `ErrorCode`; mã chưa có sẽ bị đổi thành mã fallback theo status. Mã đánh dấu **mới** bên dưới phải được thêm vào enum và test trong task code trước khi dùng, không hardcode chuỗi ở service.
-- Với mọi lỗi `5xx`, filter hiện thay message thành HTTP reason phrase và `details: []`. Bảng dùng đúng hành vi này; không yêu cầu trả nguyên lỗi SES/Redis/DB hoặc message nội bộ.
+- Với mọi lỗi `5xx`, filter hiện thay message thành HTTP reason phrase và `details: []`. Bảng dùng đúng hành vi này; không yêu cầu trả nguyên lỗi SMTP/Redis/DB hoặc message nội bộ.
 
 ### Danh mục lỗi
 
@@ -473,7 +567,7 @@ sequenceDiagram
 | 401 | `REFRESH_TOKEN_REUSED` **mới** | Refresh token đã tiêu thụ bị gửi lại; phải commit thu hồi family trước trả lỗi | `Session is no longer valid` | Xóa state, yêu cầu login; cookie refresh bị xóa, không retry token cũ |
 | 401 | `INVALID_TOKEN` | Family bị logout/reset/revoke hoặc credential version không còn hợp lệ | `Invalid token` | Refresh/reset bị từ chối; bắt đầu lại đúng luồng, không tiết lộ user/phiên tồn tại |
 | 403 | `FORBIDDEN` | Origin/CSRF không hợp lệ ở endpoint cần kiểm tra | `Request is not allowed` | Từ chối thao tác; không tự refresh JWT hoặc lặp lại logout |
-| 503 | `AUTH_PROVIDER_UNAVAILABLE` | SES không chấp nhận gửi hoặc timeout ở luồng được phép công khai lỗi gửi | `Service Unavailable` | Chưa gửi được mã; thử lại sau theo cooldown |
+| 503 | `AUTH_PROVIDER_UNAVAILABLE` | Redis không thể đánh dấu token OTP đã tiêu thụ trong bước xác minh | `Service Unavailable` | Chưa thể xác minh an toàn; thử lại sau |
 | 503 | `SERVICE_UNAVAILABLE` | Redis chống replay/giới hạn thử không khả dụng hoặc chưa đảm bảo trạng thái nhất quán | `Service Unavailable` | Tạm thời không xác minh được; không bypass Redis |
 | 503 | `DATABASE_UNAVAILABLE` | Lỗi kết nối DB đã được nhận diện ở login, lưu phiên, rotation, reset hoặc logout | `Service Unavailable` | Dịch vụ tạm gián đoạn; không giả đăng nhập/logout thành công |
 | 500 | `INTERNAL_SERVER_ERROR` | Lỗi ngoài dự kiến, ký/mã hóa thất bại hoặc lỗi DB chưa được nhận diện | `Internal Server Error` | Có lỗi hệ thống; cung cấp requestId để hỗ trợ, không hiển thị stack/SQL |
@@ -484,12 +578,13 @@ Không dùng `USER_NOT_FOUND`/404 ở login hoặc request reset để phân bi�
 
 | Endpoint | Lỗi nghiệp vụ dự kiến ngoài validation, rate limit và lỗi hạ tầng chung |
 | --- | --- |
-| `POST /auth/register` | Gửi SES thất bại: `503 AUTH_PROVIDER_UNAVAILABLE`; chưa tiết lộ email tồn tại trước khi xác minh |
+| `POST /auth/register` | Chỉ kiểm tra email và tạo phiên xác minh, không chờ SMTP. Email trùng trả `409 EMAIL_ALREADY_EXISTS` |
+| `POST /auth/register/send-code` | `401 INVALID_TOKEN`, `410 TOKEN_EXPIRED`, `429 TOO_MANY_REQUESTS`, `503 AUTH_PROVIDER_UNAVAILABLE` |
 | `POST /auth/register/verify` | `401 INVALID_TOKEN`, `410 TOKEN_EXPIRED`, `400 INVALID_OTP`, `409 VERIFICATION_TOKEN_USED`, `429 OTP_ATTEMPTS_EXCEEDED`, `409 EMAIL_ALREADY_EXISTS` sau bằng chứng OTP |
 | `POST /auth/login` | `401 INVALID_CREDENTIALS`; lỗi tạo phiên không trả access JWT/cookie mới |
 | `POST /auth/refresh` | `401 INVALID_TOKEN`, `401 TOKEN_EXPIRED`, `401 REFRESH_TOKEN_REUSED`, `403 FORBIDDEN`; không yêu cầu access JWT còn hạn |
 | `POST /auth/logout` | `403 FORBIDDEN` hoặc lỗi hạ tầng; cookie thiếu/hỏng/phiên đã revoke vẫn `204` sau kiểm tra origin/CSRF, không phải `401` |
-| `POST /auth/password-reset/request` | Response chung giống nhau cho email có/không tồn tại; lỗi SES phụ thuộc user không trả thành tín hiệu phân biệt tài khoản |
+| `POST /auth/password-reset/request` | Response chung giống nhau cho email có/không tồn tại; lỗi SMTP phụ thuộc user không trả thành tín hiệu phân biệt tài khoản |
 | `POST /auth/password-reset/confirm` | `401 INVALID_TOKEN`, `410 TOKEN_EXPIRED`, `400 INVALID_OTP`, `409 VERIFICATION_TOKEN_USED`, `429 OTP_ATTEMPTS_EXCEEDED`; credential version cũ không được reset |
 
 ### Cookie, retry và bảo mật khi lỗi
@@ -498,7 +593,7 @@ Không dùng `USER_NOT_FOUND`/404 ở login hoặc request reset để phân bi�
 - Logout lỗi DB vẫn clear cookie sau kiểm tra origin/CSRF, trả `503` khi xác định DB unavailable hoặc `500` với lỗi chưa nhận diện. Frontend xóa credential cục bộ nhưng không khẳng định backend đã thu hồi thành công. Lỗi origin/CSRF không thực hiện logout hoặc clear cookie.
 - OTP sai không tiêu thụ token thành công, nhưng tăng bộ đếm thử; khi vượt giới hạn thì khóa phiên đến hết hạn theo policy. Token đã consume nhưng DB lỗi giữ nguyên blacklist, yêu cầu luồng mới; không tự mở lại token.
 - `Retry-After` chỉ phản ánh policy giới hạn công khai, không tiết lộ số lần thử, user tồn tại hoặc thông tin phiên nội bộ. Rate limit request reset phải có hành vi nhất quán cho email tồn tại/không tồn tại.
-- Với reset request, không trả lỗi SES hoặc trạng thái phụ thuộc vào việc tìm thấy user; lỗi hạ tầng chung chỉ được trả khi hành vi giống nhau cho mọi email. Không dùng khác biệt status, cookie, thời hạn token hoặc body làm kênh dò tài khoản.
+- Với reset request, không trả lỗi SMTP hoặc trạng thái phụ thuộc vào việc tìm thấy user; lỗi hạ tầng chung chỉ được trả khi hành vi giống nhau cho mọi email. Không dùng khác biệt status, cookie, thời hạn token hoặc body làm kênh dò tài khoản.
 - Mọi response auth chứa credential hoặc lỗi nhạy cảm đặt `Cache-Control: no-store`. Không trả token mới từ nhánh thất bại; không đưa thông tin cá nhân, secret hoặc token vào `details`.
 
 ### Yêu cầu test và Swagger cho lỗi
@@ -515,12 +610,12 @@ Sau commit, API user trả `204`, xóa refresh cookie qua transport công khai c
 
 ## 12. Cấu hình và quyết định còn mở
 
-- Dự kiến Argon2 và SES SDK như đề xuất trước; chưa cài. Thư viện Redis và phiên bản phải khảo sát/duyệt riêng; không coi backend đã có Redis.
-- Cấu hình qua `envConfig`: SES region, sender đã xác minh, timeout; Redis URL/TLS; khóa mã hóa token và key ID. `.env.example` chỉ dùng giá trị mẫu, không đọc env thật trong task tài liệu.
+- Đã cài Argon2 0.45.2 cho task 1. Tái sử dụng Nodemailer đã có, không cài AWS email SDK. Thư viện Redis và phiên bản phải khảo sát/duyệt riêng; không coi backend đã có Redis.
+- Cấu hình qua `envConfig`: EMAIL_ENABLED, SMTP_HOST/PORT/SECURE/USER/PASS, EMAIL_FROM và SMTP_TIMEOUT_MS đã có; Redis URL/TLS; khóa mã hóa token và key ID. `.env.example` chỉ dùng giá trị mẫu, không đọc env thật trong task tài liệu.
 - Khóa mã hóa tách biệt khóa JWT, quản lý rotation với key ID; nonce AES-GCM không lặp dưới cùng khóa. Client chỉ giữ token trong thời gian luồng xác minh, không đưa vào URL/log/analytics.
 - Chốt TOTP period/tolerance/TTL phù hợp thời gian giao email; mặc định common hiện là 30 giây. Hạn token là giới hạn cứng, không nhận thời gian client để nới hạn. Đổi common phải giữ tương thích và có test.
 - Chốt giới hạn thử theo jti/email/IP, cooldown gửi lại, blacklist phiên cũ, credential version sau reset và cấu hình Redis chống mất trạng thái.
-- Refresh/logout và session/family mới là thiết kế; chưa có route, schema mở rộng hoặc common JWT hỗ trợ sid. Transport đã chốt access qua Authorization và refresh qua cookie; trước code cần duyệt migration, TTL, cookie scope/SameSite theo deployment, CSRF và policy access JWT còn hạn.
+- Refresh và session/family đã triển khai theo trạng thái ở cuối tài liệu. Logout/reset route chưa triển khai; CSRF và triển khai browser thật vẫn cần kiểm chứng. Các task thiết kế cũ phía dưới không mô tả hiện trạng hiện tại.
 
 ## 13. Kiểm thử khi triển khai
 
@@ -529,13 +624,13 @@ Sau commit, API user trả `204`, xóa refresh cookie qua transport công khai c
 - TOTP: đồng hồ kiểm soát, đúng/sai, biên time-step, hết hạn và sai mục đích.
 - Redis integration: TTL còn lại đúng; token dùng lần hai bị chặn; hai request đồng thời chỉ một giành quyền; Redis lỗi phải từ chối; DB lỗi sau consume không mở lại token.
 - DB integration: unique email không phân biệt hoa thường; reset conditional update và thu hồi refresh token atomic; token reset cũ sau lần đổi mật khẩu khác bị từ chối. Không có thao tác lưu secret vào DB.
-- HTTP/OpenAPI: validation, field lạ, schema/status/auth/contract lỗi, chống dò tài khoản, gửi lại và giới hạn thử. SES mock thành công/lỗi/timeout, không gửi thật trong test mặc định.
+- HTTP/OpenAPI: validation, field lạ, schema/status/auth/contract lỗi, chống dò tài khoản, gửi lại và giới hạn thử. SMTP mock thành công/lỗi/timeout, không gửi thật trong test mặc định.
 - Rotation integration: token mới dùng được, token cũ bị từ chối và thu hồi family; commit thu hồi không bị rollback bởi exception; hai request đồng thời theo đúng policy nghiêm ngặt; insert thất bại rollback, không trả token trước commit.
 - Session: hết hạn không hoạt động/tuyệt đối, logout bằng token cũ, logout lặp lại, nhiều thiết bị độc lập, reset thu hồi mọi family và race login/reset; bảo đảm không chấp nhận access JWT hoặc OTP token ở endpoint refresh.
 - HTTP/cookie: login/verify/refresh đặt cookie HttpOnly/Secure/SameSite đúng phạm vi, TTL và no-store; JSON không chứa refreshToken; refresh/logout không nhận token từ body/query/Authorization; Origin/CSRF và CORS credentials theo deployment.
 - Logout: xóa cookie đúng tên/Path/Domain, `204` không body, DB thật sự revoke family/token kế nhiệm; request lặp, cookie thiếu/hỏng, access JWT hết hạn, lỗi DB không giả thành công; response refresh đến muộn không khôi phục phiên. Test cookie jar browser/native theo nền tảng thực tế.
 - Response mất sau rotation commit không làm token cũ dùng lại được. Test JWT sid phải đi cùng thay đổi common; không coi đã được hỗ trợ.
-- Chạy tại `backend/`: `npm run typecheck`, `npm test`, `npm run lint`, `npm run format:check`, `npm run build`. Tài liệu này chưa phải bằng chứng test hoặc kết nối SES/Redis đã thành công.
+- Chạy tại `backend/`: `npm run typecheck`, `npm test`, `npm run lint`, `npm run format:check`, `npm run build`. Tài liệu này chưa phải bằng chứng test hoặc kết nối SMTP/Redis đã thành công.
 
 ## Tham khảo
 
@@ -543,8 +638,117 @@ Sau commit, API user trả `204`, xóa refresh cookie qua transport công khai c
 - [Redis SET: NX và TTL](https://redis.io/docs/latest/commands/set/).
 - [Argon2 hash và verify](https://github.com/ranisalt/node-argon2).
 - [otplib tạo secret](https://otplib.yeojz.dev/api/otplib/functional/functions/generateSecret.html).
-- [Danh tính gửi email SES](https://docs.aws.amazon.com/ses/latest/dg/verify-addresses-and-domains.html).
+- [Email infrastructure và template HBS](../../infrastructure/email/README.md).
+- [Adapter Nodemailer SendmailService](../../infrastructure/email/nodemailer/README.md).
 - [RFC 9700, mục 4.14: rotation và phát hiện refresh token replay](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14).
 - [MDN: Set-Cookie, thuộc tính và phạm vi cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie).
 - [NestJS: đọc và đặt cookie với Express](https://docs.nestjs.com/techniques/cookies).
 - [Express: response API cho cookie và clearCookie](https://expressjs.com/en/5x/api/response/).
+
+
+## Task đăng ký và xác minh email — được duyệt 2026-11-27
+
+### Mục tiêu và phạm vi
+
+Đã triển khai `POST /auth/register`, `POST /auth/register/send-code` và `POST /auth/register/verify`. Đăng ký chuẩn hóa email, từ chối email đã có tài khoản, hash mật khẩu bằng Argon2id và tạo TOTP secret/token mã hóa, rồi trả ngay để frontend chuyển trang. Màn hình verify gọi send-code riêng; SMTP chậm/lỗi không chặn chuyển trang. OTP được sinh khi bắt đầu gửi và có thể xác minh trong khoảng từ phát hành token đến hiện tại, không quá TTL token. Cooldown Redis chặn gửi lặp trong 30 giây. Khi xác minh, giải mã token, kiểm tra OTP, atomic consume `jti` trong Redis với TTL còn lại, rồi mới insert user. Redis lỗi hoặc token đã dùng thì không tạo tài khoản.
+
+### Sơ đồ
+
+```mermaid
+sequenceDiagram
+    actor User as Người dùng
+    participant Client as Trang đăng ký/xác minh
+    participant API as AuthController
+    participant Auth as AuthService
+    participant DB as PostgreSQL
+    participant Redis as Redis
+    participant Mail as EmailService
+    User->>Client: Nhập email và mật khẩu
+    Client->>API: POST /auth/register
+    API->>Auth: Validate, chuẩn hóa email và hash mật khẩu
+    Auth->>DB: Tìm email đã tồn tại
+    alt Email đã đăng ký
+        DB-->>Auth: Tài khoản tồn tại
+        Auth-->>Client: Báo email đã tồn tại
+    else Email chưa đăng ký
+        Auth->>Auth: Tạo secret TOTP và token mã hóa
+        Auth->>Mail: Thử gửi mã xác minh
+        alt SMTP chấp nhận
+            Mail-->>Auth: Email được chấp nhận để giao
+        else SMTP lỗi hoặc timeout
+            Mail-->>Auth: Báo lỗi, Auth bỏ qua kết quả
+        end
+    Auth-->>Client: Trả token và hạn dùng
+    Client-->>User: Chuyển tới màn hình verify
+    User->>Client: Nhập mã từ Gmail
+    Client->>API: POST /auth/register/verify
+    API->>Auth: Xác minh token và OTP
+    Auth->>Redis: SET jti NX PX với TTL còn lại
+    alt jti mới và OTP đúng
+        Auth->>DB: Insert tài khoản
+        DB-->>Auth: Tài khoản đã tạo
+        Auth-->>Client: Xác minh thành công
+    else OTP sai, token đã dùng hoặc lỗi hạ tầng
+        Auth-->>Client: Lỗi an toàn, không tạo tài khoản
+    end
+```
+
+### Triển khai và kiểm chứng
+
+Dùng schema users hiện có, unique index email không phân biệt hoa thường là bảo vệ race; không cần migration vì tài khoản chỉ được insert sau verify. Thêm atomic `consumeOnce` vào RedisService; AuthService/Repository/DTO/Controller trong `src/module/auth`; import AuthModule vào AppModule; bổ sung Swagger và test đối xứng trong `test/src/module/auth`. Không thêm dependency hoặc gửi email thật trong test. Kiểm tra typecheck, test, lint, format check và build. Hoàn thành khi duplicate email, OTP sai/hết hạn, replay đồng thời, Redis/DB lỗi đều không tạo user sai; lỗi gửi SMTP vẫn trả verification token; verify thành công chỉ insert một user.
+
+## Task đăng nhập và refresh token rotation — được duyệt 2026-11-27
+
+### Phạm vi
+
+Thêm `POST /auth/login` và `POST /auth/refresh`, access JWT ngắn hạn có `sub` + `sid`, refresh token opaque chỉ qua cookie HttpOnly, hash refresh token lưu PostgreSQL, session/family riêng mỗi login và rotation nguyên tử có phát hiện replay. Đăng nhập chỉ cho tài khoản đã xác minh; email/mật khẩu sai trả cùng lỗi. Cấu hình TTL qua env; cookie Secure theo môi trường, SameSite=Lax, Path=/auth; refresh chỉ nhận cookie và kiểm tra Origin theo allowlist. Migration chỉ tạo và review, không tự chạy trên DB.
+
+### Luồng
+
+```mermaid
+sequenceDiagram
+    actor User as Người dùng
+    participant Client as Ứng dụng
+    participant API as AuthController
+    participant Auth as AuthService
+    participant DB as PostgreSQL
+    participant JWT as JwtSignService
+    User->>Client: Gửi email và mật khẩu
+    Client->>API: POST /auth/login
+    API->>Auth: Xác thực thông tin
+    Auth->>DB: Tìm tài khoản đã xác minh
+    Auth->>Auth: Kiểm tra mật khẩu Argon2id
+    Auth->>DB: Tạo session và refresh token hash
+    Auth->>JWT: Ký access JWT chứa sub và sid
+    API-->>Client: Access JWT và cookie refresh HttpOnly
+    Client->>API: POST /auth/refresh kèm cookie
+    API->>Auth: Xoay refresh token
+    Auth->>DB: Khóa family, kiểm tra và thay token cũ
+    alt Token hợp lệ chưa dùng
+        Auth->>JWT: Ký access JWT mới
+        API-->>Client: Access JWT và cookie refresh mới
+    else Hết hạn, revoke hoặc replay
+        API-->>Client: Từ chối an toàn và xóa cookie khi phù hợp
+    end
+```
+
+### Files và kiểm chứng
+
+Auth README, config/env example, `auth-session.service.ts`, repository/schema/migration, JWT DTO/sign/verify, cookie/Origin bootstrap và controller/module; tests đối xứng cho login, refresh, replay, concurrency, cookie, lỗi DB và JWT. Không thêm dependency. Chạy typecheck, test, lint, format check, build. Migration tạo để review, chưa áp dụng vào database.
+
+Lưu ý vận hành đã chốt ngày 2026-11-27: đóng trình duyệt không đăng xuất. Refresh cookie phải là cookie persistent có Max-Age. Khi mở lại, client lấy access JWT từ localStorage và tải hồ sơ; nếu access JWT hết hạn, request sẽ kích hoạt refresh bằng cookie. Backend hash refresh token cookie, tìm row trong bảng `refresh_tokens` hiện có và kiểm tra trạng thái, family, thời hạn nhàn rỗi cùng hạn tuyệt đối trước khi xoay. Không cấp JWT nếu chưa xác thực refresh token. Token sai/hết hạn/replay không được cấp token mới; replay đã xác định sẽ thu hồi family.
+
+## Trạng thái triển khai — 2026-11-27
+
+Đã có `POST /auth/register`, `POST /auth/register/verify`, `POST /auth/login`, `POST /auth/refresh`; user chỉ được tạo sau verify. Verify và login trả access JWT có `sub`/`sid` trong JSON, đồng thời đặt refresh token trong cookie HttpOnly `refreshToken`. JWT không được ghi vào database; PostgreSQL chỉ giữ hash refresh token trong bảng `refresh_tokens` hiện có. AuthGuard xác thực JWT và xác nhận family còn active bằng các row refresh token chưa dùng/chưa revoke.
+
+Refresh cookie persistent, HttpOnly, SameSite=Lax, Path=/auth; đóng trình duyệt không xóa phiên. Khi mở ứng dụng, client dùng access JWT trong localStorage để tải hồ sơ; nếu JWT hết hạn, interceptor gọi `POST /auth/refresh` bằng credentials/cookie rồi lưu JWT mới. Backend chỉ cấp JWT sau khi hash cookie token và đối chiếu với row chưa dùng trong PostgreSQL. Rotation thay token trong transaction; replay thu hồi cả family. Refresh không đọc token từ body.
+
+Migration được tạo tại `drizzle/20261127012549_wonderful_vulcan/migration.sql` và chưa chạy. Migration thêm các cột family/rotation vào `refresh_tokens` hiện có, backfill mỗi refresh token cũ thành family riêng với hạn tuyệt đối hiện tại; tài khoản đã tồn tại được đánh dấu verified theo `created_at` để tiếp tục đăng nhập. Cần áp dụng migration trước khi dùng login/refresh trên database.
+
+### Cập nhật verify và cổng local — 2026-11-27
+
+Sau khi OTP hợp lệ và tạo user thành công, backend tạo refresh session theo cùng cơ chế với login. `POST /auth/register/verify` trả access JWT trong JSON và refresh token qua cookie HttpOnly `refreshToken`; database chỉ lưu hash refresh token. Backend API dùng cổng 3000. Frontend dev dùng cổng 3001 để tránh tranh cổng; CORS cho phép `http://localhost:3001`.
+
+Đã kiểm chứng typecheck, test, lint, format check và build. Chưa kiểm thử SMTP thật, HTTP qua browser thật hoặc áp dụng migration trên database.
+

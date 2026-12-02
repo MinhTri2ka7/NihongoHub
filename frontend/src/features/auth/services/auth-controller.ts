@@ -15,6 +15,7 @@ export function createAuthController(
   getStore: () => AuthStorePort,
 ) {
   let bootstrap: Promise<void> | undefined;
+  let registrationCodeRequest: Promise<void> | undefined;
 
   function clear(preserveVerification = false) {
     const flow = preserveVerification ? session.getVerification() : null;
@@ -62,9 +63,13 @@ export function createAuthController(
       const generation = session.getGeneration();
       bootstrap = (async () => {
         try {
-          await refreshAccessToken();
-          assertCurrent(generation);
-          getStore().setProfilePending();
+          if (session.getToken()) {
+            getStore().setProfilePending();
+          } else {
+            await refreshAccessToken();
+            assertCurrent(generation);
+            getStore().setProfilePending();
+          }
           await loadProfile(generation);
         } catch {
           if (generation === session.getGeneration() && !session.getToken()) clear();
@@ -79,6 +84,15 @@ export function createAuthController(
       const response = await getService().register(input, signal);
       assertCurrent(generation, signal);
       session.setVerification({ ...response, email: input.email, purpose: 'register', expiresAt: Date.now() + response.expiresIn * 1000 });
+    },
+    sendRegistrationCode() {
+      if (registrationCodeRequest) return registrationCodeRequest;
+      const flow = session.getVerification();
+      if (!flow || flow.purpose !== 'register' || flow.expiresAt <= Date.now()) throw new Error('FLOW_EXPIRED');
+      registrationCodeRequest = getService().sendRegistrationCode(flow.verificationToken).finally(() => {
+        registrationCodeRequest = undefined;
+      });
+      return registrationCodeRequest;
     },
     async requestPasswordReset(email: string, signal?: AbortSignal) {
       clear();

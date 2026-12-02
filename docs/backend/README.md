@@ -12,13 +12,15 @@
 4. Đối chiếu với code, `backend/package.json` và cấu hình thực tế; xác định module sở hữu, dependency và contract bị ảnh hưởng trước khi triển khai.
 5. Thực hiện quy trình lập plan, xác nhận và kiểm chứng theo `backend/AGENTS.md`. Cập nhật tài liệu liên quan nếu thay đổi cấu trúc hoặc contract.
 
-Trước khi làm auth, đọc [README của module auth](../../backend/src/module/auth/README.md). README hiện ghi thiết kế đăng ký, đăng nhập, OTP qua SES, reset mật khẩu và refresh token rotation/logout kèm sequence diagram; chưa có code auth được triển khai. Với module khác, đọc README ngay trong thư mục module và viết/cập nhật thiết kế trước khi triển khai theo [quy tắc sơ đồ chung](../ai-rules/README.md#viết-thiết-kế-vào-readme-trước-khi-triển-khai).
+Trước khi làm auth, đọc [README của module auth](../../backend/src/module/auth/README.md). Đã có nền tảng Argon2id và verification token AES-256-GCM trong AuthModule, chưa nối AppModule hoặc API. README ghi thiết kế đăng ký, đăng nhập, TOTP gửi qua Nodemailer SendmailService, reset mật khẩu và refresh token rotation/logout kèm sequence diagram; Redis, repository và các luồng API chưa triển khai. Với module khác, đọc README ngay trong thư mục module và viết/cập nhật thiết kế trước khi triển khai theo [quy tắc sơ đồ chung](../ai-rules/README.md#viết-thiết-kế-vào-readme-trước-khi-triển-khai).
 
 Trước khi làm profile, avatar hoặc đổi mật khẩu có xác thực, đọc [README của module user](../../backend/src/module/user/README.md). Thiết kế dùng danh tính từ JWT đã verify, upload avatar qua S3 presigned URL và interface auth để đổi mật khẩu/thu hồi phiên; hiện chưa có code user được triển khai.
 
 Trước khi làm kho tài liệu học tập, đọc [README Learning Repository](../../backend/src/module/learning-repository/README.md). Các feature folder, list tài liệu theo offset, upload, document, search tiêu đề và usage được chia bằng tiêu đề ngay trong README; database do người dùng quản lý, chỉ giữ query mẫu. Hiện chưa có code module.
 
-Trước khi làm bài/bộ và từ vựng, đọc [README Vocabulary](../../backend/src/module/vocabulary/README.md). Phạm vi gồm tạo tên bài, bulk insert danh sách từ, list/chi tiết, search full-text, cursor 20 từ và sửa/xóa bộ/từ. Database do người dùng quản lý, chỉ có query mẫu và chưa có code module.
+Trước khi làm bài học/từ vựng, đọc [README Vocabulary](../../backend/src/module/vocabulary/README.md). Schema hiện tách chủ đề chung, bài theo level, thư viện từ, liên kết từ-bài và tiến độ theo user; migration local đã seed 5 chủ đề/10 bài. API đọc chủ đề và chặng đã triển khai; API luyện từ/lưu tiến độ, seed từ vựng và kết nối frontend chưa triển khai.
+
+Trước khi làm quiz tự soạn A–D, đọc [README Quiz API](../../backend/src/module/quiz/README.md). Module chỉ đọc quiz/câu hỏi đã publish, trả cả đáp án đúng; frontend tự xử lý chấm điểm, mastery và ôn tập, không lưu attempt/progress.
 
 | Khi thực hiện | Tài liệu phải đọc thêm |
 | ------------- | --------------------- |
@@ -41,7 +43,7 @@ backend/
 │   ├── common/             # Thành phần kỹ thuật dùng chung
 │   ├── health/             # API kiểm tra tình trạng ứng dụng/database
 │   ├── infrastructure/     # Database, CloudWatch, S3, SQS và email SMTP
-│   └── module/             # auth/, user/, learning-repository/, vocabulary/ có README
+│   └── module/             # auth/ có service nền tảng; các module khác có README thiết kế
 └── test/                   # Test và thiết lập Vitest
 ```
 
@@ -51,7 +53,7 @@ backend/
 - `infrastructure/database/` chứa cấu hình kết nối, schema, relations và kiểm tra kết nối. Database hiện được cấu hình qua `@nestjs/drizzle`, inject bằng `@InjectDrizzle()`.
 - `infrastructure/storage/` chứa `S3Module`, client DI và `S3StoreService`; đọc [hướng dẫn cấu hình S3](../../backend/src/infrastructure/storage/README.md). Khi bật, module kiểm tra bucket lúc khởi động và đóng client khi shutdown.
 - `infrastructure/queue/` chứa SqsModule và SqsMessageService, gửi text/JSON theo Queue URL từ envConfig.queue; đọc [hướng dẫn SQS](../../backend/src/infrastructure/queue/README.md). Mặc định tắt; khi bật validate config, không gửi message lúc startup và đóng client khi shutdown.
-- `infrastructure/email/` chứa EmailModule/EmailService, ba template HBS và adapter SMTP trong `nodemailer/`; `ses/` chỉ là thư mục giữ chỗ. Đọc [email README](../../backend/src/infrastructure/email/README.md) và [config README](../../backend/src/config/README.md). Không gửi thật lúc startup/test, chưa nối API auth hoặc scheduler. Khóa AUTH_EMAIL_VERIFICATION_KEY mới được cấu hình, chưa dùng để xử lý token.
+- `infrastructure/email/` chứa EmailModule/EmailService, ba template HBS và adapter SMTP trong `nodemailer/`; `ses/` chỉ là thư mục giữ chỗ. Đọc [email README](../../backend/src/infrastructure/email/README.md) và [config README](../../backend/src/config/README.md). Không gửi thật lúc startup/test, chưa nối API auth hoặc scheduler. AuthVerificationTokenService dùng AUTH_EMAIL_VERIFICATION_KEY để mã hóa token, chưa có luồng tạo/verify OTP hoặc Redis.
 - Test hiện có cả trong `src/` và `test/`. Test mới đặt tại `test/src/` đối xứng source theo `backend/AGENTS.md`; không tự di chuyển test không liên quan.
 
 ### Phân biệt hiện trạng với quy ước triển khai

@@ -61,7 +61,7 @@ Tất cả source đọc qua envConfig tại [config](../../config/README.md). E
 | SMTP_TIMEOUT_MS | 1–120000 ms, mặc định 15000 |
 | AUTH_EMAIL_VERIFICATION_KEY | Tùy chọn đến khi auth được tích hợp; khi có là 64 ký tự hex/32 byte; envConfig.auth.emailVerificationKey |
 
-Khóa xác minh tách biệt JWT secret; mới chỉ được cấu hình và kiểm tra định dạng, chưa được dùng để mã hóa/phát hành token. SMTP không sử dụng khóa này.
+Khóa xác minh tách biệt JWT secret; AuthVerificationTokenService trong module auth dùng để mã hóa/phát hành verification token. AuthModule chưa nối vào AppModule hoặc API; SMTP không sử dụng khóa này. Xem [README auth](../../module/auth/README.md) để phân biệt nền tảng đã triển khai và luồng OTP còn ở bước thiết kế.
 
 ## Luồng
 

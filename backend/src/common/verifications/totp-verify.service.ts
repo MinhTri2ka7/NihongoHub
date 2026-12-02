@@ -4,7 +4,11 @@ import { VerifyTotpDto } from './dto/verify-totp.dto.js';
 
 @Injectable()
 export class TotpVerifyService {
-  async verifyCode(otp: string, secret: string): Promise<boolean> {
+  async verifyCode(
+    otp: string,
+    secret: string,
+    epochTolerance: number | [number, number] = 30,
+  ): Promise<boolean> {
     const dto = VerifyTotpDto.fromCode(otp, secret);
     if (!dto) return false;
     const result = await verify({
@@ -14,7 +18,7 @@ export class TotpVerifyService {
       algorithm: 'sha1',
       digits: 6,
       period: 30,
-      epochTolerance: 30,
+      epochTolerance,
     });
     return result.valid;
   }

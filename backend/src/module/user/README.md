@@ -2,7 +2,7 @@
 
 ## Trạng thái và cách đọc
 
-Ngày 2026-11-24: **tài liệu thiết kế trước triển khai**, module mới chỉ có README. Chưa có route user, Guard xác thực, schema profile/avatar, presigned upload hoặc xử lý đổi mật khẩu được triển khai. Không tự cài package, sửa code hoặc chạy migration từ tài liệu này.
+Ngày 2026-11-27: đã triển khai endpoint đọc profile hiện tại `GET /users/me` với access JWT. Profile trả `id`, `email`, `displayName: null` vì schema users chưa có cột tên hiển thị. Các phần PATCH profile, avatar, đổi mật khẩu và route user khác trong tài liệu vẫn là thiết kế, chưa triển khai.
 
 Trước mỗi task, đọc lại README này cùng [backend/AGENTS.md](../../../AGENTS.md), [tài liệu backend](../../../../docs/backend/README.md), [README auth](../auth/README.md) và [README S3 storage](../../infrastructure/storage/README.md).
 
@@ -49,11 +49,11 @@ User import public interface của auth và S3; không import repository auth ho
 
 ## 3. Contract API dự kiến
 
-Các endpoint chưa tồn tại; prefix, status và schema cần khớp bootstrap/OpenAPI khi triển khai.
+Các endpoint dự kiến; chỉ `GET /users/me` đã được triển khai. Prefix, status và schema các route còn lại cần khớp bootstrap/OpenAPI khi triển khai.
 
 | API | Input | Kết quả |
 | --- | --- | --- |
-| `GET /users/me` | Access JWT | `200` profile của tài khoản đã xác thực |
+| `GET /users/me` — đã triển khai | Access JWT | `200` `{ id, email, displayName: null }` của tài khoản đã xác thực |
 | `PATCH /users/me/profile` | Field profile cho phép và phiên bản profile | `200` profile sau cập nhật |
 | `POST /users/me/avatar/uploads` | contentType, sizeBytes | `201` uploadId, uploadUrl, method `PUT`, headers cần gửi và expiresAt |
 | `POST /users/me/avatar/confirm` | uploadId, phiên bản profile | `200` profile với avatar đã xác nhận |

@@ -11,6 +11,10 @@ async function bootstrap() {
 
   try {
     app.enableShutdownHooks();
+    app.enableCors({
+      origin: envConfig.auth.allowedOrigins,
+      credentials: true,
+    });
     setupRequestLogging(app);
     setupSwagger(app);
     await app.listen(envConfig.port);

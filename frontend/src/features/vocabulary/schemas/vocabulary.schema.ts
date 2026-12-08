@@ -32,8 +32,8 @@ export const vocabularyPracticeStageSchema = z.object({
   description: z.string().nullable(),
   level: vocabularyLevelSchema,
   stageNumber: z.number().int().positive(),
-  wordCount: z.number().int().min(0).max(10),
-  masteredWords: z.number().int().min(0).max(10),
+  wordCount: z.number().int().min(0),
+  masteredWords: z.number().int().min(0),
   status: vocabularyPracticeStatusSchema,
 });
 

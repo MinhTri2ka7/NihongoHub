@@ -32,8 +32,6 @@ export function AuthSuccess({
   return (
     <div className="success-panel">
       <span className="success-mark" aria-hidden="true">✓</span>
-      <h3>Rất vui được gặp bạn!</h3>
-      <p>Tài khoản đã được xác thực với máy chủ.</p>
       <Link className="button" href="/">Về trang chủ</Link>
       <Button className="button-secondary" pending={pending} onClick={onLogout}>Đăng xuất</Button>
     </div>

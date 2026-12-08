@@ -10,3 +10,6 @@ export { lessonWords } from './lesson-words.schema.js';
 export { userWordProgress } from './user-word-progress.schema.js';
 export { userLessonProgress } from './user-lesson-progress.schema.js';
 export { userTopicEnrollments } from './user-topic-enrollments.schema.js';
+export { quizWords } from './quiz-words.schema.js';
+export { userVocabularyWords } from './user-vocabulary-words.schema.js';
+export { userQuizWords } from './user-quiz-words.schema.js';

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { retryCount } from '../../learning/word-mastery';
 import type { CustomQuizQuestion, QuizAnswerLabel } from '../types/quiz.types';
 import { applyAnswer, learningPolicy, type WordLearningState } from '../learning-policy';
 
@@ -50,7 +51,7 @@ export function useCustomQuiz(questions: CustomQuizQuestion[]) {
     });
     if (!isCorrect) {
       const prior = progress[current.id] ?? { score: 50, status: 'LEARNING' as const, consecutiveWrong: 0 };
-      const retries = prior.consecutiveWrong === 0 ? 2 : 3;
+      const retries = retryCount(prior);
       const unlockedThrough = Math.min(questions.length, (activeStage + 1) * learningPolicy.wordsPerStage);
       const separators = questions
         .slice(0, unlockedThrough)

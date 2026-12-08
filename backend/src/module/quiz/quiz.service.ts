@@ -21,25 +21,28 @@ function toAnswerLabel(value: string): (typeof ANSWER_LABELS)[number] {
 export class QuizService {
   constructor(private readonly repository: QuizRepository) {}
 
-  async listPublishedCustomQuizzes() {
-    const items = await this.repository.findPublishedCustomQuizzes();
+  async listAccessibleCustomQuizzes(userId: string) {
+    const items = await this.repository.findAccessibleCustomQuizzes(userId);
     return { items: items.map(({ createdAt: _createdAt, ...quiz }) => quiz) };
   }
 
-  async getPublishedCustomQuizQuestions(quizId: string) {
+  async getAccessibleCustomQuizQuestions(quizId: string, userId: string) {
     if (!UUID_PATTERN.test(quizId)) {
       throw new BadRequestException('Invalid quiz ID', {
         errorCode: ErrorCode.BAD_REQUEST,
       });
     }
-    const [quiz] = await this.repository.findPublishedCustomQuiz(quizId);
+    const [quiz] = await this.repository.findAccessibleCustomQuiz(
+      quizId,
+      userId,
+    );
     if (!quiz) {
-      throw new NotFoundException('Published custom quiz not found', {
+      throw new NotFoundException('Custom quiz not found', {
         errorCode: ErrorCode.NOT_FOUND,
       });
     }
 
-    const rows = await this.repository.findCustomQuizQuestions(quizId);
+    const rows = await this.repository.findCustomQuizQuestions(quizId, userId);
     return {
       quizId,
       items: rows.map((question) => ({

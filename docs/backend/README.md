@@ -18,7 +18,7 @@ Trước khi làm profile, avatar hoặc đổi mật khẩu có xác thực, đ
 
 Trước khi làm kho tài liệu học tập, đọc [README Learning Repository](../../backend/src/module/learning-repository/README.md). Các feature folder, list tài liệu theo offset, upload, document, search tiêu đề và usage được chia bằng tiêu đề ngay trong README; database do người dùng quản lý, chỉ giữ query mẫu. Hiện chưa có code module.
 
-Trước khi làm bài học/từ vựng, đọc [README Vocabulary](../../backend/src/module/vocabulary/README.md). Schema hiện tách chủ đề chung, bài theo level, thư viện từ, liên kết từ-bài và tiến độ theo user; migration local đã seed 5 chủ đề/10 bài. API đọc chủ đề và chặng đã triển khai; API luyện từ/lưu tiến độ, seed từ vựng và kết nối frontend chưa triển khai.
+Trước khi làm bài học/từ vựng, đọc [README Vocabulary](../../backend/src/module/vocabulary/README.md). Schema tách chủ đề, chặng, thư viện từ public và kho CSV cá nhân; `lesson_words` gán từ public vào chặng theo thứ tự dương, không giới hạn 10 từ hoặc ép level. API đọc chủ đề, chặng và từ chặng đã kết nối frontend 5 trò; kết quả chơi chỉ trong phiên, chưa có API ghi tiến độ. Local có 5 chủ đề/10 chặng và 42 từ public.
 
 Trước khi làm quiz tự soạn A–D, đọc [README Quiz API](../../backend/src/module/quiz/README.md). Module chỉ đọc quiz/câu hỏi đã publish, trả cả đáp án đúng; frontend tự xử lý chấm điểm, mastery và ôn tập, không lưu attempt/progress.
 

@@ -9,9 +9,15 @@ import {
   Res,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { envConfig } from '../../config/env.config.js';
+import { ErrorCode } from '../../common/errors/error-code.js';
 import { AuthService } from './auth.service.js';
 import { AuthSessionService } from './auth-session.service.js';
 
@@ -109,6 +115,41 @@ export class AuthController {
       if (error instanceof UnauthorizedException)
         this.clearRefreshCookie(response);
       throw error;
+    }
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Log out the current refresh session',
+    description:
+      'Uses the HttpOnly refresh cookie and an allowed Origin. No request body or access token is required; repeated logout is safe.',
+  })
+  @ApiNoContentResponse({
+    description:
+      'Session revoked or no matching session; refresh cookie cleared.',
+  })
+  @ApiForbiddenResponse({ description: 'Origin is not allowed.' })
+  async logout(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    response.setHeader('Cache-Control', 'no-store');
+    const origin = request.headers.origin;
+    if (
+      typeof origin !== 'string' ||
+      !envConfig.auth.allowedOrigins.includes(origin)
+    ) {
+      throw new ForbiddenException('Request is not allowed', {
+        errorCode: ErrorCode.FORBIDDEN,
+      });
+    }
+    try {
+      await this.sessions.logout(
+        this.readRefreshCookie(request.headers.cookie),
+      );
+    } finally {
+      this.clearRefreshCookie(response);
     }
   }
 

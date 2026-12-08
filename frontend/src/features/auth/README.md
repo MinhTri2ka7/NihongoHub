@@ -107,7 +107,7 @@ Mỗi screen sở hữu nội dung, validation và submit riêng. Các screen t�
 
 ## Contract frontend để ghép backend
 
-Đối chiếu [backend auth](../../../../backend/src/module/auth/README.md) và [backend user](../../../../backend/src/module/user/README.md). Register, verify, login, refresh và `GET /users/me` đã có backend DTO/controller; logout, reset password và các chức năng profile khác chưa triển khai, nên các phần đó vẫn là contract dự kiến.
+Đối chiếu [backend auth](../../../../backend/src/module/auth/README.md) và [backend user](../../../../backend/src/module/user/README.md). Register, verify, login, refresh, logout và `GET /users/me` đã có backend DTO/controller; reset password và các chức năng profile khác vẫn là contract dự kiến.
 
 | API | Body | Response kỳ vọng |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ Mỗi screen sở hữu nội dung, validation và submit riêng. Các screen t�
 
 UI giới hạn mật khẩu mới 8–128 ký tự, email tối đa 254, OTP 6 chữ số giữ số 0 đầu. Đây là policy frontend đề xuất, chưa có policy DTO backend để xác nhận đồng nhất. expiresIn giây của response OTP là lựa chọn frontend cần backend xác nhận. OTP và mật khẩu mới được gửi cùng request reset confirm; không tự tạo endpoint kiểm tra OTP riêng.
 
-Backend API mặc định ở `http://localhost:3000`; frontend dev dùng `http://localhost:3001`. Backend đã triển khai hash/verify, email OTP, TTL/chống replay, cấp cookie, CORS allowlist với credentials và `GET /users/me`. Client dùng withCredentials ở login/verify/refresh/logout/reset confirm. Logout và reset chưa có route backend; CSRF cần xác minh theo deployment trước production.
+Backend API mặc định ở `http://localhost:3000`; frontend dev dùng `http://localhost:3001`. Backend đã triển khai hash/verify, email OTP, TTL/chống replay, cấp cookie, CORS allowlist với credentials và `GET /users/me`. Client dùng withCredentials ở login/verify/refresh/logout/reset confirm. Logout đã có route backend, Origin allowlist và thu hồi refresh family; reset chưa có route backend.
 
 ## Luồng đăng nhập và refresh
 
@@ -203,3 +203,34 @@ sequenceDiagram
 ## Kiểm chứng
 
 Chạy npm run typecheck, npm run lint, npm test, npm run build. Test Node dùng Axios adapter giả và controller thật với service giả, không HTTP/email thật. Test hiện có 21 ca, trong đó có kiểm thử timeout email 70 giây, khôi phục access token localStorage, thứ tự refresh/login/logout/reset, queue, OTP sai, tải hồ sơ và Get Me đến muộn. Cookie được mô phỏng; cần kiểm thử với backend/browser thật. Endpoint hồ sơ và reset password chưa có; không xác nhận các luồng đó hoạt động thật.
+
+## Tối giản nội dung UI — 2026-12-07
+
+Đã duyệt chỉnh trực tiếp nội dung hiển thị theo yêu cầu người dùng. Phạm vi và sơ đồ tại [Frontend README](../../../README.md): bỏ chữ trang trí/mô tả lặp, giữ dữ liệu thật, hướng dẫn cần thiết, trạng thái/lỗi và hành động; không đổi logic, API, DB, hook hoặc dependency. Kiểm chứng typecheck/lint/test/build và browser desktop/mobile trong cùng task.
+
+## Redesign xanh biển sáng — 2026-12-07
+
+Thiết kế được người dùng yêu cầu: sky-blue sáng, rounded/tactile controls, sidebar desktop và tab mobile; linh vật chó original trong public/images/mascot-dog.png. Auth có lại mô tả tự nhiên, các trang trong giữ ít chữ và đầy đủ dữ liệu/trạng thái. Phạm vi/sơ đồ/kiểm chứng ở mục Redesign của Frontend README. Thay quy ước trắng/than/đỏ cam cũ bằng styles/learning-theme.css và CSS module tương ứng; không đổi API, DB, scoring, request hoặc auth. Mascot (Next Image) và LearningIcon (SVG) là UI thuần qua props, không có hook/side effect mới.
+
+## Nâng cấp chiều sâu giao diện — 2026-12-08
+
+Tiếp tục yêu cầu trực tiếp của người dùng: thẻ chủ đề hai cột, màu phụ theo tile,
+đường chặng uốn nhẹ (mobile thẳng), preview icon 5 trò, cảnh chó xanh/cloud/bệ
+đảo bằng LearningScene dùng Mascot hiện có. Shared component chỉ nhận compact và
+preload, aria-hidden, không hook/state/dependency hoặc API mới. Auth giữ copy tự
+nhiên, navigation và màn chơi dùng cùng bề mặt/nút nổi. Trạng thái và dữ liệu
+hiện có giữ nguyên; thiết kế và kiểm chứng ở Frontend README, mục Nâng cấp chiều sâu.
+
+## Đăng xuất trên giao diện học — đã triển khai 2026-12-08
+
+LearningHeader nhận accountAction qua props, không import feature. Các route
+học và Dashboard truyền LogoutButton thuộc Auth. Nút ở cuối sidebar desktop,
+cạnh tài khoản trên tablet và trên phải header mobile. LogoutButton dùng lại
+useAuth/useAuthRequest; yêu cầu logout vẫn chạy sau khi guard unmount màn học.
+Cờ logoutUnconfirmed trong store chỉ là trạng thái UI, không credential, không
+persist; Login hiển thị LogoutFeedback/retry nếu server chưa xác nhận. Đăng nhập
+thành công xóa cảnh báo. Không thêm dependency hoặc custom hook.
+Kiểm chứng: typecheck/lint/build đạt, Node 39/40 (lỗi timeout register cũ);
+browser mock kiểm tra 5 route ở desktop/mobile, lỗi/retry và token xóa đạt;
+browser/API/DB thật xác nhận cookie xóa, access/refresh bị từ chối, reload vẫn
+đăng xuất, phiên thiết bị khác giữ nguyên. Tài khoản kiểm thử tạm đã được xóa.

@@ -42,3 +42,25 @@ sequenceDiagram
 Trang chủ hiển thị trạng thái rỗng thay cho số liệu, bài học và quiz giả. Route `/quiz` chỉ có quiz đã publish từ API, tìm kiếm/lọc và phân trang 5 mục/trang. Màn làm bài lấy từ hoặc câu hỏi từ backend; quiz từ vựng trộn câu trắc nghiệm/tự luận, quiz tự soạn chỉ có A–D. Giao diện responsive, font hệ thống thống nhất.
 
 Tại frontend: `npm run typecheck`, `npm run lint`, `npm run build` là các lệnh kiểm tra chính. Tìm kiếm/lọc chủ đề và quiz dùng dữ liệu API; dashboard chưa có API tiến độ.
+
+## Tối giản nội dung UI — 2026-12-07
+
+Đã duyệt chỉnh trực tiếp nội dung hiển thị theo yêu cầu người dùng. Phạm vi và sơ đồ tại [Frontend README](../../README.md): bỏ chữ trang trí/mô tả lặp, giữ dữ liệu thật, hướng dẫn cần thiết, trạng thái/lỗi và hành động; không đổi logic, API, DB, hook hoặc dependency. Kiểm chứng typecheck/lint/test/build và browser desktop/mobile trong cùng task.
+
+## Redesign xanh biển sáng — 2026-12-07
+
+Thiết kế được người dùng yêu cầu: sky-blue sáng, rounded/tactile controls, sidebar desktop và tab mobile; linh vật chó original trong public/images/mascot-dog.png. Auth có lại mô tả tự nhiên, các trang trong giữ ít chữ và đầy đủ dữ liệu/trạng thái. Phạm vi/sơ đồ/kiểm chứng ở mục Redesign của Frontend README. Thay quy ước trắng/than/đỏ cam cũ bằng styles/learning-theme.css và CSS module tương ứng; không đổi API, DB, scoring, request hoặc auth. Mascot (Next Image) và LearningIcon (SVG) là UI thuần qua props, không có hook/side effect mới.
+
+## Đăng xuất trên giao diện học — đã triển khai 2026-12-08
+
+LearningHeader nhận accountAction qua props, không import feature. Các route
+học và Dashboard truyền LogoutButton thuộc Auth. Nút ở cuối sidebar desktop,
+cạnh tài khoản trên tablet và trên phải header mobile. LogoutButton dùng lại
+useAuth/useAuthRequest; yêu cầu logout vẫn chạy sau khi guard unmount màn học.
+Cờ logoutUnconfirmed trong store chỉ là trạng thái UI, không credential, không
+persist; Login hiển thị LogoutFeedback/retry nếu server chưa xác nhận. Đăng nhập
+thành công xóa cảnh báo. Không thêm dependency hoặc custom hook.
+Kiểm chứng: typecheck/lint/build đạt, Node 39/40 (lỗi timeout register cũ);
+browser mock kiểm tra 5 route ở desktop/mobile, lỗi/retry và token xóa đạt;
+browser/API/DB thật xác nhận cookie xóa, access/refresh bị từ chối, reload vẫn
+đăng xuất, phiên thiết bị khác giữ nguyên. Tài khoản kiểm thử tạm đã được xóa.

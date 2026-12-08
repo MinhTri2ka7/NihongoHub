@@ -10,6 +10,8 @@ import type {
   VocabularyTopicDetailDto,
 } from './dto/vocabulary-topic.dto.js';
 import { VOCABULARY_LEVELS } from './dto/vocabulary-topic.dto.js';
+import type { CreateVocabularyQuizDto } from './dto/create-vocabulary-quiz.dto.js';
+import type { ImportedVocabularyWord } from './interfaces/vocabulary-import.interface.js';
 import { VocabularyRepository } from './vocabulary.repository.js';
 
 const VOCABULARY_PAGE_SIZE = 20;
@@ -85,29 +87,67 @@ function toVocabularyLevel(value: string): VocabularyLevel {
 export class VocabularyService {
   constructor(private readonly repository: VocabularyRepository) {}
 
-  async listPublishedVocabularyQuizzes() {
-    const items = await this.repository.findPublishedVocabularyQuizzes();
+  createQuiz(userId: string, input: CreateVocabularyQuizDto) {
+    return this.repository.createOwnedQuiz(userId, {
+      title: input.title.trim(),
+      description: input.description?.trim(),
+      category: input.category?.trim(),
+    });
+  }
+
+  async importWords(
+    quizId: string,
+    userId: string,
+    words: ImportedVocabularyWord[],
+  ) {
+    const result = await this.repository.importQuizWords(quizId, userId, words);
+    if (result.kind === 'not_found')
+      throw new NotFoundException('Vocabulary quiz not found', {
+        errorCode: ErrorCode.NOT_FOUND,
+      });
+    if (result.kind === 'limit')
+      throw new BadRequestException('Maximum 5000 words per quiz', {
+        errorCode: ErrorCode.BAD_REQUEST,
+      });
+    return { quizId, importedCount: result.importedCount };
+  }
+
+  async listAccessibleVocabularyQuizzes(userId: string) {
+    const items = await this.repository.findAccessibleVocabularyQuizzes(userId);
     return {
       items: items.map(({ createdAt: _createdAt, ...quiz }) => quiz),
     };
   }
 
-  async getPublishedVocabularyQuizWords(quizId: string) {
+  async getAccessibleVocabularyQuizWords(quizId: string, userId: string) {
     if (!UUID_PATTERN.test(quizId)) {
       throw new BadRequestException('Invalid quiz ID', {
         errorCode: ErrorCode.BAD_REQUEST,
       });
     }
-    const [quiz] = await this.repository.findPublishedVocabularyQuiz(quizId);
+    const [quiz] = await this.repository.findAccessibleVocabularyQuiz(
+      quizId,
+      userId,
+    );
     if (!quiz) {
-      throw new NotFoundException('Published vocabulary quiz not found', {
+      throw new NotFoundException('Vocabulary quiz not found', {
         errorCode: ErrorCode.NOT_FOUND,
       });
     }
     return {
       quizId,
-      items: await this.repository.findQuizVocabularyWords(quizId),
+      items: await this.repository.findQuizVocabularyWords(quizId, userId),
     };
+  }
+
+  async getStageWords(slug: string, stageId: string) {
+    const [stage] = await this.repository.findStageByTopicSlug(slug, stageId);
+    if (!stage)
+      throw new NotFoundException('Vocabulary stage not found', {
+        errorCode: ErrorCode.NOT_FOUND,
+      });
+    const items = await this.repository.findStageWords(stageId);
+    return { stageId, title: stage.title, wordCount: items.length, items };
   }
 
   async listTopics(userId: string, cursorValue?: string) {

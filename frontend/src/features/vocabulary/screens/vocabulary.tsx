@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { LearningScene } from '@/components/shared/learning-scene';
 import { VocabularyFilters } from '../components/vocabulary-filters';
 import { VocabularySearch } from '../components/vocabulary-search';
 import { VocabularyTopicList } from '../components/vocabulary-topic-list';
@@ -39,9 +40,9 @@ export function Vocabulary() {
 
   return (
     <main className="vocabulary-content" id="main-content">
-      <div className="vocabulary-heading">
+      <div className="vocabulary-heading page-title-row">
         <h1>Từ vựng</h1>
-        <p>Chọn chủ đề để ôn tập từ mới</p>
+        <LearningScene compact />
       </div>
       <VocabularySearch query={query} onQueryChange={setQuery} onSearch={() => setQuery((value) => value.trim())} />
       {loading ? <VocabularyRequestState status="loading" variant="topics" label="Đang tải danh sách chủ đề từ vựng" /> : error ? (

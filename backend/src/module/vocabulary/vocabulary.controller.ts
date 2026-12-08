@@ -1,5 +1,11 @@
 import {
   Controller,
+  Body,
+  BadRequestException,
+  ParseUUIDPipe,
+  UploadedFile,
+  UseInterceptors,
+  ValidationPipe,
   Get,
   HttpCode,
   HttpStatus,
@@ -11,6 +17,10 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiBody,
+  ApiConsumes,
+  ApiCreatedResponse,
+  ApiPayloadTooLargeResponse,
   ApiBearerAuth,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -21,6 +31,14 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ErrorCode } from '../../common/errors/error-code.js';
+import {
+  CreateVocabularyQuizDto,
+  CreatedVocabularyQuizDto,
+  VocabularyImportResultDto,
+} from './dto/create-vocabulary-quiz.dto.js';
+import { parseVocabularyCsv } from './vocabulary-csv.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import {
   VocabularyTopicDetailDto,
@@ -31,6 +49,7 @@ import {
   VocabularyQuizListDto,
   VocabularyQuizWordsDto,
 } from './dto/vocabulary-quiz.dto.js';
+import { VocabularyStageWordsDto } from './dto/vocabulary-stage-words.dto.js';
 import { VocabularyService } from './vocabulary.service.js';
 
 type AuthenticatedRequest = Request & {
@@ -55,31 +74,92 @@ const errorResponseSchema = {
 export class VocabularyController {
   constructor(private readonly vocabulary: VocabularyService) {}
 
+  @Post('quizzes')
+  @ApiOperation({ summary: 'Create a private draft vocabulary quiz' })
+  @ApiCreatedResponse({ type: CreatedVocabularyQuizDto })
+  @ApiBadRequestResponse({ schema: errorResponseSchema })
+  @ApiUnauthorizedResponse({ schema: errorResponseSchema })
+  createQuiz(
+    @Req() request: AuthenticatedRequest,
+    @Body(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      }),
+    )
+    input: CreateVocabularyQuizDto,
+  ) {
+    return this.vocabulary.createQuiz(request.authUser!.userId, input);
+  }
+
+  @Post('quizzes/:quizId/import')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 1024 * 1024, files: 1, fields: 0, parts: 1 },
+    }),
+  )
+  @ApiOperation({
+    summary: 'Append up to 500 CSV words to an owned vocabulary quiz',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiParam({ name: 'quizId', format: 'uuid' })
+  @ApiOkResponse({ type: VocabularyImportResultDto })
+  @ApiBadRequestResponse({ schema: errorResponseSchema })
+  @ApiUnauthorizedResponse({ schema: errorResponseSchema })
+  @ApiNotFoundResponse({ schema: errorResponseSchema })
+  @ApiPayloadTooLargeResponse({ schema: errorResponseSchema })
+  importWords(
+    @Param('quizId', new ParseUUIDPipe()) quizId: string,
+    @Req() request: AuthenticatedRequest,
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+  ) {
+    if (!file)
+      throw new BadRequestException('CSV file is required', {
+        errorCode: ErrorCode.BAD_REQUEST,
+      });
+    return this.vocabulary.importWords(
+      quizId,
+      request.authUser!.userId,
+      parseVocabularyCsv(file.buffer),
+    );
+  }
+
   @Get('quizzes')
   @ApiOperation({
-    summary: 'List published vocabulary quizzes',
+    summary: 'List public published or owned vocabulary quizzes',
     description:
-      'Returns published vocabulary quiz metadata and word counts, without learner progress.',
+      'Returns accessible vocabulary quiz metadata and word counts, without learner progress.',
   })
   @ApiOkResponse({ type: VocabularyQuizListDto })
   @ApiUnauthorizedResponse({
     description: 'The access token is missing, invalid, expired, or revoked.',
     schema: errorResponseSchema,
   })
-  listPublishedVocabularyQuizzes() {
-    return this.vocabulary.listPublishedVocabularyQuizzes();
+  listAccessibleVocabularyQuizzes(@Req() request: AuthenticatedRequest) {
+    return this.vocabulary.listAccessibleVocabularyQuizzes(
+      request.authUser!.userId,
+    );
   }
 
   @Get('quizzes/:quizId/words')
   @ApiOperation({
-    summary: 'Get words for a published vocabulary quiz',
+    summary: 'Get words for an accessible vocabulary quiz',
     description:
       'Returns the quiz word list in stable order. Learning progress is managed by the frontend.',
   })
   @ApiParam({
     name: 'quizId',
     format: 'uuid',
-    description: 'Published vocabulary quiz ID.',
+    description: 'Accessible vocabulary quiz ID.',
   })
   @ApiOkResponse({ type: VocabularyQuizWordsDto })
   @ApiBadRequestResponse({
@@ -91,11 +171,17 @@ export class VocabularyController {
     schema: errorResponseSchema,
   })
   @ApiNotFoundResponse({
-    description: 'The published vocabulary quiz was not found.',
+    description: 'The vocabulary quiz was not found or is not accessible.',
     schema: errorResponseSchema,
   })
-  getPublishedVocabularyQuizWords(@Param('quizId') quizId: string) {
-    return this.vocabulary.getPublishedVocabularyQuizWords(quizId);
+  getAccessibleVocabularyQuizWords(
+    @Param('quizId') quizId: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.vocabulary.getAccessibleVocabularyQuizWords(
+      quizId,
+      request.authUser!.userId,
+    );
   }
 
   @Get('topics')
@@ -123,6 +209,25 @@ export class VocabularyController {
     @Query('cursor') cursor?: string,
   ) {
     return this.vocabulary.listTopics(request.authUser!.userId, cursor);
+  }
+
+  @Get('topics/:slug/stages/:stageId/words')
+  @ApiOperation({
+    summary: 'Get all public vocabulary assigned to a stage',
+    description:
+      'Returns content only; games, scoring and session progress are handled by the frontend.',
+  })
+  @ApiParam({ name: 'slug', description: 'Parent vocabulary topic slug.' })
+  @ApiParam({ name: 'stageId', format: 'uuid' })
+  @ApiOkResponse({ type: VocabularyStageWordsDto })
+  @ApiBadRequestResponse({ schema: errorResponseSchema })
+  @ApiNotFoundResponse({ schema: errorResponseSchema })
+  @ApiUnauthorizedResponse({ schema: errorResponseSchema })
+  getStageWords(
+    @Param('slug') slug: string,
+    @Param('stageId', new ParseUUIDPipe()) stageId: string,
+  ) {
+    return this.vocabulary.getStageWords(slug, stageId);
   }
 
   @Get('topics/:slug')

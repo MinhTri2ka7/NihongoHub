@@ -101,6 +101,11 @@ export class AuthSessionService {
     };
   }
 
+  async logout(refreshToken: string | undefined): Promise<void> {
+    if (!refreshToken || !/^[A-Za-z0-9_-]{64}$/.test(refreshToken)) return;
+    await this.repository.revokeSessionByRefreshToken(this.hash(refreshToken));
+  }
+
   private hash(token: string): string {
     return createHash('sha256').update(token, 'utf8').digest('hex');
   }

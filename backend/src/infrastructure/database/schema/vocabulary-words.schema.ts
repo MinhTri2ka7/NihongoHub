@@ -8,7 +8,6 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { quizzes } from './quizzes.schema.js';
 
 export const vocabularyWords = pgTable(
   'vocabulary_words',
@@ -18,11 +17,8 @@ export const vocabularyWords = pgTable(
     reading: text('reading').notNull(),
     meaning: text('meaning').notNull(),
     example: text('example'),
-    level: text('level').notNull(),
+    level: text('level'),
     category: text('category'),
-    quizId: uuid('quiz_id').references(() => quizzes.id, {
-      onDelete: 'set null',
-    }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -31,7 +27,18 @@ export const vocabularyWords = pgTable(
     uniqueIndex('vocabulary_words_id_level_unique').on(table.id, table.level),
     index('vocabulary_words_level_idx').on(table.level, table.id),
     index('vocabulary_words_category_idx').on(table.category),
-    index('vocabulary_words_quiz_id_idx').on(table.quizId),
+    check(
+      'vocabulary_words_word_nonempty',
+      sql`length(btrim(${table.word})) > 0`,
+    ),
+    check(
+      'vocabulary_words_reading_nonempty',
+      sql`length(btrim(${table.reading})) > 0`,
+    ),
+    check(
+      'vocabulary_words_meaning_nonempty',
+      sql`length(btrim(${table.meaning})) > 0`,
+    ),
     check(
       'vocabulary_words_level_check',
       sql`${table.level} IN ('N1', 'N2', 'N3', 'N4', 'N5')`,

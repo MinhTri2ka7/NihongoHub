@@ -1,5 +1,156 @@
 # NihongoHub Frontend
 
+## Nút đăng xuất trên toàn bộ trang học — 2026-12-08
+
+LearningHeader thêm slot accountAction (ReactNode), giữ UI chung không import
+feature. Thêm feature-auth/components/logout-controls.tsx: LogoutButton dùng lại
+useAuth/useAuthRequest, LogoutFeedback hiển thị cảnh báo/retry ở Login nếu server
+chưa xác nhận. Store thêm cờ logoutUnconfirmed, không token/credential. Các route
+Vocabulary/Quiz/Games và Dashboard truyền LogoutButton vào slot; desktop ở cuối
+sidebar, mobile cạnh account. Không thêm hook/dependency hoặc đổi auth queue.
+Backend bổ sung endpoint theo sequenceDiagram Auth README. Kiểm chứng logout
+success/failure/retry, token/state xóa, điều hướng Login, refresh không hồi phiên,
+desktop/mobile và typecheck/lint/tests/build.
+
+## Trau chuốt nút xanh — 2026-12-08
+
+Yêu cầu trực tiếp: chỉnh màu và bề mặt nút primary. Chỉ sửa learning-theme.css và
+primary trong vocabulary-games/stage-games.module.css; dùng action tokens riêng
+để giữ màu nền, progress và mascot hiện có. Xanh biển sâu, chữ trắng tương phản
+4.55:1, viền mảnh, cạnh đáy 3px và highlight nhẹ; hover sẫm, nhấn lún 2px.
+Giữ secondary, focus, disabled/pending, reduced-motion và mọi handler/contract.
+Không thêm component/hook/dependency. Kiểm chứng computed styles, keyboard,
+hover/active/disabled và ảnh desktop/mobile; production build.
+
+## Nâng cấp chiều sâu giao diện — đã được yêu cầu trực tiếp
+
+Tiếp tục thiết kế xanh biển: chủ đề dạng thẻ hai cột có bệ minh họa, đường chặng
+uốn nhẹ, biểu tượng 5 hoạt động, hero có khung cảnh và mascot chó hiện có. Nút,
+navigation, auth và màn chơi có độ nổi và phân cấp đồng bộ, giữ mô tả auth.
+Không thêm số liệu, huy hiệu thành tích hoặc chức năng giả.
+
+Thêm `components/shared/learning-scene.tsx`: cảnh trang trí dùng Mascot và SVG/CSS,
+props `compact?`, `preload?`, không state/loading/error, toàn cảnh aria-hidden.
+Sửa `components/ui/learning-icon.tsx` (icon game), `styles/learning-theme.css`
+(bố cục và chiều sâu), dashboard screen, auth layout, vocabulary screens/list/path,
+quiz heading và CSS module màn chơi. Không xóa file, thêm hook/dependency hay đổi
+contract API; tái sử dụng hooks, actions, validation và trạng thái hiện có.
+Luồng thành công/lỗi vẫn theo sequenceDiagram bên dưới. Kiểm chứng typecheck,
+lint/build, Node tests và browser 4 kích thước cho auth, dashboard, topic/list,
+quiz/CSV và 5 trò; giữ keyboard, focus, reduced-motion, không tràn ngang.
+
+Đã triển khai và kiểm chứng: typecheck/lint/build đạt; 39/40 Node tests đạt,
+lỗi auth timeout cũ vẫn là 30000ms so với kỳ vọng 70000ms. Browser đạt 10 nhóm
+regression (20 màn hình ở 4 kích thước), 11 kiểm tra trò chơi, thêm 8 lượt kiểm
+tra grid 6 chủ đề và đường 3 chặng ở 1440/1024/768/390px; progress đầy chiều rộng,
+5 icon/chặng, đường uốn desktop và thẳng mobile, không tràn ngang/lỗi JavaScript.
+Browser dùng API fixture và speech giả để kiểm tra UI, không ghi database.
+
+## Redesign xanh biển sáng và linh vật chó — yêu cầu 2026-12-07
+
+Thiết kế mới thay phần trình bày cũ: sky blue sáng #22B8ED, nền trắng/ice-blue,
+chữ slate rõ, rounded cards và nút có cạnh đáy. Desktop điều hướng sidebar,
+tablet/mobile về header gọn và thanh tab. Auth có lại mô tả tự nhiên và linh vật
+chó original; các trang trong giữ ít chữ, dùng icon/illustration và khoảng cách
+để cân đối. Không tạo progress, streak, XP hoặc số liệu giả; API/data/logic giữ nguyên.
+
+Thêm `public/images/mascot-dog.png` (ảnh transparent tạo bằng image_gen),
+`src/components/shared/mascot.tsx` (Next Image, props size/className/alt/preload,
+không state hoặc API), `components/ui/learning-icon.tsx` (SVG qua prop name),
+`styles/learning-theme.css` (tokens, layout và responsive). Sửa app/layout import
+theme sau globals; LearningHeader/Brand tái sử dụng, thêm icon navigation.
+Sửa AuthLayout và copy đầu form auth, Dashboard hero/empty-state, Vocabulary
+heading/topic art/list icons, Quiz heading/list/finish, stage screen và CSS module,
+CSV panel CSS, route error/not-found illustration. Không xóa file hoặc thêm package.
+Typography dùng Nunito variable (Latin và Vietnamese, SIL OFL) lưu trong
+public/fonts cùng giấy phép, nạp qua @font-face local; không phụ thuộc font CDN
+khi chạy. Font fallback Segoe UI/Arial, tiếng Nhật dùng font hệ thống.
+Các hook/service/validation/scoring/queue/request không thay đổi. Shared component
+không import feature. Không thêm custom hook, effect hoặc storage.
+
+```mermaid
+sequenceDiagram
+    actor U as Người học
+    participant UI as Screen và component hiện có
+    participant H as Hook và service hiện có
+    participant A as API hiện có
+    U->>UI: Mở trang, dùng sidebar hoặc thao tác học
+    UI->>H: Gọi luồng hiện có
+    H->>A: Request hiện có, giữ nguyên contract
+    alt Có dữ liệu
+        A-->>H: Nội dung và trạng thái thật
+        H-->>UI: Dữ liệu
+        UI-->>U: Giao diện xanh sáng, action rõ và linh vật vừa đủ
+    else Lỗi hoặc rỗng
+        H-->>UI: Trạng thái hiện có
+        UI-->>U: Thông báo và retry hiện có, không giả dữ liệu
+    end
+```
+
+Kiểm chứng: typecheck/lint/test/build, browser desktop 1440px/tablet 1024px/mobile
+390px cho auth/dashboard/vocabulary/quiz/upload/stage; đủ 5 trò, audio/retry,
+focus/overflow, responsive navigation và mascot load. Báo riêng lỗi auth timeout cũ.
+
+Kết quả kiểm chứng: typecheck, lint và production build đạt; bộ test hiện có đạt
+39/40, còn test auth timeout cũ tại test/auth.test.mjs:177 (kỳ vọng 70000ms,
+source hiện dùng 30000ms), không sửa luồng auth trong task giao diện này.
+Browser đạt 10 nhóm kiểm tra, gồm 20 màn hình ở 1440/1024/768/390px, font local,
+mascot tải được, không lỗi JavaScript hoặc tràn ngang; màu chặng active đúng xanh.
+11 kiểm tra trò chơi đạt. Kiểm tra với backend thật mở chặng 15 từ và trả lời đủ
+15 câu hoạt động đầu tiên; kiểm tra 401/400/404 và phạm vi chủ đề đạt. Tài khoản
+tạm phục vụ kiểm chứng đã được xóa. API, database và thuật toán trò chơi giữ nguyên.
+
+## Tối giản nội dung hiển thị — được yêu cầu 2026-12-07
+
+Task trực tiếp được duyệt: rà toàn bộ UI Auth, Dashboard, Quiz, Vocabulary,
+Vocabulary Games và route lỗi. Xóa tagline/eyebrow trang trí, subtitle lặp,
+thông tin kỹ thuật API/database trong trạng thái rỗng và lời nhắc không phục vụ
+thao tác. Giữ dữ liệu API (tiêu đề/mô tả/cách đọc/ví dụ/điểm/số lượng), trạng thái,
+lỗi, hướng dẫn OTP/password/CSV, thao tác chơi và cảnh báo phiên chưa lưu.
+
+File sửa trong các feature: auth/components/auth-layout.tsx, auth-state.tsx và
+screens/login.tsx, register.tsx, forgot-password.tsx, reset-password.tsx,
+verify-email.tsx (nâng tiêu đề form thành h1 sau khi bỏ tagline h1 cũ);
+dashboard/screens/dashboard.tsx, components/weekly-progress.tsx;
+quiz/screens/quizzes.tsx, vocabulary-quiz.tsx, custom-quiz.tsx,
+components/quiz-list.tsx, quiz-upload-panel.tsx, vocabulary-free-response.tsx
+(bỏ thông báo đúng/sai trùng với screen), quiz-mappers.ts (chỉ bỏ copy mặc định);
+vocabulary/screens/vocabulary.tsx, vocabulary-topic.tsx,
+components/vocabulary-practice-path.tsx; vocabulary-games/screens/stage-games.tsx,
+components/choice-game.tsx, pair-game.tsx và stage-games.module.css;
+app/error.tsx, not-found.tsx; styles/globals.css chỉ chỉnh khoảng cách do bỏ chữ.
+README các module ghi nhận phạm vi. Không thêm/xóa file ứng dụng, hook, component
+chung hoặc dependency; không đổi callback, request, auth, scoring, queue hay DB.
+Hook/service hiện có được tái sử dụng nguyên trạng, không có side effect/cleanup mới.
+
+```mermaid
+sequenceDiagram
+    actor U as Người dùng
+    participant UI as Màn hình và component hiện có
+    participant H as Hook và service hiện có
+    U->>UI: Mở trang hoặc thao tác
+    UI->>H: Gọi luồng hiện có, giữ nguyên contract
+    alt Có dữ liệu
+        H-->>UI: Dữ liệu và trạng thái thật
+        UI-->>U: Tiêu đề, dữ liệu, hành động cần thiết
+    else Lỗi, rỗng hoặc đang tải
+        H-->>UI: Trạng thái và lỗi hiện có
+        UI-->>U: Thông báo gọn và hành động khôi phục
+    end
+```
+
+Kiểm chứng: typecheck/lint/test/build; browser desktop/mobile ở login, register,
+forgot/reset/verify, dashboard, danh sách/chặng Từ vựng, Quiz/upload và đủ 5 trò.
+Giữ nhãn accessibility, focus, hướng dẫn CSV/password và lỗi; ghi riêng lỗi test cũ.
+
+Kết quả: đã chỉnh nội dung trực tiếp trên 5 nhóm màn hình và route lỗi; mô tả thật
+từ API vẫn hiển thị, bỏ copy fallback/trang trí. Tiêu đề form auth là h1, phản hồi
+đúng/sai của Quiz tự luận chỉ còn một chỗ. Typecheck/lint/build và diff --check
+đạt. Toàn frontend 39/40 test đạt; lỗi auth.test.mjs:177 có sẵn kỳ vọng timeout
+70000 ms, source hiện có 30000 ms, không thay trong task này. Browser API giả:
+8 nhóm kiểm tra các màn/auth/upload/trạng thái và 11 kiểm tra đủ 5 trò/mobile đạt,
+không tràn ngang hoặc lỗi JavaScript. Không ghi DB hoặc gửi email trong browser QA.
+
 ## Hiện trạng
 
 Ngày 2026-11-27: triển khai Next.js App Router, trang chủ và auth tiếng Việt. Zustand global chỉ giữ User/trạng thái; access JWT lưu trong localStorage phía browser, refresh token dùng cookie HttpOnly. Đọc [AGENTS.md](AGENTS.md) trước khi làm việc.
@@ -9,15 +160,15 @@ Backend hiện có register, verify, login, refresh và `GET /users/me`; logout 
 ## Cấu trúc và route
 
 - `/`: dashboard có trạng thái rỗng cho mục tiêu, tiến độ, bài học và quiz; không còn nội dung demo tĩnh. Route client chỉ hiển thị dashboard khi auth store ở trạng thái `authenticated`; nếu không có phiên hợp lệ thì chuyển `/login` sau khi khôi phục phiên xong.
-- `/vocabulary`: tìm kiếm/lọc chủ đề qua `GET /vocabulary/topics`; nút đăng ký gọi `POST /vocabulary/topics/:slug/enrollment` rồi chuyển đến `/vocabulary/[topicId]` với chặng đầu tiên đang mở. Cả hai route yêu cầu đăng nhập và dùng protected Axios client. Nội dung từ vựng cụ thể trong từng chặng chưa có màn/API.
-- `/quiz`: chỉ liệt kê quiz vocabulary và custom đã publish từ API, có tìm kiếm/lọc và phân trang 5 mục. Quiz vocabulary lấy từ; quiz custom lấy cả bộ câu và đáp án đúng. Cả hai dùng mastery, hàng ôn và chặng tạm trên frontend; tải lại/rời quiz sẽ mất. Chi tiết xem [README Quiz](src/features/quiz/README.md).
+- `/vocabulary`: tìm kiếm/lọc chủ đề qua `GET /vocabulary/topics`; nút đăng ký gọi `POST /vocabulary/topics/:slug/enrollment` rồi chuyển đến `/vocabulary/[topicId]`. Chặng có từ mở màn `/vocabulary/[topicId]/stages/[stageId]` với 5 trò, lấy toàn bộ từ đã gán từ API. Các route yêu cầu đăng nhập và dùng protected Axios client; kết quả chơi chỉ trong phiên.
+- `/quiz`: liệt kê quiz vocabulary và custom public/published hoặc thuộc người dùng; có form tạo quiz riêng và upload CSV kèm mẫu ngay trên trang, có tìm kiếm/lọc và phân trang 5 mục. Quiz vocabulary lấy từ; quiz custom lấy cả bộ câu và đáp án đúng. Cả hai dùng mastery, hàng ôn và chặng tạm trên frontend; tải lại/rời quiz sẽ mất. Chi tiết xem [README Quiz](src/features/quiz/README.md).
 - `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`: form với lỗi/loading/thành công, thiếu/hết flow OTP.
 - `src/app`: routing/layout và guard mỏng; `features/auth`, `features/dashboard`, `features/vocabulary`: màn hình, component và nghiệp vụ theo từng feature.
 - Feature tổ chức màn hình trong `features/<feature>/screens`, component nội bộ trong `components`; giao diện dùng chung giữa feature nằm trong `src/components`.
 - `src/stores/auth.store.ts`: store chung không credential/persist; `src/types/user.ts`: User chung.
 - `src/components`: UI/layout/shared qua props; `src/lib`: Axios không import feature.
 - `src/config`: URL API; `src/styles`: CSS; `public`: favicon vector nội bộ.
-- dashboard hiện trạng thái rỗng vì chưa có API tiến độ; Vocabulary đã nối API đọc chủ đề/lộ trình; Quiz chỉ lấy metadata, danh sách từ và bộ câu custom từ API. Quiz cần publish; vocabulary quiz cần có từ gắn qua `vocabulary_words.quiz_id`, custom quiz cần câu trong `quiz_questions`.
+- dashboard hiện trạng thái rỗng vì chưa có API tiến độ; Vocabulary đã nối API đọc chủ đề/lộ trình; Quiz chỉ lấy metadata, danh sách từ và bộ câu custom từ API. Quiz public cần publish; quiz riêng của user có thể học ngay sau upload. Vocabulary quiz có từ gắn qua `quiz_words`, custom quiz cần câu trong `quiz_questions`.
 
 ## Chạy
 
@@ -79,3 +230,36 @@ Form sau phản hồi tiếp theo đã tăng đến 560px, input/nút 68px deskt
 Theo yêu cầu sửa hai phát hiện: thêm controller độc lập React, queue thao tác cookie trong một tab không mất khi clear state, và trạng thái profile-pending cho phép tải lại hồ sơ sau login/verify mà không gửi lại OTP đã dùng. use-auth chỉ đọc global store và gọi controller. Không thêm dependency; không sửa backend.
 
 Regression test chạy controller thật với service/cookie giả: 20/20 test pass, typecheck, lint và production build pass. Cookie thật/CORS/CSRF và endpoint hồ sơ cần kiểm thử khi các phần backend tương ứng sẵn sàng; queue không điều phối nhiều tab hoặc thiết bị.
+
+## Trau chuốt nút primary — 2026-12-08
+
+Dùng action tokens riêng trong learning-theme.css: nền #087bc1, chữ trắng
+(tương phản 4.55:1), hover #076cab, cạnh đáy #065c94 3px và highlight mảnh.
+Đồng bộ nút chung, search, mở chặng và primary của Games; giữ secondary và trạng
+thái disabled/pending/focus/reduced-motion. Không đổi component/handler/API.
+Build đạt; 8 kiểm tra browser đạt: màu/viền, hover, active, focus bàn phím,
+disabled, mobile/secondary và reduced-motion; không lỗi JavaScript.
+
+## Căn đều thẻ chủ đề — 2026-12-08
+
+Sửa riêng styles/learning-theme.css: list item và article chia sẻ ba hàng bằng
+CSS subgrid (thông tin, tiến độ, hành động); icon/copy căn đầu, nút căn đầu hàng
+hành động. Các thẻ cùng hàng có tiến độ/nút ngang nhau kể cả khác enrollment,
+tên dài, thiếu từ hoặc xuất hiện lỗi đăng ký. Giữ đầy đủ nội dung, không cố định
+chiều cao text hoặc cắt tên. Không đổi component/hook/API/dependency.
+Browser đạt 4 viewport 1440/1024/768/390px, 18 so sánh cặp trước/sau lỗi inline,
+không chồng chữ, tràn ngang hoặc lỗi JavaScript.
+
+## Đăng xuất trên giao diện học — đã triển khai 2026-12-08
+
+LearningHeader nhận accountAction qua props, không import feature. Các route
+học và Dashboard truyền LogoutButton thuộc Auth. Nút ở cuối sidebar desktop,
+cạnh tài khoản trên tablet và trên phải header mobile. LogoutButton dùng lại
+useAuth/useAuthRequest; yêu cầu logout vẫn chạy sau khi guard unmount màn học.
+Cờ logoutUnconfirmed trong store chỉ là trạng thái UI, không credential, không
+persist; Login hiển thị LogoutFeedback/retry nếu server chưa xác nhận. Đăng nhập
+thành công xóa cảnh báo. Không thêm dependency hoặc custom hook.
+Kiểm chứng: typecheck/lint/build đạt, Node 39/40 (lỗi timeout register cũ);
+browser mock kiểm tra 5 route ở desktop/mobile, lỗi/retry và token xóa đạt;
+browser/API/DB thật xác nhận cookie xóa, access/refresh bị từ chối, reload vẫn
+đăng xuất, phiên thiết bị khác giữ nguyên. Tài khoản kiểm thử tạm đã được xóa.

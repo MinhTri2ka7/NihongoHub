@@ -41,8 +41,8 @@ export function ForgotPassword() {
   return (
     <div className="auth-form-container">
       <div className="form-heading">
-        <h2>Quên mật khẩu?</h2>
-        <p>Nhận mã khôi phục qua email.</p>
+        <h1>Quên mật khẩu?</h1>
+        <p>Nhập email đã đăng ký để nhận mã khôi phục mật khẩu.</p>
       </div>
       <form method="post" onSubmit={submit} noValidate className="auth-form" aria-label="Quên mật khẩu">
         <AuthField name="email" label="Địa chỉ email" type="email" pending={request.pending} error={errors.email} />

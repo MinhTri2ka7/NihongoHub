@@ -26,3 +26,30 @@ Component shared không có state nghiệp vụ. Form gắn aria-invalid/describ
 Chỉ component dùng giữa nhiều feature hoặc toàn ứng dụng đặt tại đây. Component chỉ dùng lại trong một feature nằm trong `src/features/<feature>/components/`.
 
 Tại frontend: npm run typecheck, npm run lint, npm test, npm run build. Kiểm tra form sai/đúng, loading, thông báo lỗi, OTP hết hạn/thiếu phiên, refresh đồng thời và logout. Backend auth hiện chưa có implementation; test dùng adapter giả, không chứng minh gửi email hoặc kết nối API thật.
+
+## Redesign xanh biển sáng — 2026-12-07
+
+Thiết kế được người dùng yêu cầu: sky-blue sáng, rounded/tactile controls, sidebar desktop và tab mobile; linh vật chó original trong public/images/mascot-dog.png. Auth có lại mô tả tự nhiên, các trang trong giữ ít chữ và đầy đủ dữ liệu/trạng thái. Phạm vi/sơ đồ/kiểm chứng ở mục Redesign của Frontend README. Thay quy ước trắng/than/đỏ cam cũ bằng styles/learning-theme.css và CSS module tương ứng; không đổi API, DB, scoring, request hoặc auth. Mascot (Next Image) và LearningIcon (SVG) là UI thuần qua props, không có hook/side effect mới.
+
+## Nâng cấp chiều sâu giao diện — 2026-12-08
+
+Tiếp tục yêu cầu trực tiếp của người dùng: thẻ chủ đề hai cột, màu phụ theo tile,
+đường chặng uốn nhẹ (mobile thẳng), preview icon 5 trò, cảnh chó xanh/cloud/bệ
+đảo bằng LearningScene dùng Mascot hiện có. Shared component chỉ nhận compact và
+preload, aria-hidden, không hook/state/dependency hoặc API mới. Auth giữ copy tự
+nhiên, navigation và màn chơi dùng cùng bề mặt/nút nổi. Trạng thái và dữ liệu
+hiện có giữ nguyên; thiết kế và kiểm chứng ở Frontend README, mục Nâng cấp chiều sâu.
+
+## Đăng xuất trên giao diện học — đã triển khai 2026-12-08
+
+LearningHeader nhận accountAction qua props, không import feature. Các route
+học và Dashboard truyền LogoutButton thuộc Auth. Nút ở cuối sidebar desktop,
+cạnh tài khoản trên tablet và trên phải header mobile. LogoutButton dùng lại
+useAuth/useAuthRequest; yêu cầu logout vẫn chạy sau khi guard unmount màn học.
+Cờ logoutUnconfirmed trong store chỉ là trạng thái UI, không credential, không
+persist; Login hiển thị LogoutFeedback/retry nếu server chưa xác nhận. Đăng nhập
+thành công xóa cảnh báo. Không thêm dependency hoặc custom hook.
+Kiểm chứng: typecheck/lint/build đạt, Node 39/40 (lỗi timeout register cũ);
+browser mock kiểm tra 5 route ở desktop/mobile, lỗi/retry và token xóa đạt;
+browser/API/DB thật xác nhận cookie xóa, access/refresh bị từ chối, reload vẫn
+đăng xuất, phiên thiết bị khác giữ nguyên. Tài khoản kiểm thử tạm đã được xóa.

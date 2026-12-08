@@ -1,5 +1,48 @@
 # Auth — đăng ký, đăng nhập, reset và refresh token rotation
 
+## Bổ sung logout thực tế — yêu cầu trực tiếp 2026-12-08
+
+Triển khai POST /auth/logout, không body/JWT bắt buộc; dùng cookie refresh và
+Origin allowlist giống refresh. Controller kiểm tra Origin, gọi SessionService,
+xóa cookie đúng Path=/auth trong finally và trả 204 sau thành công; lỗi hạ tầng
+vẫn chuyển global filter, không giả thành công. Service validate token opaque,
+hash rồi gọi repository thu hồi toàn bộ family kể cả token cũ đã rotation.
+Cookie thiếu/hỏng/không tồn tại là idempotent 204. Origin sai trả 403 FORBIDDEN
+và không clear cookie. Logout chỉ phiên hiện tại, không mọi thiết bị.
+
+File sửa: auth.controller.ts, auth-session.service.ts, auth.repository.ts;
+test mới đối xứng test/src/module/auth/auth-logout.spec.ts. Repository logout và
+rotation cùng lấy advisory transaction lock theo sessionId trước update/insert,
+ngăn token kế nhiệm lọt qua khi refresh chạy đồng thời. Không migration/dependency.
+Kiểm chứng typecheck/test/lint/format/build, test service/controller và DB thật
+về token cũ, thiết bị khác, race rotation, lỗi DB và cookie/Origin.
+
+```mermaid
+sequenceDiagram
+    actor U as Người dùng
+    participant UI as Giao diện học
+    participant C as AuthController
+    participant S as AuthSessionService
+    participant R as AuthRepository
+    participant DB as PostgreSQL
+    U->>UI: Nhấn Đăng xuất
+    UI->>UI: Xóa access và hồ sơ cục bộ
+    UI->>C: POST /auth/logout bằng cookie
+    C->>C: Kiểm tra Origin
+    C->>S: Thu hồi refresh cookie nếu có
+    S->>R: Thu hồi family theo hash
+    R->>DB: Transaction lock family và revoke các token
+    alt Thành công hoặc không có phiên
+        DB-->>R: Hoàn tất
+        C-->>UI: 204, xóa cookie, no-store
+        UI-->>U: Trang đăng nhập
+    else Lỗi hạ tầng
+        DB-->>R: Lỗi
+        C-->>UI: Lỗi an toàn, vẫn xóa cookie
+        UI-->>U: Báo chưa xác nhận thu hồi và cho thử lại
+    end
+```
+
 ## Trạng thái và cách đọc
 
 Ngày 2026-11-27: nền tảng Argon2id, verification token, Redis, đăng ký/xác minh email, login, JWT access và refresh rotation đã được triển khai. Access JWT chỉ được trả cho client để lưu localStorage; backend không lưu JWT. Hash refresh token lưu trong bảng `refresh_tokens` hiện có. Migration mở rộng bảng này và thêm trạng thái xác minh email được tạo nhưng chưa áp dụng database.
@@ -752,3 +795,14 @@ Sau khi OTP hợp lệ và tạo user thành công, backend tạo refresh sessio
 
 Đã kiểm chứng typecheck, test, lint, format check và build. Chưa kiểm thử SMTP thật, HTTP qua browser thật hoặc áp dụng migration trên database.
 
+
+### Kết quả logout 2026-12-08
+
+Đã triển khai endpoint; các phần thiết kế cũ gọi logout là dự kiến được thay thế
+bởi mục Bổ sung logout thực tế ở đầu README. Typecheck, lint, format check của
+file thay đổi và build đạt; toàn backend 429/429 tests đạt. Browser/API/DB thật:
+Origin sai 403, cookie thiếu/lặp 204, logout bằng token cũ revoke cả token kế nhiệm,
+access JWT bị guard từ chối ngay, thiết bị khác vẫn active; 4 lần race refresh và
+logout không còn token active. Browser xóa cookie/access và reload không khôi
+phục phiên. Chỉ tạo tài khoản test tạm, đã xóa; không migration hoặc dữ liệu giả
+trong ứng dụng.

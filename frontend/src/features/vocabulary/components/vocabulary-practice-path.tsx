@@ -1,4 +1,14 @@
+import Link from 'next/link';
+import { LearningIcon, type LearningIconName } from '@/components/ui/learning-icon';
 import type { VocabularyPracticeStage } from '../vocabulary.types';
+
+const gamePreviews: { name: LearningIconName; label: string }[] = [
+  { name: 'quizzes', label: 'Chọn nghĩa' },
+  { name: 'listening', label: 'Nghe chọn' },
+  { name: 'matching', label: 'Ghép nối' },
+  { name: 'drag', label: 'Kéo vào nghĩa' },
+  { name: 'memory', label: 'Tìm cặp trí nhớ' },
+];
 
 function StageSymbol({ stage }: { stage: VocabularyPracticeStage }) {
   if (stage.status === 'completed') {
@@ -17,23 +27,21 @@ function StageSymbol({ stage }: { stage: VocabularyPracticeStage }) {
   return <span className="vocabulary-stage-number" aria-hidden="true">{stage.stageNumber}</span>;
 }
 
-export function VocabularyPracticePath({ topicName, stages: sourceStages, totalCount }: { topicName: string; stages: VocabularyPracticeStage[]; totalCount: number }) {
-  const stages = [...sourceStages].sort((left, right) => left.stageNumber - right.stageNumber);
+export function VocabularyPracticePath({ topicName, slug, isEnrolled, stages: sourceStages, totalCount }: { topicName: string; slug: string; isEnrolled: boolean; stages: VocabularyPracticeStage[]; totalCount: number }) {
+  const stages = [...sourceStages].sort((left, right) => left.stageNumber - right.stageNumber).map(stage => ({ ...stage, status: isEnrolled && stage.status === 'locked' ? 'active' as const : stage.status }));
 
   return (
     <section className="vocabulary-practice-section" aria-labelledby="vocabulary-practice-title">
       <div className="vocabulary-practice-heading">
         <div>
-          <span className="vocabulary-section-kicker">LUYỆN TẬP THEO CHẶNG</span>
           <h2 id="vocabulary-practice-title">Chọn chặng luyện tập</h2>
-          <p>Các chặng luyện tập được sắp xếp theo lộ trình của chủ đề.</p>
         </div>
         <span className="vocabulary-practice-count">
           <strong>{totalCount}</strong> chặng
         </span>
       </div>
       {stages.length === 0 ? <p className="vocabulary-empty" role="status">Chủ đề này chưa có chặng luyện tập.</p> : (
-      <ol className="vocabulary-practice-path" aria-label={`Các chặng luyện tập ${topictopicNttame}`}>
+      <ol className="vocabulary-practice-path" aria-label={`Các chặng luyện tập ${topicName}`}>
         {stages.map((stage, index) => (
           <li
             className={`vocabulary-practice-row is-${stage.status} ${index % 2 === 0 ? 'is-left' : 'is-right'}`}
@@ -49,7 +57,7 @@ export function VocabularyPracticePath({ topicName, stages: sourceStages, totalC
               <div className="vocabulary-stage-topline">
                 <span className="vocabulary-stage-eyebrow">CHẶNG {stage.stageNumber} · {stage.level}</span>
                 <span className={`vocabulary-stage-badge is-${stage.status}`}>
-                  {stage.status === 'completed' ? 'ĐÃ HOÀN THÀNH' : stage.status === 'active' ? 'ĐANG MỞ' : 'ĐANG KHÓA'}
+                  {stage.status === 'completed' ? 'ĐÃ HOÀN THÀNH' : isEnrolled ? 'LUYỆN TỰ DO' : 'CHƯA ĐĂNG KÝ'}
                 </span>
               </div>
               <h3>{stage.title}</h3>
@@ -57,10 +65,13 @@ export function VocabularyPracticePath({ topicName, stages: sourceStages, totalC
               <div className="vocabulary-stage-details">
                 <span>{stage.wordCount} từ vựng</span>
               </div>
+              <ul className="stage-game-preview" aria-label="5 hoạt động trong chặng">
+                {gamePreviews.map(game => <li key={game.name} title={game.label}><LearningIcon name={game.name} /><span className="vocabulary-sr-only">{game.label}</span></li>)}
+              </ul>
               {stage.wordCount === 0 ? (
                 <p className="vocabulary-stage-message">Chặng này chưa có từ vựng</p>
-              ) : stage.status === 'locked' ? (
-                <p className="vocabulary-stage-message">Hoàn thành chặng trước để mở khóa</p>
+              ) : !isEnrolled ? (
+                <p className="vocabulary-stage-message"><Link href="/vocabulary">Đăng ký chủ đề để luyện tập →</Link></p>
               ) : (
                 <div className="vocabulary-stage-progress">
                   <div
@@ -77,6 +88,7 @@ export function VocabularyPracticePath({ topicName, stages: sourceStages, totalC
                   <span>{stage.masteredWords}/{stage.wordCount} từ đã thuộc</span>
                 </div>
               )}
+              {isEnrolled && stage.wordCount > 0 && <Link className="vocabulary-back-link" href={`/vocabulary/${encodeURIComponent(slug)}/stages/${stage.id}`}>Luyện 5 hoạt động →</Link>}
             </article>
           </li>
         ))}

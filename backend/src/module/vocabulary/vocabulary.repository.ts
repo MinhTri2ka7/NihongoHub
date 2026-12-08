@@ -8,6 +8,7 @@ import {
   gt,
   inArray,
   isNull,
+  isNotNull,
   ne,
   or,
   sql,
@@ -20,13 +21,17 @@ import { userWordProgress } from '../../infrastructure/database/schema/user-word
 import { vocabularyLessons } from '../../infrastructure/database/schema/vocabulary-lessons.schema.js';
 import { vocabularyTopics } from '../../infrastructure/database/schema/vocabulary-topics.schema.js';
 import { vocabularyWords } from '../../infrastructure/database/schema/vocabulary-words.schema.js';
+import { userVocabularyWords } from '../../infrastructure/database/schema/user-vocabulary-words.schema.js';
+import { userQuizWords } from '../../infrastructure/database/schema/user-quiz-words.schema.js';
+import { quizWords } from '../../infrastructure/database/schema/quiz-words.schema.js';
+import type { ImportedVocabularyWord } from './interfaces/vocabulary-import.interface.js';
 import { quizzes } from '../../infrastructure/database/schema/quizzes.schema.js';
 
 @Injectable()
 export class VocabularyRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  findPublishedVocabularyQuizzes() {
+  findAccessibleVocabularyQuizzes(userId: string) {
     return this.db
       .select({
         id: quizzes.id,
@@ -34,26 +39,53 @@ export class VocabularyRepository {
         description: quizzes.description,
         category: quizzes.category,
         levels: sql<string[]>`coalesce(
-          array_agg(distinct ${vocabularyWords.level} order by ${vocabularyWords.level})
-            filter (where ${vocabularyWords.id} is not null),
+          array_agg(distinct coalesce(${vocabularyWords.level}, ${userVocabularyWords.level})
+            order by coalesce(${vocabularyWords.level}, ${userVocabularyWords.level}))
+            filter (where coalesce(${vocabularyWords.level}, ${userVocabularyWords.level}) is not null),
           ARRAY[]::text[]
         )`,
-        wordCount: sql<number>`count(${vocabularyWords.id})::int`,
+        wordCount: sql<number>`count(coalesce(${vocabularyWords.id}, ${userVocabularyWords.id}))::int`,
         createdAt: quizzes.createdAt,
       })
       .from(quizzes)
-      .leftJoin(vocabularyWords, eq(vocabularyWords.quizId, quizzes.id))
+      .leftJoin(
+        quizWords,
+        and(eq(quizWords.quizId, quizzes.id), isNull(quizzes.ownerId)),
+      )
+      .leftJoin(vocabularyWords, eq(quizWords.wordId, vocabularyWords.id))
+      .leftJoin(
+        userQuizWords,
+        and(
+          eq(userQuizWords.quizId, quizzes.id),
+          eq(userQuizWords.userId, userId),
+          eq(quizzes.ownerId, userId),
+        ),
+      )
+      .leftJoin(
+        userVocabularyWords,
+        and(
+          eq(userQuizWords.wordId, userVocabularyWords.id),
+          eq(userVocabularyWords.userId, userId),
+        ),
+      )
       .where(
         and(
           eq(quizzes.quizType, 'vocabulary'),
-          eq(quizzes.status, 'published'),
+          or(
+            eq(quizzes.ownerId, userId),
+            and(
+              isNull(quizzes.ownerId),
+              eq(quizzes.visibility, 'public'),
+              eq(quizzes.status, 'published'),
+            ),
+          ),
         ),
       )
       .groupBy(quizzes.id)
       .orderBy(asc(quizzes.createdAt), asc(quizzes.id));
   }
 
-  findPublishedVocabularyQuiz(id: string) {
+  findAccessibleVocabularyQuiz(id: string, userId: string) {
     return this.db
       .select({ id: quizzes.id })
       .from(quizzes)
@@ -61,13 +93,152 @@ export class VocabularyRepository {
         and(
           eq(quizzes.id, id),
           eq(quizzes.quizType, 'vocabulary'),
-          eq(quizzes.status, 'published'),
+          or(
+            eq(quizzes.ownerId, userId),
+            and(
+              isNull(quizzes.ownerId),
+              eq(quizzes.visibility, 'public'),
+              eq(quizzes.status, 'published'),
+            ),
+          ),
         ),
       )
       .limit(1);
   }
 
-  findQuizVocabularyWords(quizId: string) {
+  findQuizVocabularyWords(quizId: string, userId: string) {
+    return this.db
+      .select({
+        id: sql<string>`coalesce(${vocabularyWords.id}, ${userVocabularyWords.id})`,
+        word: sql<string>`coalesce(${vocabularyWords.word}, ${userVocabularyWords.word})`,
+        reading: sql<string>`coalesce(${vocabularyWords.reading}, ${userVocabularyWords.reading})`,
+        meaning: sql<string>`coalesce(${vocabularyWords.meaning}, ${userVocabularyWords.meaning})`,
+        example: sql<
+          string | null
+        >`coalesce(${vocabularyWords.example}, ${userVocabularyWords.example})`,
+      })
+      .from(quizzes)
+      .leftJoin(
+        quizWords,
+        and(eq(quizWords.quizId, quizzes.id), isNull(quizzes.ownerId)),
+      )
+      .leftJoin(vocabularyWords, eq(vocabularyWords.id, quizWords.wordId))
+      .leftJoin(
+        userQuizWords,
+        and(
+          eq(userQuizWords.quizId, quizzes.id),
+          eq(userQuizWords.userId, userId),
+          eq(quizzes.ownerId, userId),
+        ),
+      )
+      .leftJoin(
+        userVocabularyWords,
+        and(
+          eq(userVocabularyWords.id, userQuizWords.wordId),
+          eq(userVocabularyWords.userId, userId),
+        ),
+      )
+      .where(
+        and(
+          eq(quizzes.id, quizId),
+          eq(quizzes.quizType, 'vocabulary'),
+          or(
+            eq(quizzes.ownerId, userId),
+            and(
+              isNull(quizzes.ownerId),
+              eq(quizzes.visibility, 'public'),
+              eq(quizzes.status, 'published'),
+            ),
+          ),
+          or(isNotNull(vocabularyWords.id), isNotNull(userVocabularyWords.id)),
+        ),
+      )
+      .orderBy(
+        sql`coalesce(${quizWords.position}, ${userQuizWords.position}) asc`,
+        sql`coalesce(${vocabularyWords.id}, ${userVocabularyWords.id}) asc`,
+      );
+  }
+
+  async createOwnedQuiz(
+    userId: string,
+    input: { title: string; description?: string; category?: string },
+  ) {
+    const [quiz] = await this.db
+      .insert(quizzes)
+      .values({
+        ...input,
+        ownerId: userId,
+        quizType: 'vocabulary',
+        status: 'draft',
+        visibility: 'private',
+      })
+      .returning({
+        id: quizzes.id,
+        title: quizzes.title,
+        status: quizzes.status,
+        visibility: quizzes.visibility,
+      });
+    return quiz;
+  }
+
+  async importQuizWords(
+    quizId: string,
+    userId: string,
+    words: ImportedVocabularyWord[],
+  ) {
+    return this.db.transaction(async (tx) => {
+      // Serialize append operations on this quiz before calculating positions.
+      const [quiz] = await tx
+        .select({ id: quizzes.id })
+        .from(quizzes)
+        .where(
+          and(
+            eq(quizzes.id, quizId),
+            eq(quizzes.ownerId, userId),
+            eq(quizzes.quizType, 'vocabulary'),
+          ),
+        )
+        .for('update');
+      if (!quiz) return { kind: 'not_found' as const };
+      const [last] = await tx
+        .select({ position: userQuizWords.position })
+        .from(userQuizWords)
+        .where(eq(userQuizWords.quizId, quizId))
+        .orderBy(sql`${userQuizWords.position} desc`)
+        .limit(1);
+      const start = last?.position ?? 0;
+      if (start + words.length > 5000) return { kind: 'limit' as const };
+      // Explicit IDs preserve CSV order independently of INSERT RETURNING order.
+      await tx
+        .insert(userVocabularyWords)
+        .values(words.map((word) => ({ ...word, userId })));
+      await tx.insert(userQuizWords).values(
+        words.map((word, index) => ({
+          quizId,
+          userId,
+          wordId: word.id,
+          position: start + index + 1,
+        })),
+      );
+      return { kind: 'imported' as const, importedCount: words.length };
+    });
+  }
+
+  findStageByTopicSlug(slug: string, stageId: string) {
+    return this.db
+      .select({ id: vocabularyLessons.id, title: vocabularyLessons.title })
+      .from(vocabularyLessons)
+      .innerJoin(
+        vocabularyTopics,
+        eq(vocabularyTopics.id, vocabularyLessons.topicId),
+      )
+      .where(
+        and(eq(vocabularyLessons.id, stageId), eq(vocabularyTopics.slug, slug)),
+      )
+      .limit(1);
+  }
+
+  findStageWords(stageId: string) {
     return this.db
       .select({
         id: vocabularyWords.id,
@@ -76,9 +247,10 @@ export class VocabularyRepository {
         meaning: vocabularyWords.meaning,
         example: vocabularyWords.example,
       })
-      .from(vocabularyWords)
-      .where(eq(vocabularyWords.quizId, quizId))
-      .orderBy(asc(vocabularyWords.createdAt), asc(vocabularyWords.id));
+      .from(lessonWords)
+      .innerJoin(vocabularyWords, eq(vocabularyWords.id, lessonWords.wordId))
+      .where(eq(lessonWords.lessonId, stageId))
+      .orderBy(asc(lessonWords.wordOrder), asc(vocabularyWords.id));
   }
 
   findTopicsWithProgress(

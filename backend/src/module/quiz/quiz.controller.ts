@@ -1,4 +1,4 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Req, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -14,7 +14,11 @@ import {
   CustomQuizListDto,
   CustomQuizQuestionsDto,
 } from './dto/custom-quiz.dto.js';
+import type { Request } from 'express';
+
 import { QuizService } from './quiz.service.js';
+
+type AuthenticatedRequest = Request & { authUser: { userId: string } };
 
 const errorResponseSchema = {
   type: 'object',
@@ -36,28 +40,29 @@ export class QuizController {
 
   @Get()
   @ApiOperation({
-    summary: 'List published custom quizzes',
-    description: 'Returns published A–D quizzes with their question counts.',
+    summary: 'List public published or owned custom quizzes',
+    description:
+      'Returns public published or owned A–D quizzes with their question counts.',
   })
   @ApiOkResponse({ type: CustomQuizListDto })
   @ApiUnauthorizedResponse({
     description: 'The access token is missing, invalid, expired, or revoked.',
     schema: errorResponseSchema,
   })
-  listPublishedCustomQuizzes() {
-    return this.quiz.listPublishedCustomQuizzes();
+  listAccessibleCustomQuizzes(@Req() request: AuthenticatedRequest) {
+    return this.quiz.listAccessibleCustomQuizzes(request.authUser.userId);
   }
 
   @Get(':quizId/questions')
   @ApiOperation({
-    summary: 'Get all questions for a published custom quiz',
+    summary: 'Get all questions for an accessible custom quiz',
     description:
       'Returns every question in display order, including the correct answer for frontend grading.',
   })
   @ApiParam({
     name: 'quizId',
     format: 'uuid',
-    description: 'Published custom quiz ID.',
+    description: 'Accessible custom quiz ID.',
   })
   @ApiOkResponse({ type: CustomQuizQuestionsDto })
   @ApiBadRequestResponse({
@@ -69,10 +74,16 @@ export class QuizController {
     schema: errorResponseSchema,
   })
   @ApiNotFoundResponse({
-    description: 'The published custom quiz was not found.',
+    description: 'The custom quiz was not found or is not accessible.',
     schema: errorResponseSchema,
   })
-  getPublishedCustomQuizQuestions(@Param('quizId') quizId: string) {
-    return this.quiz.getPublishedCustomQuizQuestions(quizId);
+  getAccessibleCustomQuizQuestions(
+    @Param('quizId') quizId: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.quiz.getAccessibleCustomQuizQuestions(
+      quizId,
+      request.authUser.userId,
+    );
   }
 }

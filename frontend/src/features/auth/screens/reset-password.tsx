@@ -45,8 +45,8 @@ export function ResetPassword() {
   return (
     <div className="auth-form-container">
       <div className="form-heading">
-        <h2>{resetDone ? 'Mật khẩu đã được cập nhật.' : 'Mật khẩu mới'}</h2>
-        <p>{resetDone ? 'Đăng nhập lại bằng mật khẩu mới để tiếp tục.' : 'Nhập mã email và mật khẩu mới.'}</p>
+        <h1>{resetDone ? 'Mật khẩu đã được cập nhật.' : 'Mật khẩu mới'}</h1>
+        <p>{resetDone ? 'Bạn có thể đăng nhập bằng mật khẩu mới.' : 'Nhập mã trong email và chọn mật khẩu mới.'}</p>
       </div>
       {resetDone ? (
         <div className="success-panel">

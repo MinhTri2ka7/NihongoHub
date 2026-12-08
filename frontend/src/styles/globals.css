@@ -19,6 +19,12 @@ button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .6; }
 a, button, input { outline-offset: 4px; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  :where(a[href]:not([aria-disabled="true"]), button:enabled:not([aria-disabled="true"]), summary) { transition: filter .14s ease; }
+  :where(a[href]:not([aria-disabled="true"]), button:enabled:not([aria-disabled="true"]), summary):hover { filter: brightness(.9); }
+  input[type="file"]:enabled::file-selector-button { transition: filter .14s ease; }
+  input[type="file"]:enabled::file-selector-button:hover { filter: brightness(.9); }
+}
 h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -.045em; }
 p { color: var(--muted); }
@@ -30,8 +36,6 @@ em { font-style: normal; color: var(--accent); }
 .brand-symbol { display: grid; place-items: center; background: var(--accent); width: 37px; height: 40px; color: white; font: 27px/1 serif; border-radius: var(--radius); }
 .brand-accent { font-weight: 400; color: var(--muted); }
 .quiet-link { color: var(--muted); font-size: 16px; }
-a:hover:not(.brand) { text-decoration: underline; text-underline-offset: 4px; }
-button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
 .button { min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 26px; background: var(--accent); border: 1px solid var(--accent); border-radius: var(--radius); color: white; font-size: 16px; font-weight: 600; text-align: center; }
 .button-secondary { color: var(--ink); background: white; border-color: var(--line); }
 .button-small { min-height: 46px; padding: 10px 22px; }
@@ -44,7 +48,7 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
 .auth-page > .site-footer { position: absolute; bottom: 12px; left: 12px; width: calc(100% - 24px); max-width: none; padding: 20px clamp(28px, 4.5vw, 80px); }
 .auth-page > .site-footer > span:first-child { color: #aab2bf; }
 .auth-main { width: 100%; display: grid; grid-template-columns: 1fr 1fr; margin: auto; min-height: calc(100dvh - 24px); flex: 1; border-radius: var(--radius); overflow: hidden; }
-.auth-story { padding: 118px clamp(36px, 4.5vw, 80px) 80px; background: #191f29; color: white; display: flex; flex-direction: column; overflow: hidden; }
+.auth-story { padding: 118px clamp(36px, 4.5vw, 80px) 80px; background: #191f29; color: white; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 .section-label { display: inline-block; font-size: 16px; letter-spacing: 3px; font-weight: 500; color: var(--accent); }
 .auth-story > .section-label { color: #b6bcca; margin-bottom: 24px; }
 .auth-story h1 { font-size: clamp(42px, 4.3vw, 68px); font-weight: 600; line-height: 1.17; margin: 0; letter-spacing: -2px; position: relative; z-index: 1; }
@@ -71,7 +75,7 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
 .auth-panel { display: flex; align-items: center; justify-content: center; padding: clamp(64px, 9vh, 96px) 34px clamp(56px, 8vh, 80px); background: white; }
 .auth-form-container { width: 100%; max-width: 520px; }
 .form-heading { margin-bottom: 30px; }
-.form-heading h2 { font-size: clamp(38px, 3.5vw, 48px); font-weight: 650; margin-bottom: 12px; }
+.form-heading h1 { font-size: clamp(38px, 3.5vw, 48px); font-weight: 650; margin-bottom: 12px; }
 .form-heading p { font-size: 17px; margin: 0; }
 .auth-form { display: flex; flex-direction: column; gap: 22px; }
 .auth-form > .button { min-height: 62px; font-size: 19px; }
@@ -208,7 +212,7 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
   .auth-story { padding: 112px 30px 76px; }
   .auth-story h1 { font-size: 38px; }
   .auth-panel { padding: 90px 30px 72px; }
-  .form-heading h2 { font-size: 40px; }
+  .form-heading h1 { font-size: 40px; }
   .visual-stamp { display: none; }
   .kana-mini { left: calc(50% - 155px); }
   .kana-mini-second { right: calc(50% - 155px); left: auto; }
@@ -238,7 +242,7 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
   .auth-panel { width: 100%; padding: 34px 26px 48px; }
   .auth-form-container { max-width: 380px; }
   .form-heading { margin-bottom: 28px; }
-  .form-heading h2 { font-size: 36px; }
+  .form-heading h1 { font-size: 36px; }
   .form-field input { height: 58px; }
   .auth-form > .button { min-height: 58px; font-size: 18px; }
   .site-header { min-height: 90px; }
@@ -279,7 +283,7 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
   .brand-symbol { width: 33px; height: 36px; font-size: 24px; }
   .quiet-link { font-size: 15px; }
   .auth-panel { padding: 28px 20px 40px; }
-  .form-heading h2 { font-size: 35px; }
+  .form-heading h1 { font-size: 35px; }
   .form-heading p, .form-field label, .form-switch, .form-options { font-size: 16px; }
   .form-heading { margin-bottom: 24px; }
   .auth-form { gap: 20px; }
@@ -351,7 +355,6 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
 .vocabulary-load-more p { margin: 0; display: inline-flex; align-items: center; gap: 10px; }
 .vocabulary-load-more [role='alert'] { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; color: var(--danger, #b42318); }
 .vocabulary-load-more button { min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; font: inherit; }
-.vocabulary-load-more button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .vocabulary-row { min-height: 94px; padding: 17px 22px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 166px 140px; align-items: center; gap: 18px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 4px 18px #20263108; }
 .vocabulary-glyph { width: 56px; height: 56px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 5px; background: #f1f3f6; color: #38404c; font: 22px/1.1 serif; }
 .vocabulary-glyph.is-started { background: #fff0eb; color: var(--accent); }
@@ -390,7 +393,7 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
 .vocabulary-topic-art-orbit { position: absolute; display: block; border: 1px solid #ffffff15; border-radius: 50%; }
 .vocabulary-topic-art-orbit-one { width: 200px; height: 200px; }
 .vocabulary-topic-art-orbit-two { width: 150px; height: 150px; border-style: dashed; }
-.vocabulary-topic-art-card { position: relative; width: min(230px, 100%); min-height: 150px; padding: 17px 18px 13px; display: flex; flex-direction: column; justify-content: space-between; transform: rotate(3deg); border: 1px solid #ffffffa0; border-radius: 10px; background: linear-gradient(145deg, #fffdf8, #f4e8dc); box-shadow: 0 18px 45px #10172255; color: #27303c; }
+.vocabulary-topic-art-card { position: relative; width: min(230px, 100%); min-height: 150px; padding: 17px 18px 13px; display: flex; flex-direction: column; justify-content: center; transform: rotate(3deg); border: 1px solid #ffffffa0; border-radius: 10px; background: linear-gradient(145deg, #fffdf8, #f4e8dc); box-shadow: 0 18px 45px #10172255; color: #27303c; }
 .vocabulary-topic-art-label { color: #7d8490; font-size: 10px; font-weight: 750; letter-spacing: .12em; }
 .vocabulary-topic-art-card > strong { margin: 9px 0; color: #242d39; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(30px, 3vw, 38px); font-weight: 650; letter-spacing: -.06em; line-height: 1.15; text-align: center; }
 .vocabulary-topic-art-footer { display: flex; align-items: center; justify-content: space-between; }
@@ -476,7 +479,6 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
 
 .quiz-session-page { max-width: 1040px; }
 .quiz-back-link { display: inline-block; margin-bottom: 23px; color: var(--accent); font-size: 15px; font-weight: 650; text-decoration: none; }
-.quiz-back-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .quiz-session-heading { margin-bottom: 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .quiz-session-eyebrow { display: block; margin: 0 0 8px; color: #a84433; font-size: 12px; font-weight: 750; letter-spacing: .1em; }
 .quiz-session-heading h1, .quiz-finish-card h1 { margin: 0; color: #202630; font-size: 32px; letter-spacing: -.035em; }
@@ -513,6 +515,7 @@ button:hover:not(:disabled) { text-decoration: underline; text-underline-offset:
 .quiz-feedback.is-correct { color: #2e7041; }
 .quiz-feedback.is-wrong { color: #983f31; }
 .quiz-session-footer { padding-top: 17px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-top: 1px solid #eee9e6; color: #555e69; font-size: 14px; }
+.quiz-session-footer > button { margin-left: auto; }
 .quiz-primary-button, .quiz-secondary-button { min-height: 45px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #cf432d; border-radius: 5px; background: #cf432d; color: #fff; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .quiz-primary-button:disabled { border-color: #d7d0cc; background: #e9e5e2; color: #787d84; cursor: not-allowed; }
 .quiz-secondary-button { border-color: #d9d3cf; background: #fff; color: #303740; }

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { LearningScene } from '@/components/shared/learning-scene';
+import { QuizUploadPanel } from '../components/quiz-upload-panel';
 import { QuizList } from '../components/quiz-list';
 import { QuizPagination } from '../components/quiz-pagination';
 import { mapCustomQuizToItem, mapVocabularyQuizToItem } from '../quiz-mappers';
@@ -31,6 +33,7 @@ export function Quizzes() {
   const [databaseCustomQuizzes, setDatabaseCustomQuizzes] = useState<QuizItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -44,7 +47,7 @@ export function Quizzes() {
       .catch(() => { if (active) setLoadError(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [refreshVersion]);
 
   const quizzes = useMemo(() => [...vocabularyQuizzes, ...databaseCustomQuizzes], [databaseCustomQuizzes, vocabularyQuizzes]);
 
@@ -78,11 +81,16 @@ export function Quizzes() {
     <main className="vocabulary-content quiz-page-content" id="main-content">
       <div className="quiz-page-heading">
         <div>
-          <span className="quiz-page-kicker">LUYỆN TẬP</span>
           <h1>Quiz</h1>
-          <p>Chọn quiz để luyện từ vựng và kiến thức tiếng Nhật</p>
         </div>
+        <LearningScene compact />
       </div>
+
+      <QuizUploadPanel onUploaded={() => {
+        setLoadError(false);
+        setLoading(true);
+        setRefreshVersion((version) => version + 1);
+      }} />
 
       <div className="quiz-toolbar">
         <label className="quiz-search" htmlFor="quiz-search-input">
@@ -113,7 +121,6 @@ export function Quizzes() {
       <section className="quiz-results" aria-label="Kết quả quiz">
         <div className="quiz-results-heading">
           <h2><strong>{loading ? '…' : filteredQuizzes.length}</strong> bài quiz</h2>
-          <span>Câu hỏi được tạo từ nội dung của từng bộ</span>
         </div>
         {loading ? <p className="quiz-empty" role="status">Đang tải danh sách quiz…</p>
           : loadError ? <div className="quiz-empty" role="alert">Không tải được quiz. Vui lòng tải lại trang.</div>

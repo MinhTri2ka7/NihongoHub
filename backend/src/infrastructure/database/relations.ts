@@ -4,6 +4,8 @@ import * as schema from './schema/index.js';
 export const relations = defineRelations(schema, (relation) => ({
   users: {
     refreshTokens: relation.many.refreshTokens(),
+    ownedQuizzes: relation.many.quizzes(),
+    ownedWords: relation.many.userVocabularyWords(),
     quizAttempts: relation.many.quizAttempts(),
     wordProgress: relation.many.userWordProgress(),
     lessonProgress: relation.many.userLessonProgress(),
@@ -17,7 +19,12 @@ export const relations = defineRelations(schema, (relation) => ({
     }),
   },
   quizzes: {
-    vocabularyWords: relation.many.vocabularyWords(),
+    words: relation.many.quizWords(),
+    personalWords: relation.many.userQuizWords(),
+    owner: relation.one.users({
+      from: relation.quizzes.ownerId,
+      to: relation.users.id,
+    }),
     questions: relation.many.quizQuestions(),
     attempts: relation.many.quizAttempts(),
   },
@@ -37,9 +44,41 @@ export const relations = defineRelations(schema, (relation) => ({
   vocabularyWords: {
     lessonWords: relation.many.lessonWords(),
     progress: relation.many.userWordProgress(),
+    quizzes: relation.many.quizWords(),
+  },
+  userVocabularyWords: {
+    owner: relation.one.users({
+      from: relation.userVocabularyWords.userId,
+      to: relation.users.id,
+      optional: false,
+    }),
+    quizzes: relation.many.userQuizWords(),
+  },
+  userQuizWords: {
     quiz: relation.one.quizzes({
-      from: relation.vocabularyWords.quizId,
+      from: [relation.userQuizWords.quizId, relation.userQuizWords.userId],
+      to: [relation.quizzes.id, relation.quizzes.ownerId],
+      optional: false,
+    }),
+    word: relation.one.userVocabularyWords({
+      from: [relation.userQuizWords.wordId, relation.userQuizWords.userId],
+      to: [
+        relation.userVocabularyWords.id,
+        relation.userVocabularyWords.userId,
+      ],
+      optional: false,
+    }),
+  },
+  quizWords: {
+    quiz: relation.one.quizzes({
+      from: relation.quizWords.quizId,
       to: relation.quizzes.id,
+      optional: false,
+    }),
+    word: relation.one.vocabularyWords({
+      from: relation.quizWords.wordId,
+      to: relation.vocabularyWords.id,
+      optional: false,
     }),
   },
   quizQuestions: {

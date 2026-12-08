@@ -1,9 +1,10 @@
 import type { QuizItem } from '../types/quiz.types';
 import Link from 'next/link';
+import { LearningIcon } from '@/components/ui/learning-icon';
 
 export function QuizList({ quizzes }: { quizzes: QuizItem[] }) {
   if (quizzes.length === 0) {
-    return <p className="quiz-empty" role="status">Không tìm thấy quiz phù hợp. Thử từ khóa hoặc bộ lọc khác nhé.</p>;
+    return <p className="quiz-empty" role="status">Không tìm thấy quiz phù hợp.</p>;
   }
 
   return (
@@ -11,10 +12,10 @@ export function QuizList({ quizzes }: { quizzes: QuizItem[] }) {
       {quizzes.map((quiz) => (
         <li key={quiz.id}>
           <article className="quiz-list-card">
-            <span className="quiz-list-symbol" aria-hidden="true">{quiz.symbol}</span>
+            <span className="quiz-list-symbol" aria-hidden="true"><LearningIcon name={quiz.quizType === 'vocabulary' ? 'vocabulary' : 'quizzes'} /></span>
             <div className="quiz-list-copy">
               <h2>{quiz.title}</h2>
-              <p>{quiz.description}</p>
+              {quiz.description && <p>{quiz.description}</p>}
               <div className="quiz-list-meta">
                 <span>{quiz.questionCount} {quiz.quizType === 'vocabulary' ? 'từ vựng' : 'câu hỏi'}</span>
                 <span aria-hidden="true">·</span>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { retryCount as getRetryCount } from '../../learning/word-mastery';
 import type { VocabularyQuizWord } from '../services/vocabulary-quiz.service';
 import { applyAnswer, learningPolicy, makeMultipleChoiceOptions, type WordLearningState } from '../learning-policy';
 
@@ -56,7 +57,7 @@ export function useVocabularyQuiz(words: VocabularyQuizWord[]) {
     });
     if (!correct) {
       const currentState = progress[current.id] ?? { score: 50, status: 'LEARNING' as const, consecutiveWrong: 0 };
-      const retryCount = currentState.consecutiveWrong === 0 ? 2 : 3;
+      const retryCount = getRetryCount(currentState);
       const unlockedThrough = Math.min(words.length, (activeStage + 1) * learningPolicy.wordsPerStage);
       const separators = words
         .slice(0, unlockedThrough)

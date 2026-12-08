@@ -1,0 +1,194 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d5c89378-fa8f-4148-b700-2872fccb02af",
+  "prevIds": [
+    "6a1b0687-120a-470f-aac1-0b0b580a915e"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_lesson_level_fkey",
+        "n|fk|public.lesson_words.lesson_words_lesson_level_fkey",
+        "e|fk|public.lesson_words.lesson_words_lesson_level_fkey",
+        "n|con|public.lesson_words.lesson_words_lesson_level_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "e|col|public.lesson_words.lesson_id",
+        "e|col|public.lesson_words.level"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_word_level_fkey",
+        "n|fk|public.lesson_words.lesson_words_word_level_fkey",
+        "e|fk|public.lesson_words.lesson_words_word_level_fkey",
+        "n|con|public.lesson_words.lesson_words_word_level_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "e|col|public.lesson_words.word_id",
+        "e|col|public.lesson_words.level"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "lesson_words",
+        "level"
+      ],
+      "writes": [
+        "s|col|public.lesson_words.level",
+        "n|col|public.lesson_words.level",
+        "e|col|public.lesson_words.level"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "n|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "e|fk|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "n|con|public.lesson_words.lesson_words_lesson_id_vocabulary_lessons_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.lesson_words.lesson_id",
+        "n|col|public.vocabulary_lessons.id",
+        "e|uniqueness|public.vocabulary_lessons.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "n|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "e|fk|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey",
+        "n|con|public.lesson_words.lesson_words_word_id_vocabulary_words_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.lesson_words.word_id",
+        "n|col|public.vocabulary_words.id",
+        "e|uniqueness|public.vocabulary_words.id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "lesson_words"
+      ],
+      "writes": [
+        "s|ck|public.lesson_words.lesson_words_word_order_check"
+      ],
+      "reads": [
+        "n|tbl|public.lesson_words",
+        "n|sch|public",
+        "n|col|public.lesson_words.word_order",
+        "e|col|public.lesson_words.word_order"
+      ],
+      "sqlHash": "493cd0b17e6aa037"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_lesson_id_vocabulary_lessons_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "lesson_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_lessons",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_words",
+        "name": "lesson_words_word_id_vocabulary_words_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "word_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_words",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"lesson_words\",\"level\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"lesson_words\",\"lesson_words_lesson_level_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"lesson_words\",\"lesson_words_word_level_fkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"lesson_words\",\"lesson_words_word_order_check\"]",
+      "set": {
+        "value": "\"word_order\" > 0"
+      }
+    }
+  ]
+}

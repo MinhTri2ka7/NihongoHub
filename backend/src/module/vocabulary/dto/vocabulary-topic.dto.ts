@@ -31,10 +31,10 @@ export class VocabularyPracticeStageDto {
   @ApiProperty({ minimum: 1 })
   stageNumber!: number;
 
-  @ApiProperty({ minimum: 0, maximum: 10 })
+  @ApiProperty({ minimum: 0 })
   wordCount!: number;
 
-  @ApiProperty({ minimum: 0, maximum: 10 })
+  @ApiProperty({ minimum: 0 })
   masteredWords!: number;
 
   @ApiProperty({ enum: ['completed', 'active', 'locked'] })

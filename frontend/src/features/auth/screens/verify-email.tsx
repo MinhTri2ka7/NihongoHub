@@ -63,7 +63,7 @@ export function VerifyEmail() {
   return (
     <div className="auth-form-container">
       <div className="form-heading">
-        <h2>{profilePending ? 'Tải hồ sơ' : authenticated ? 'Đăng nhập thành công' : 'Xác minh email'}</h2>
+        <h1>{profilePending ? 'Tải hồ sơ' : authenticated ? 'Đăng nhập thành công' : 'Xác minh email'}</h1>
         <p>{profilePending ? 'Phiên đã được xác thực. Đang chờ thông tin tài khoản.' : authenticated ? `Chào ${auth.user?.displayName || auth.user?.email}.` : 'Nhập mã 6 chữ số trong email.'}</p>
       </div>
       {profilePending ? (

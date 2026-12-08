@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { LearningScene } from '@/components/shared/learning-scene';
 import { VocabularyPracticePath } from '../components/vocabulary-practice-path';
 import { VocabularyRequestState } from '../components/vocabulary-request-state';
 import { VocabularyLoadMore } from '../components/vocabulary-load-more';
@@ -34,10 +35,9 @@ export function VocabularyTopicPage({ slug }: { slug: string }) {
         <div className="vocabulary-topic-hero-copy">
           <div className="vocabulary-topic-kicker">
             <span className="vocabulary-level-badge">{levelLabel}</span>
-            <span>CHỦ ĐỀ TỪ VỰNG</span>
           </div>
           <h1 id="vocabulary-topic-title">{topic.name}</h1>
-          <p className="vocabulary-topic-description">{topic.description || 'Ôn từng chặng ngắn để nhớ từ lâu hơn.'}</p>
+          {topic.description && <p className="vocabulary-topic-description">{topic.description}</p>}
           <div className="vocabulary-topic-meta" aria-label={`${topic.wordCount} từ, ${topic.practiceStageCount} chặng luyện tập`}>
             <span><strong>{topic.wordCount}</strong> từ vựng</span>
             <span aria-hidden="true">·</span>
@@ -49,7 +49,7 @@ export function VocabularyTopicPage({ slug }: { slug: string }) {
                 <strong>{topic.masteredWords}<small>/{topic.wordCount}</small></strong>
                 <span>TỪ ĐÃ THUỘC</span>
               </div>
-              <p>{!hasWords ? 'Chủ đề chưa có từ vựng' : topic.wordCount - topic.masteredWords > 0 ? `Còn ${topic.wordCount - topic.masteredWords} từ để thuộc hết chủ đề` : 'Bạn đã thuộc hết từ trong chủ đề'}</p>
+              {!hasWords && <p>Chủ đề chưa có từ vựng</p>}
             </div>
             {hasWords && <div
               className="vocabulary-hero-progress-track"
@@ -64,20 +64,9 @@ export function VocabularyTopicPage({ slug }: { slug: string }) {
             </div>}
           </div>
         </div>
-        <div className="vocabulary-topic-art" aria-hidden="true">
-          <span className="vocabulary-topic-art-orbit vocabulary-topic-art-orbit-one" />
-          <span className="vocabulary-topic-art-orbit vocabulary-topic-art-orbit-two" />
-          <div className="vocabulary-topic-art-card">
-            <span className="vocabulary-topic-art-label">TỪ VỰNG NHẬT BẢN</span>
-            <strong>{topic.name.trim().charAt(0).toLocaleUpperCase()}</strong>
-            <div className="vocabulary-topic-art-footer">
-              <span>{topic.name.charAt(0).toLocaleUpperCase()}</span>
-              <span>{levelLabel} · {topic.wordCount} TỪ</span>
-            </div>
-          </div>
-        </div>
+        <div className="vocabulary-topic-art" aria-hidden="true"><LearningScene /></div>
       </section>
-      <VocabularyPracticePath topicName={topic.name} stages={topic.stages.items} totalCount={topic.practiceStageCount} />
+      <VocabularyPracticePath topicName={topic.name} slug={slug} isEnrolled={topic.isEnrolled} stages={topic.stages.items} totalCount={topic.practiceStageCount} />
       <VocabularyLoadMore
         hasMore={topic.stages.hasMore}
         loading={loadingMore}

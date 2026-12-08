@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Brand } from './brand';
+import { LearningIcon } from '../ui/learning-icon';
 
 type LearningTab = 'overview' | 'lessons' | 'vocabulary' | 'quizzes' | 'progress';
 
@@ -11,7 +13,7 @@ const tabs: { id: LearningTab; label: string; href: string }[] = [
   { id: 'progress', label: 'Tiến độ', href: '/#progress' },
 ];
 
-export function LearningHeader({ active }: { active: LearningTab }) {
+export function LearningHeader({ active, accountAction }: { active: LearningTab; accountAction?: ReactNode }) {
   return (
     <header className="dashboard-header">
       <Brand />
@@ -23,11 +25,14 @@ export function LearningHeader({ active }: { active: LearningTab }) {
             className={active === tab.id ? 'is-active' : undefined}
             aria-current={active === tab.id ? 'page' : undefined}
           >
-            {tab.label}
+            <LearningIcon name={tab.id} /><span>{tab.label}</span>
           </Link>
         ))}
       </nav>
-      <Link className="dashboard-profile" href="/login" aria-label="Tài khoản">T</Link>
+      <div className="dashboard-account">
+        <Link className="dashboard-profile" href="/login" aria-label="Tài khoản">T</Link>
+        {accountAction}
+      </div>
     </header>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/features/auth/providers/auth-provider';
 import '@/styles/globals.css';
+import '@/styles/learning-theme.css';
 
 export const metadata: Metadata = {
   title: { default: 'NihongoHub — Tiếng Nhật, từ những điều nhỏ', template: '%s | NihongoHub' },

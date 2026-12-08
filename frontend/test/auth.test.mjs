@@ -25,7 +25,7 @@ test('form schemas normalize email, preserve password and reject invalid confirm
 test('global store contains no tokens and clears user on logout', () => {
   useAuthStore.getState().setUser({ id: 'u1', email: 'x@example.com', displayName: null });
   assert.equal(useAuthStore.getState().status, 'authenticated');
-  assert.deepEqual(Object.keys(useAuthStore.getState()).sort(), ['clearSession', 'setProfilePending', 'setUser', 'status', 'user']);
+  assert.deepEqual(Object.keys(useAuthStore.getState()).sort(), ['clearSession', 'logoutUnconfirmed', 'setLogoutUnconfirmed', 'setProfilePending', 'setUser', 'status', 'user']);
   useAuthStore.getState().clearSession();
   assert.equal(useAuthStore.getState().user, null);
 });

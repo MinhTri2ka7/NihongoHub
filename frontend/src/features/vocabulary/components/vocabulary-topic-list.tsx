@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { LearningIcon } from '@/components/ui/learning-icon';
 import { useEnrollVocabularyTopic } from '../hooks/use-enroll-vocabulary-topic';
 import type {
   VocabularyTopic,
@@ -32,7 +33,7 @@ function VocabularyTopicRow({
         className={`vocabulary-glyph${topic.masteredWords ? ' is-started' : ''}`}
         aria-hidden="true"
       >
-        {topic.name.trim().charAt(0).toLocaleUpperCase()}
+        <LearningIcon name="vocabulary" />
       </span>
       <Link
         className="vocabulary-topic-copy"

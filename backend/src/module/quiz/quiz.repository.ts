@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, or, sql } from 'drizzle-orm';
 import type { Database } from '../../infrastructure/database/database.types.js';
 import { quizQuestions } from '../../infrastructure/database/schema/quiz-questions.schema.js';
 import { quizzes } from '../../infrastructure/database/schema/quizzes.schema.js';
@@ -9,7 +9,7 @@ import { quizzes } from '../../infrastructure/database/schema/quizzes.schema.js'
 export class QuizRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  findPublishedCustomQuizzes() {
+  findAccessibleCustomQuizzes(userId: string) {
     return this.db
       .select({
         id: quizzes.id,
@@ -22,13 +22,22 @@ export class QuizRepository {
       .from(quizzes)
       .leftJoin(quizQuestions, eq(quizQuestions.quizId, quizzes.id))
       .where(
-        and(eq(quizzes.quizType, 'custom'), eq(quizzes.status, 'published')),
+        and(
+          eq(quizzes.quizType, 'custom'),
+          or(
+            eq(quizzes.ownerId, userId),
+            and(
+              eq(quizzes.visibility, 'public'),
+              eq(quizzes.status, 'published'),
+            ),
+          ),
+        ),
       )
       .groupBy(quizzes.id)
       .orderBy(asc(quizzes.createdAt), asc(quizzes.id));
   }
 
-  findPublishedCustomQuiz(id: string) {
+  findAccessibleCustomQuiz(id: string, userId: string) {
     return this.db
       .select({ id: quizzes.id })
       .from(quizzes)
@@ -36,13 +45,19 @@ export class QuizRepository {
         and(
           eq(quizzes.id, id),
           eq(quizzes.quizType, 'custom'),
-          eq(quizzes.status, 'published'),
+          or(
+            eq(quizzes.ownerId, userId),
+            and(
+              eq(quizzes.visibility, 'public'),
+              eq(quizzes.status, 'published'),
+            ),
+          ),
         ),
       )
       .limit(1);
   }
 
-  findCustomQuizQuestions(quizId: string) {
+  findCustomQuizQuestions(quizId: string, userId: string) {
     return this.db
       .select({
         id: quizQuestions.id,
@@ -55,7 +70,20 @@ export class QuizRepository {
         explanation: quizQuestions.explanation,
       })
       .from(quizQuestions)
-      .where(eq(quizQuestions.quizId, quizId))
+      .innerJoin(quizzes, eq(quizzes.id, quizQuestions.quizId))
+      .where(
+        and(
+          eq(quizzes.id, quizId),
+          eq(quizzes.quizType, 'custom'),
+          or(
+            eq(quizzes.ownerId, userId),
+            and(
+              eq(quizzes.visibility, 'public'),
+              eq(quizzes.status, 'published'),
+            ),
+          ),
+        ),
+      )
       .orderBy(asc(quizQuestions.questionOrder), asc(quizQuestions.id));
   }
 }

@@ -100,6 +100,15 @@ export class AuthRepository {
     expiresAt: Date;
   }) {
     return this.db.transaction(async (tx) => {
+      const [family] = await tx
+        .select({ sessionId: refreshTokens.sessionId })
+        .from(refreshTokens)
+        .where(eq(refreshTokens.tokenHash, input.oldTokenHash))
+        .limit(1);
+      if (!family) return null;
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${family.sessionId}, 0))`,
+      );
       const [oldToken] = await tx
         .update(refreshTokens)
         .set({ consumedAt: input.now })
@@ -164,6 +173,29 @@ export class AuthRepository {
         expiresAt,
         absoluteExpiresAt: oldToken.absoluteExpiresAt,
       };
+    });
+  }
+
+  async revokeSessionByRefreshToken(tokenHash: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const [family] = await tx
+        .select({ sessionId: refreshTokens.sessionId })
+        .from(refreshTokens)
+        .where(eq(refreshTokens.tokenHash, tokenHash))
+        .limit(1);
+      if (!family) return;
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${family.sessionId}, 0))`,
+      );
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: new Date() })
+        .where(
+          and(
+            eq(refreshTokens.sessionId, family.sessionId),
+            isNull(refreshTokens.revokedAt),
+          ),
+        );
     });
   }
 }

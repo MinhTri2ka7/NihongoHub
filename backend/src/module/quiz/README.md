@@ -6,12 +6,15 @@ Module này cấp nội dung cho quiz tự soạn dạng A–D. Backend truy v�
 
 ## API
 
-| Method | Route | Response |
-| --- | --- | --- |
-| `GET` | `/quizzes` | `{ items: [{ id, title, description, category, questionCount }] }` cho quiz `custom` public/published hoặc thuộc user |
-| `GET` | `/quizzes/:quizId/questions` | `{ quizId, items: [{ id, prompt, options: [{ id, text }], correctAnswer, explanation }] }` theo `question_order, id` |
+| Method | Route                                        | Response                                                                                                                                    |
+| ------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/quizzes?search=&cursor=`                   | `{ items, limit: 30, hasMore, nextCursor }`; search title/description/category trước cursor; quiz `custom` public/published hoặc thuộc user |
+| `GET`  | `/vocabulary/quizzes?search=&level=&cursor=` | `{ items, limit: 30, hasMore, nextCursor }`; search title/description/category và lọc level phía server                                     |
+| `GET`  | `/quizzes/:quizId/questions`                 | `{ quizId, items: [{ id, prompt, options: [{ id, text }], correctAnswer, explanation }] }` theo `question_order, id`                        |
 
-Cả hai route yêu cầu Bearer JWT. ID sai định dạng trả 400; quiz không tồn tại, không được phép đọc hoặc không phải loại `custom` trả 404. Danh sách và câu hỏi có thể rỗng; cần migration `user_vocabulary_quiz_upload` cho owner/visibility; không thêm dependency.
+Các route yêu cầu Bearer JWT. Danh sách dùng cursor theo `created_at, id`, tối đa 30 quiz/request, không dùng offset; cursor được ràng buộc với search và level filter. ID sai định dạng trả 400; quiz không tồn tại, không được phép đọc hoặc không phải loại tương ứng trả 404. Danh sách và câu hỏi có thể rỗng; cần migration `user_vocabulary_quiz_upload` cho owner/visibility; không thêm dependency.
+
+Search tên/mô tả/category dùng `ILIKE` substring. Migration `20261211083105_pg_trgm_search_indexes` đã thêm GIN trigram indexes cho ba cột này trong `quizzes`, dùng chung cho custom quiz và vocabulary quiz.
 
 ## Luồng
 
@@ -38,7 +41,6 @@ sequenceDiagram
 ## Kiểm chứng
 
 Đọc API/schema code tương ứng. Chạy `npm run typecheck`, `npm run lint`, `npm run build` trong `backend/`. Không chạy migration.
-
 
 ## Quyền sở hữu và import từ vựng
 

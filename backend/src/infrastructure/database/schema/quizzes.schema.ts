@@ -36,6 +36,18 @@ export const quizzes = pgTable(
     uniqueIndex('quizzes_id_owner_unique').on(table.id, table.ownerId),
     index('quizzes_type_status_idx').on(table.quizType, table.status),
     index('quizzes_category_idx').on(table.category),
+    index('quizzes_title_trgm_idx').using(
+      'gin',
+      table.title.op('gin_trgm_ops'),
+    ),
+    index('quizzes_description_trgm_idx').using(
+      'gin',
+      table.description.op('gin_trgm_ops'),
+    ),
+    index('quizzes_category_trgm_idx').using(
+      'gin',
+      table.category.op('gin_trgm_ops'),
+    ),
     index('quizzes_owner_created_idx').on(
       table.ownerId,
       table.createdAt,

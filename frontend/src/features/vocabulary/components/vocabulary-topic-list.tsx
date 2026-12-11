@@ -1,12 +1,14 @@
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { LearningIcon } from '@/components/ui/learning-icon';
-import { useEnrollVocabularyTopic } from '../hooks/use-enroll-vocabulary-topic';
+import Link from "next/link";
+import { Fragment } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { LearningIcon } from "@/components/ui/learning-icon";
+import { ScrollLoadTrigger } from "@/components/shared/scroll-load-trigger";
+import { useEnrollVocabularyTopic } from "../hooks/use-enroll-vocabulary-topic";
 import type {
   VocabularyTopic,
   VocabularyTopicEnrollment,
-} from '../vocabulary.types';
+} from "../vocabulary.types";
 
 function VocabularyTopicRow({
   topic,
@@ -30,7 +32,7 @@ function VocabularyTopicRow({
   return (
     <article className="vocabulary-row">
       <span
-        className={`vocabulary-glyph${topic.masteredWords ? ' is-started' : ''}`}
+        className={`vocabulary-glyph${topic.masteredWords ? " is-started" : ""}`}
         aria-hidden="true"
       >
         <LearningIcon name="vocabulary" />
@@ -42,14 +44,14 @@ function VocabularyTopicRow({
       >
         <strong>{topic.name}</strong>
         <span>
-          {topic.levels.join(' · ') || 'Chưa phân cấp'} <i>·</i>{' '}
+          {topic.levels.join(" · ") || "Chưa phân cấp"} <i>·</i>{" "}
           {topic.practiceStageCount} chặng <i>·</i> {topic.wordCount} từ
         </span>
         {topic.isEnrolled && (
           <span className="vocabulary-current-stage">
             {topic.currentStage
               ? `Đang học chặng ${topic.currentStage.stageNumber}`
-              : 'Đã hoàn thành chủ đề'}
+              : "Đã hoàn thành chủ đề"}
           </span>
         )}
       </Link>
@@ -75,7 +77,10 @@ function VocabularyTopicRow({
           </span>
         </span>
       ) : (
-        <span className="vocabulary-topic-progress is-empty" aria-hidden="true" />
+        <span
+          className="vocabulary-topic-progress is-empty"
+          aria-hidden="true"
+        />
       )}
       <div className="vocabulary-topic-actions">
         {topic.isEnrolled ? (
@@ -84,7 +89,7 @@ function VocabularyTopicRow({
             className="vocabulary-enroll-button"
             onClick={() => router.push(href)}
           >
-            {topic.currentStage ? 'Tiếp tục học' : 'Mở chủ đề'}
+            {topic.currentStage ? "Tiếp tục học" : "Mở chủ đề"}
           </Button>
         ) : (
           <Button
@@ -110,20 +115,37 @@ function VocabularyTopicRow({
 export function VocabularyTopicList({
   topics,
   onEnrolled,
+  loadMoreIndex,
+  canLoadMore,
+  onLoadMore,
 }: {
   topics: VocabularyTopic[];
   onEnrolled: (slug: string, enrollment: VocabularyTopicEnrollment) => void;
+  loadMoreIndex: number;
+  canLoadMore: boolean;
+  onLoadMore: () => void;
 }) {
   if (topics.length === 0) {
-    return <p className="vocabulary-empty" role="status">Không tìm thấy chủ đề phù hợp. Thử từ khóa hoặc bộ lọc khác nhé.</p>;
+    return (
+      <p className="vocabulary-empty" role="status">
+        Không tìm thấy chủ đề phù hợp. Thử từ khóa hoặc bộ lọc khác nhé.
+      </p>
+    );
   }
 
   return (
     <ul className="vocabulary-list" aria-label="Danh sách chủ đề từ vựng">
-      {topics.map((topic) => (
-        <li key={topic.id}>
-          <VocabularyTopicRow topic={topic} onEnrolled={onEnrolled} />
-        </li>
+      {topics.map((topic, index) => (
+        <Fragment key={topic.id}>
+          <li>
+            <VocabularyTopicRow topic={topic} onEnrolled={onEnrolled} />
+          </li>
+          {index === loadMoreIndex && canLoadMore && (
+            <li aria-hidden="true" style={{ height: 1, listStyle: "none" }}>
+              <ScrollLoadTrigger enabled={canLoadMore} onLoad={onLoadMore} />
+            </li>
+          )}
+        </Fragment>
       ))}
     </ul>
   );

@@ -1,10 +1,11 @@
-export type LearningIconName = 'overview' | 'lessons' | 'vocabulary' | 'quizzes' | 'progress' | 'target' | 'listening' | 'matching' | 'drag' | 'memory';
+export type LearningIconName = 'overview' | 'lessons' | 'vocabulary' | 'grammar' | 'quizzes' | 'progress' | 'target' | 'listening' | 'matching' | 'drag' | 'memory';
 
 export function LearningIcon({ name }: { name: LearningIconName }) {
   const paths = {
     overview: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" /></>,
     lessons: <><path d="M12 5v16M3 4h4a6 6 0 0 1 5 2 6 6 0 0 1 5-2h4v15h-4a7 7 0 0 0-5 2 7 7 0 0 0-5-2H3Z" /></>,
     vocabulary: <><rect x="7" y="3" width="14" height="16" rx="3" /><path d="M16 19v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2M11 8h6M11 12h4" /></>,
+    grammar: <><path d="M4 5h16M4 12h16M4 19h10" /><circle cx="7" cy="5" r="2" fill="currentColor" /><circle cx="16" cy="12" r="2" fill="currentColor" /><circle cx="10" cy="19" r="2" fill="currentColor" /></>,
     quizzes: <><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3M12 17h.01" /></>,
     progress: <><rect x="3" y="14" width="4" height="7" rx="1" /><rect x="10" y="9" width="4" height="12" rx="1" /><rect x="17" y="3" width="4" height="18" rx="1" /></>,
     target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>,

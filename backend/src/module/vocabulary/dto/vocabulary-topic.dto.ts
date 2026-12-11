@@ -77,7 +77,7 @@ export class VocabularyTopicPageDto {
   @ApiProperty({ type: [VocabularyTopicDto] })
   items!: VocabularyTopicDto[];
 
-  @ApiProperty({ example: 20, maximum: 20 })
+  @ApiProperty({ example: 30, maximum: 30 })
   limit!: number;
 
   @ApiProperty()
@@ -94,7 +94,7 @@ export class VocabularyPracticeStagePageDto {
   @ApiProperty({ type: [VocabularyPracticeStageDto] })
   items!: VocabularyPracticeStageDto[];
 
-  @ApiProperty({ example: 20, maximum: 20 })
+  @ApiProperty({ example: 30, maximum: 30 })
   limit!: number;
 
   @ApiProperty()

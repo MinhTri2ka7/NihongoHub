@@ -44,6 +44,7 @@ import {
   VocabularyTopicDetailDto,
   VocabularyTopicEnrollmentDto,
   VocabularyTopicListResponseDto,
+  VOCABULARY_LEVELS,
 } from './dto/vocabulary-topic.dto.js';
 import {
   VocabularyQuizListDto,
@@ -137,16 +138,27 @@ export class VocabularyController {
   @ApiOperation({
     summary: 'List public published or owned vocabulary quizzes',
     description:
-      'Returns accessible vocabulary quiz metadata and word counts, without learner progress.',
+      'Returns up to 30 accessible vocabulary quizzes per cursor page, filtered by search and level.',
   })
+  @ApiQuery({ name: 'cursor', required: false })
+  @ApiQuery({ name: 'search', required: false, maxLength: 100 })
+  @ApiQuery({ name: 'level', required: false, enum: VOCABULARY_LEVELS })
   @ApiOkResponse({ type: VocabularyQuizListDto })
   @ApiUnauthorizedResponse({
     description: 'The access token is missing, invalid, expired, or revoked.',
     schema: errorResponseSchema,
   })
-  listAccessibleVocabularyQuizzes(@Req() request: AuthenticatedRequest) {
+  listAccessibleVocabularyQuizzes(
+    @Req() request: AuthenticatedRequest,
+    @Query('cursor') cursor?: string,
+    @Query('search') search?: string,
+    @Query('level') level?: string,
+  ) {
     return this.vocabulary.listAccessibleVocabularyQuizzes(
       request.authUser!.userId,
+      cursor,
+      search,
+      level,
     );
   }
 
@@ -188,12 +200,18 @@ export class VocabularyController {
   @ApiOperation({
     summary: 'List vocabulary topics',
     description:
-      'Returns up to 20 topics in display order. Pass nextCursor as cursor to get the next page.',
+      'Returns up to 30 filtered topics in display order. Pass nextCursor as cursor to get the next page.',
   })
   @ApiQuery({
     name: 'cursor',
     required: false,
     description: 'Cursor returned by the previous page.',
+  })
+  @ApiQuery({ name: 'search', required: false, maxLength: 100 })
+  @ApiQuery({
+    name: 'filter',
+    required: false,
+    enum: ['all', 'studying', ...VOCABULARY_LEVELS],
   })
   @ApiOkResponse({ type: VocabularyTopicListResponseDto })
   @ApiBadRequestResponse({
@@ -207,8 +225,15 @@ export class VocabularyController {
   listTopics(
     @Req() request: AuthenticatedRequest,
     @Query('cursor') cursor?: string,
+    @Query('search') search?: string,
+    @Query('filter') filter?: string,
   ) {
-    return this.vocabulary.listTopics(request.authUser!.userId, cursor);
+    return this.vocabulary.listTopics(
+      request.authUser!.userId,
+      cursor,
+      search,
+      filter,
+    );
   }
 
   @Get('topics/:slug/stages/:stageId/words')

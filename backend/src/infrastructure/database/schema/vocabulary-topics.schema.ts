@@ -27,5 +27,13 @@ export const vocabularyTopics = pgTable(
   (table) => [
     uniqueIndex('vocabulary_topics_slug_unique').on(table.slug),
     index('vocabulary_topics_order_idx').on(table.orderIndex, table.id),
+    index('vocabulary_topics_name_trgm_idx').using(
+      'gin',
+      table.name.op('gin_trgm_ops'),
+    ),
+    index('vocabulary_topics_description_trgm_idx').using(
+      'gin',
+      table.description.op('gin_trgm_ops'),
+    ),
   ],
 );

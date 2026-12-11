@@ -1,0 +1,389 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c7a2f179-7bf4-4de7-b275-e5ceb4577a5e",
+  "prevIds": [
+    "d2090792-b495-474f-b260-7e65f5e8e90c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_topics",
+        "grammar_topics_title_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_topics_title_trgm_idx",
+        "n|idx|public.grammar_topics_title_trgm_idx",
+        "e|idx|public.grammar_topics_title_trgm_idx",
+        "n|rel|public.grammar_topics_title_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public",
+        "n|col|public.grammar_topics.title"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_topics",
+        "grammar_topics_description_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_topics_description_trgm_idx",
+        "n|idx|public.grammar_topics_description_trgm_idx",
+        "e|idx|public.grammar_topics_description_trgm_idx",
+        "n|rel|public.grammar_topics_description_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public",
+        "n|col|public.grammar_topics.description"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_topics",
+        "grammar_topics_category_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_topics_category_trgm_idx",
+        "n|idx|public.grammar_topics_category_trgm_idx",
+        "e|idx|public.grammar_topics_category_trgm_idx",
+        "n|rel|public.grammar_topics_category_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public",
+        "n|col|public.grammar_topics.category"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quizzes",
+        "quizzes_title_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.quizzes_title_trgm_idx",
+        "n|idx|public.quizzes_title_trgm_idx",
+        "e|idx|public.quizzes_title_trgm_idx",
+        "n|rel|public.quizzes_title_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|col|public.quizzes.title"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quizzes",
+        "quizzes_description_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.quizzes_description_trgm_idx",
+        "n|idx|public.quizzes_description_trgm_idx",
+        "e|idx|public.quizzes_description_trgm_idx",
+        "n|rel|public.quizzes_description_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|col|public.quizzes.description"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quizzes",
+        "quizzes_category_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.quizzes_category_trgm_idx",
+        "n|idx|public.quizzes_category_trgm_idx",
+        "e|idx|public.quizzes_category_trgm_idx",
+        "n|rel|public.quizzes_category_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|col|public.quizzes.category"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_topics",
+        "vocabulary_topics_name_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_topics_name_trgm_idx",
+        "n|idx|public.vocabulary_topics_name_trgm_idx",
+        "e|idx|public.vocabulary_topics_name_trgm_idx",
+        "n|rel|public.vocabulary_topics_name_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public",
+        "n|col|public.vocabulary_topics.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_topics",
+        "vocabulary_topics_description_trgm_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_topics_description_trgm_idx",
+        "n|idx|public.vocabulary_topics_description_trgm_idx",
+        "e|idx|public.vocabulary_topics_description_trgm_idx",
+        "n|rel|public.vocabulary_topics_description_trgm_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public",
+        "n|col|public.vocabulary_topics.description"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_title_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "title",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_description_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "description",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_category_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "category",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "quizzes_title_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "title",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "quizzes_description_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "description",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "quizzes_category_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "category",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "vocabulary_topics_name_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "name",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "vocabulary_topics_description_trgm_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "description",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": {
+              "name": "gin_trgm_ops",
+              "default": false
+            }
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

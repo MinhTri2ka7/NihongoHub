@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, ilike, or, sql } from 'drizzle-orm';
 import type { Database } from '../../infrastructure/database/database.types.js';
 import { quizQuestions } from '../../infrastructure/database/schema/quiz-questions.schema.js';
 import { quizzes } from '../../infrastructure/database/schema/quizzes.schema.js';
@@ -9,7 +9,13 @@ import { quizzes } from '../../infrastructure/database/schema/quizzes.schema.js'
 export class QuizRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  findAccessibleCustomQuizzes(userId: string) {
+  findAccessibleCustomQuizzes(
+    userId: string,
+    cursor: { createdAt: string; id: string } | null,
+    limit: number,
+    search: string,
+  ) {
+    const searchPattern = search ? `%${search}%` : undefined;
     return this.db
       .select({
         id: quizzes.id,
@@ -17,7 +23,7 @@ export class QuizRepository {
         description: quizzes.description,
         category: quizzes.category,
         questionCount: sql<number>`count(${quizQuestions.id})::int`,
-        createdAt: quizzes.createdAt,
+        createdAt: sql<string>`to_char(${quizzes.createdAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
       })
       .from(quizzes)
       .leftJoin(quizQuestions, eq(quizQuestions.quizId, quizzes.id))
@@ -31,10 +37,27 @@ export class QuizRepository {
               eq(quizzes.status, 'published'),
             ),
           ),
+          cursor
+            ? or(
+                sql`${quizzes.createdAt} > ${cursor.createdAt}::timestamptz`,
+                and(
+                  sql`${quizzes.createdAt} = ${cursor.createdAt}::timestamptz`,
+                  gt(quizzes.id, cursor.id),
+                ),
+              )
+            : undefined,
+          searchPattern
+            ? or(
+                ilike(quizzes.title, searchPattern),
+                ilike(quizzes.description, searchPattern),
+                ilike(quizzes.category, searchPattern),
+              )
+            : undefined,
         ),
       )
       .groupBy(quizzes.id)
-      .orderBy(asc(quizzes.createdAt), asc(quizzes.id));
+      .orderBy(asc(quizzes.createdAt), asc(quizzes.id))
+      .limit(limit);
   }
 
   findAccessibleCustomQuiz(id: string, userId: string) {

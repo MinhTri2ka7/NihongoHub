@@ -148,4 +148,31 @@ export const relations = defineRelations(schema, (relation) => ({
       optional: false,
     }),
   },
+  grammarPoints: {
+    sections: relation.many.grammarPointSections({
+      from: relation.grammarPoints.id,
+      to: relation.grammarPointSections.grammarPointId,
+    }),
+    questions: relation.many.grammarQuestions({
+      from: relation.grammarPoints.id,
+      to: relation.grammarQuestions.grammarPointId,
+    }),
+  },
+  grammarPointSections: {
+    grammarPoint: relation.one.grammarPoints({
+      from: relation.grammarPointSections.grammarPointId,
+      to: relation.grammarPoints.id,
+      optional: false,
+    }),
+    questions: relation.many.grammarQuestions({
+      from: relation.grammarPointSections.id,
+      to: relation.grammarQuestions.sectionId,
+    }),
+  },
+  grammarQuestions: {
+    section: relation.one.grammarPointSections({
+      from: relation.grammarQuestions.sectionId,
+      to: relation.grammarPointSections.id,
+    }),
+  },
 }));

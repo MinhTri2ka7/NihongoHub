@@ -2,6 +2,7 @@ import { LogoutButton } from '@/features/auth/components/logout-controls';
 import Link from 'next/link';
 import { LearningHeader } from '@/components/layout/learning-header';
 import { WeeklyProgress } from '../components/weekly-progress';
+import { DashboardCatalogs } from '../components/dashboard-catalogs';
 import { LearningScene } from '@/components/shared/learning-scene';
 import { LearningIcon } from '@/components/ui/learning-icon';
 
@@ -37,21 +38,7 @@ export function Dashboard() {
           </article>
         </section>
 
-        <section className="dashboard-list-section" id="lessons" aria-labelledby="lessons-title">
-          <div className="dashboard-list-heading">
-            <h2 id="lessons-title">Bài học của bạn</h2>
-            <Link href="/vocabulary">Xem chủ đề <span aria-hidden="true">→</span></Link>
-          </div>
-          <p className="dashboard-empty-state">Chưa có dữ liệu bài học.</p>
-        </section>
-
-        <section className="dashboard-list-section quiz-section" id="quizzes" aria-labelledby="quizzes-title">
-          <div className="dashboard-list-heading">
-            <h2 id="quizzes-title">Quiz luyện tập</h2>
-            <Link href="/quiz">Xem tất cả <span aria-hidden="true">→</span></Link>
-          </div>
-          <p className="dashboard-empty-state">Chưa có dữ liệu tổng quan quiz.</p>
-        </section>
+        <DashboardCatalogs />
       </main>
       <footer className="dashboard-footer"><span>© 2026 NihongoHub</span></footer>
     </div>

@@ -14,16 +14,32 @@ import type { CreateVocabularyQuizDto } from './dto/create-vocabulary-quiz.dto.j
 import type { ImportedVocabularyWord } from './interfaces/vocabulary-import.interface.js';
 import { VocabularyRepository } from './vocabulary.repository.js';
 
-const VOCABULARY_PAGE_SIZE = 20;
+const VOCABULARY_PAGE_SIZE = 30;
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 type TopicCursor = { orderIndex: number; id: string };
 type StageCursor = { stageNumber: number; id: string };
+type QuizCursor = { createdAt: string; id: string };
+
+function isValidCursorTimestamp(value: unknown): value is string {
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/.test(value) ||
+    value.startsWith('0000')
+  ) {
+    return false;
+  }
+  const parsed = new Date(value);
+  return (
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 19) === value.slice(0, 19)
+  );
+}
 
 function encodeCursor(
-  kind: 'topics' | 'stages',
-  position: number,
+  kind: 'topics' | 'stages' | 'quizzes',
+  position: number | string,
   id: string,
   scope?: string,
 ) {
@@ -38,10 +54,10 @@ function encodeCursor(
   ).toString('base64url');
 }
 
-function decodeCursor<T extends TopicCursor | StageCursor>(
+function decodeCursor<T extends TopicCursor | StageCursor | QuizCursor>(
   value: string | undefined,
-  kind: 'topics' | 'stages',
-  positionKey: 'orderIndex' | 'stageNumber',
+  kind: 'topics' | 'stages' | 'quizzes',
+  positionKey: 'orderIndex' | 'stageNumber' | 'createdAt',
   scope?: string,
 ): T | null {
   if (value === undefined) return null;
@@ -62,7 +78,9 @@ function decodeCursor<T extends TopicCursor | StageCursor>(
       parsed.kind !== kind ||
       (scope !== undefined &&
         (!('scope' in parsed) || parsed.scope !== scope)) ||
-      !Number.isSafeInteger(parsed.position) ||
+      (kind === 'quizzes'
+        ? !isValidCursorTimestamp(parsed.position)
+        : !Number.isSafeInteger(parsed.position)) ||
       !UUID_PATTERN.test(String(parsed.id)) ||
       Object.keys(parsed).length !== (scope === undefined ? 4 : 5)
     ) {
@@ -112,10 +130,48 @@ export class VocabularyService {
     return { quizId, importedCount: result.importedCount };
   }
 
-  async listAccessibleVocabularyQuizzes(userId: string) {
-    const items = await this.repository.findAccessibleVocabularyQuizzes(userId);
+  async listAccessibleVocabularyQuizzes(
+    userId: string,
+    cursorValue?: string,
+    searchValue?: string,
+    levelValue?: string,
+  ) {
+    const search = searchValue?.trim() ?? '';
+    if (search.length > 100) {
+      throw new BadRequestException('Search text is too long', {
+        errorCode: ErrorCode.BAD_REQUEST,
+      });
+    }
+    const level = levelValue?.trim() ?? '';
+    if (level && !VOCABULARY_LEVELS.includes(level as VocabularyLevel)) {
+      throw new BadRequestException('Invalid vocabulary level', {
+        errorCode: ErrorCode.BAD_REQUEST,
+      });
+    }
+    const scope = JSON.stringify({ search, level });
+    const cursor = decodeCursor<QuizCursor>(
+      cursorValue,
+      'quizzes',
+      'createdAt',
+      scope,
+    );
+    const rows = await this.repository.findAccessibleVocabularyQuizzes(
+      userId,
+      cursor,
+      VOCABULARY_PAGE_SIZE + 1,
+      { search, level: level || null },
+    );
+    const hasMore = rows.length > VOCABULARY_PAGE_SIZE;
+    const pageRows = rows.slice(0, VOCABULARY_PAGE_SIZE);
+    const lastQuiz = pageRows.at(-1);
     return {
-      items: items.map(({ createdAt: _createdAt, ...quiz }) => quiz),
+      items: pageRows.map(({ createdAt: _createdAt, ...quiz }) => quiz),
+      limit: VOCABULARY_PAGE_SIZE,
+      hasMore,
+      nextCursor:
+        hasMore && lastQuiz
+          ? encodeCursor('quizzes', lastQuiz.createdAt, lastQuiz.id, scope)
+          : null,
     };
   }
 
@@ -150,16 +206,43 @@ export class VocabularyService {
     return { stageId, title: stage.title, wordCount: items.length, items };
   }
 
-  async listTopics(userId: string, cursorValue?: string) {
+  async listTopics(
+    userId: string,
+    cursorValue?: string,
+    searchValue?: string,
+    filterValue = 'all',
+  ) {
+    const search = searchValue?.trim() ?? '';
+    if (search.length > 100) {
+      throw new BadRequestException('Search text is too long', {
+        errorCode: ErrorCode.BAD_REQUEST,
+      });
+    }
+    const filter = filterValue.trim();
+    const isStudying = filter === 'studying';
+    const level =
+      filter === 'all' || isStudying ? null : (filter as VocabularyLevel);
+    if (
+      filter !== 'all' &&
+      !isStudying &&
+      !VOCABULARY_LEVELS.includes(filter as VocabularyLevel)
+    ) {
+      throw new BadRequestException('Invalid vocabulary filter', {
+        errorCode: ErrorCode.BAD_REQUEST,
+      });
+    }
+    const scope = JSON.stringify({ search, filter });
     const cursor = decodeCursor<TopicCursor>(
       cursorValue,
       'topics',
       'orderIndex',
+      scope,
     );
     const rows = await this.repository.findTopicsWithProgress(
       userId,
       cursor,
       VOCABULARY_PAGE_SIZE + 1,
+      { search, level, isStudying },
     );
     const hasMore = rows.length > VOCABULARY_PAGE_SIZE;
     const pageRows = rows.slice(0, VOCABULARY_PAGE_SIZE);
@@ -190,7 +273,7 @@ export class VocabularyService {
       hasMore,
       nextCursor:
         hasMore && lastTopic
-          ? encodeCursor('topics', lastTopic.orderIndex, lastTopic.id)
+          ? encodeCursor('topics', lastTopic.orderIndex, lastTopic.id, scope)
           : null,
     };
   }

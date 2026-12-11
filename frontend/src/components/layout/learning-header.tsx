@@ -3,12 +3,13 @@ import type { ReactNode } from 'react';
 import { Brand } from './brand';
 import { LearningIcon } from '../ui/learning-icon';
 
-type LearningTab = 'overview' | 'lessons' | 'vocabulary' | 'quizzes' | 'progress';
+type LearningTab = 'overview' | 'lessons' | 'vocabulary' | 'grammar' | 'quizzes' | 'progress';
 
 const tabs: { id: LearningTab; label: string; href: string }[] = [
   { id: 'overview', label: 'Tổng quan', href: '/#overview' },
   { id: 'lessons', label: 'Bài học', href: '/#lessons' },
   { id: 'vocabulary', label: 'Từ vựng', href: '/vocabulary' },
+  { id: 'grammar', label: 'Ngữ pháp', href: '/grammar' },
   { id: 'quizzes', label: 'Quiz', href: '/quiz' },
   { id: 'progress', label: 'Tiến độ', href: '/#progress' },
 ];

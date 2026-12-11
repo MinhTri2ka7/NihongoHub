@@ -1,16 +1,25 @@
-import type { AxiosInstance } from 'axios';
+import type { AxiosInstance } from "axios";
 import {
   vocabularyTopicDetailSchema,
   vocabularyTopicEnrollmentSchema,
   vocabularyTopicListSchema,
-} from '../schemas/vocabulary.schema.ts';
+} from "../schemas/vocabulary.schema.ts";
 
 export function createVocabularyService(client: AxiosInstance) {
   return {
-    async listTopics(signal?: AbortSignal, cursor?: string | null) {
-      const { data } = await client.get('/vocabulary/topics', {
+    async listTopics(
+      signal?: AbortSignal,
+      cursor?: string | null,
+      filters?: { search: string; filter: string },
+    ) {
+      const { data } = await client.get("/vocabulary/topics", {
         signal,
-        params: cursor ? { cursor } : undefined,
+        params: {
+          ...(cursor ? { cursor } : {}),
+          ...(filters
+            ? { search: filters.search, filter: filters.filter }
+            : {}),
+        },
       });
       return vocabularyTopicListSchema.parse(data);
     },

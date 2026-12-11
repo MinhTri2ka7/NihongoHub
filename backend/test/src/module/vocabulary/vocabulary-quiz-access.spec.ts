@@ -9,10 +9,14 @@ describe('Quiz read SQL access boundaries', () => {
   const custom = new QuizRepository(db as never);
 
   it.each([
-    () => vocabulary.findAccessibleVocabularyQuizzes('owner-id'),
+    () =>
+      vocabulary.findAccessibleVocabularyQuizzes('owner-id', null, 30, {
+        search: '',
+        level: null,
+      }),
     () => vocabulary.findAccessibleVocabularyQuiz('quiz-id', 'owner-id'),
     () => vocabulary.findQuizVocabularyWords('quiz-id', 'owner-id'),
-    () => custom.findAccessibleCustomQuizzes('owner-id'),
+    () => custom.findAccessibleCustomQuizzes('owner-id', null, 30, ''),
     () => custom.findAccessibleCustomQuiz('quiz-id', 'owner-id'),
     () => custom.findCustomQuizQuestions('quiz-id', 'owner-id'),
   ])(
@@ -29,7 +33,12 @@ describe('Quiz read SQL access boundaries', () => {
   );
 
   it('uses quiz_words for vocabulary counts/order and excludes unknown levels from level labels', () => {
-    const list = vocabulary.findAccessibleVocabularyQuizzes('owner-id').toSQL();
+    const list = vocabulary
+      .findAccessibleVocabularyQuizzes('owner-id', null, 30, {
+        search: '',
+        level: null,
+      })
+      .toSQL();
     expect(list.sql).toContain('"quiz_words"');
     expect(list.sql).toContain('"user_quiz_words"');
     expect(list.sql).toContain('"user_vocabulary_words"."user_id" =');

@@ -19,6 +19,7 @@ import { AuthModule } from './module/auth/auth.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { VocabularyModule } from './module/vocabulary/vocabulary.module.js';
 import { QuizModule } from './module/quiz/quiz.module.js';
+import { GrammarModule } from './module/grammar/grammar.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -29,6 +30,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UserModule,
     VocabularyModule,
     QuizModule,
+    GrammarModule,
     DatabaseModule,
     CloudwatchModule,
     S3Module,

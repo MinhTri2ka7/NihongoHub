@@ -20,6 +20,15 @@ export class CustomQuizDto {
 export class CustomQuizListDto {
   @ApiProperty({ type: [CustomQuizDto] })
   items!: CustomQuizDto[];
+
+  @ApiProperty({ example: 30, maximum: 30 })
+  limit!: number;
+
+  @ApiProperty()
+  hasMore!: boolean;
+
+  @ApiProperty({ nullable: true })
+  nextCursor!: string | null;
 }
 
 export class CustomQuizOptionDto {

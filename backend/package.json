@@ -10,6 +10,8 @@
     "build": "nest build",
     "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config=drizzle.config.ts",
+    "db:seed:grammar-demo": "node scripts/seed-grammar-demo.mjs",
+    "db:seed:grammar-demo:reset": "node scripts/seed-grammar-demo.mjs --reset",
     "db:studio": "drizzle-kit studio --config=drizzle.config.ts",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",

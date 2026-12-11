@@ -4,7 +4,7 @@
 
 Tạo trang riêng `/vocabulary`, tách khỏi dashboard. Trang có tiêu đề ở góc trái, form tìm kiếm, bộ lọc Tất cả/N5/N4/Đang học và danh sách chủ đề từ vựng dạng hàng. Giao diện theo biến màu, font và button sẵn có của frontend.
 
-Trạng thái: hai màn `/vocabulary` và `/vocabulary/[topicId]` đã kết nối API backend. Mỗi request tải tối đa 20 chủ đề/chặng theo cursor; cuộn gần cuối tự tải tiếp. Tìm kiếm/lọc chạy ở client trên những chủ đề đã tải. Loading ban đầu dùng `BrandLoadingState`; tải trang sau hiện spinner gọn, lỗi giữ dữ liệu đã có và có nút thử lại. Stage lấy trực tiếp từ API, không tự tạo stage.
+Trạng thái: hai màn `/vocabulary` và `/vocabulary/[topicId]` đã kết nối API backend. Mỗi request tải tối đa 30 chủ đề/chặng theo cursor; frontend bắt đầu tải trang kế khi cuộn tới khoảng mục thứ 20 của lô. Tìm kiếm và lọc chủ đề được áp dụng trên backend trước phân trang. Loading ban đầu dùng `BrandLoadingState`; tải trang sau hiện spinner gọn, lỗi giữ dữ liệu đã có và có nút thử lại. Stage lấy trực tiếp từ API, không tự tạo stage.
 
 ## Thiết kế trang chọn chặng — đã duyệt
 
@@ -19,11 +19,11 @@ Trang `/vocabulary/[topicId]` dùng hero nền than, level/chủ đề, mô tả
 
 Hai màn Vocabulary lấy dữ liệu thật qua Bearer JWT:
 
-| Màn hình | Request | Nội dung |
-| --- | --- | --- |
-| `/vocabulary` | `GET /vocabulary/topics?cursor=...` | Tối đa 20 chủ đề mỗi trang, `isEnrolled`, `currentStage` và cursor tiếp theo |
-| `/vocabulary/[topicId]` | `GET /vocabulary/topics/:slug?cursor=...` | Metadata chủ đề và page `stages` tối đa 20 mục theo `stageNumber` |
-| Đăng ký chủ đề | `POST /vocabulary/topics/:slug/enrollment` | Lưu đăng ký bằng JWT; trả trạng thái và chặng hiện tại |
+| Màn hình                | Request                                                   | Nội dung                                                                                                    |
+| ----------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/vocabulary`           | `GET /vocabulary/topics?search=...&filter=...&cursor=...` | Tối đa 30 chủ đề mỗi trang, filter `all`/level/`studying`, `isEnrolled`, `currentStage` và cursor tiếp theo |
+| `/vocabulary/[topicId]` | `GET /vocabulary/topics/:slug?cursor=...`                 | Metadata chủ đề và page `stages` tối đa 30 mục theo `stageNumber`                                           |
+| Đăng ký chủ đề          | `POST /vocabulary/topics/:slug/enrollment`                | Lưu đăng ký bằng JWT; trả trạng thái và chặng hiện tại                                                      |
 
 Frontend dùng protected Axios client hiện có để giữ cùng access token, refresh, hủy phiên và cấu hình API. Response được kiểm tra bằng Zod. Không dùng TanStack Query vì chưa có trong dependency; các hook feature-local dùng `useEffect`, `useState`, AbortController và hàm retry. Loading ban đầu giống nhau trên server/client; request chỉ chạy sau mount trong browser đã đăng nhập.
 
@@ -32,7 +32,7 @@ Frontend dùng protected Axios client hiện có để giữ cùng access token,
 - `useEnrollVocabularyTopic(slug)` trả `enroll()`, `pending`, `error`; hủy request khi unmount, được dùng riêng trong mỗi dòng chủ đề. Khi API xác nhận enrollment, dòng đó điều hướng đến `/vocabulary/:slug`; backend mở `currentStage.stageNumber = 1` cho đăng ký mới.
 - `VocabularyRequestState` là component nội bộ dùng ở cả hai màn, nhận trạng thái, thông báo, biến thể loading và callback thử lại; loading ủy quyền cho component chung `src/components/shared/brand-loading-state.tsx`, còn lỗi có semantics accessibility và nút thử lại request.
 - `VocabularyLoadMore` là component feature-local dùng `IntersectionObserver` với vùng đệm 280px để tự tải trang kế; có nút dự phòng, trạng thái chờ `role=status`, lỗi `role=alert` và nút thử lại.
-- Search/filter giữ local state và áp dụng trên danh sách thật. Link tiêu đề chủ đề dùng `slug`; nút đăng ký/tiếp tục là sibling độc lập, không lồng button vào link cả dòng.
+- Search/filter giữ local state và áp dụng trên các chủ đề đã tải. Bộ lọc “Đang học” dùng `isEnrolled`, không suy ra từ số từ đã thuộc; link tiêu đề chủ đề dùng `slug`; nút đăng ký/tiếp tục là sibling độc lập, không lồng button vào link cả dòng.
 - `vocabulary.data.ts` bị xóa. Không giữ topic, số từ, level, stage, glyph hoặc ví dụ giả; card minh họa chỉ suy ra chữ đầu từ tên chủ đề API.
 - Chặng hiển thị trực tiếp từ backend với `stageNumber`; thứ tự từ trong chặng lưu ở `word_order`. Không tự dựng chặng từ `wordCount`.
 - Error có retry; topic slug trả 404 hiển thị trạng thái không tìm thấy cùng đường quay lại danh sách. Danh sách không có chủ đề và bộ lọc không có kết quả có thông điệp riêng. Nếu response sai schema, thông báo chỉ nêu tối đa ba đường dẫn field từ Zod, không hiển thị giá trị phản hồi.
@@ -108,14 +108,14 @@ src/features/vocabulary/
 - Mỗi trang Vocabulary có file riêng, tên file không thêm hậu tố `screen`. Không thêm Zustand state hoặc dependency. Không có component shared ngoài feature mới.
 - Component nội bộ của feature không được đưa vào `src/components/`.
 
-| Component | Props | Hành vi |
-| --- | --- | --- |
-| `VocabularySearch` | `query`, `onQueryChange`, `onSearch` | Form tìm kiếm controlled, label hỗ trợ screen reader |
-| `VocabularyFilters` | `value`, `onChange` | Lọc Tất cả/N5/N4/Đang học, báo lựa chọn qua `aria-pressed` |
-| `VocabularyTopicList` | `topics`, `onEnrolled` | Hiện dữ liệu API, progress khi có từ; thay nhãn rỗng bằng CTA đăng ký hoặc nút tiếp tục nếu đã đăng ký |
-| `VocabularyPracticePath` | `topicName`, `stages` | Hiện stage API theo `stageNumber`, level/status; có trạng thái rỗng và stage chưa có từ |
-| `VocabularyLoadMore` | `hasMore`, `loading`, `error`, `onLoadMore`, `onRetry`, `label` | Tự tải gần cuối viewport, nút dự phòng, trạng thái tải/lỗi có accessibility |
-| `VocabularyRequestState` | trạng thái loading/error, biến thể và retry | Logo loading có nút tải lại trang hoặc lỗi có retry, semantics `status`/`alert` |
+| Component                | Props                                                           | Hành vi                                                                                                |
+| ------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `VocabularySearch`       | `query`, `onQueryChange`, `onSearch`                            | Form tìm kiếm controlled, label hỗ trợ screen reader                                                   |
+| `VocabularyFilters`      | `value`, `onChange`                                             | Lọc Tất cả/N5/N4/Đang học, báo lựa chọn qua `aria-pressed`                                             |
+| `VocabularyTopicList`    | `topics`, `onEnrolled`                                          | Hiện dữ liệu API, progress khi có từ; thay nhãn rỗng bằng CTA đăng ký hoặc nút tiếp tục nếu đã đăng ký |
+| `VocabularyPracticePath` | `topicName`, `stages`                                           | Hiện stage API theo `stageNumber`, level/status; có trạng thái rỗng và stage chưa có từ                |
+| `VocabularyLoadMore`     | `hasMore`, `loading`, `error`, `onLoadMore`, `onRetry`, `label` | Tự tải gần cuối viewport, nút dự phòng, trạng thái tải/lỗi có accessibility                            |
+| `VocabularyRequestState` | trạng thái loading/error, biến thể và retry                     | Logo loading có nút tải lại trang hoặc lỗi có retry, semantics `status`/`alert`                        |
 
 ## Luồng
 
@@ -181,7 +181,6 @@ lint và production build đạt; 2/2 test Vocabulary đạt. Đọc PostgreSQL 
 VocabularyService và parse bằng schema frontend: 5 chủ đề, 10 chặng đều hợp lệ,
 không thay đổi dữ liệu. Browser QA dùng API giả; kiểm chứng DB là kiểm tra service/schema,
 không dùng token hoặc phiên đăng nhập thật.
-
 
 ## Bài tập trong chặng — triển khai được duyệt 2026-12-07
 

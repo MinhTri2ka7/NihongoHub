@@ -27,6 +27,15 @@ export class VocabularyQuizDto {
 export class VocabularyQuizListDto {
   @ApiProperty({ type: [VocabularyQuizDto] })
   items!: VocabularyQuizDto[];
+
+  @ApiProperty({ example: 30, maximum: 30 })
+  limit!: number;
+
+  @ApiProperty()
+  hasMore!: boolean;
+
+  @ApiProperty({ nullable: true })
+  nextCursor!: string | null;
 }
 
 export class VocabularyQuizWordDto {

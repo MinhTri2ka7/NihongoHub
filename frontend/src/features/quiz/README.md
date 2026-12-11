@@ -2,7 +2,7 @@
 
 ## Mục đích và hiện trạng
 
-`/quiz` hiển thị quiz public/published hoặc thuộc người dùng từ API, có tìm kiếm, lọc và phân trang 5 mục. Không còn quiz hoặc câu hỏi demo trong frontend. Metadata vocabulary chứa `levels[]` để quiz pha nhiều level được hiển thị/lọc đúng. Quiz từ vựng lấy danh sách từ; quiz tự soạn lấy nguyên bộ câu hỏi gồm đáp án đúng. Cả hai luồng tự chấm và giữ mastery/hàng ôn trong state tạm frontend; backend không nhận đáp án hay lưu tiến độ. Khi route đổi quiz ID, dữ liệu cũ bị ẩn và screen remount theo ID để khởi tạo session mới.
+`/quiz` hiển thị quiz public/published hoặc thuộc người dùng bằng cursor pagination, tối đa 30 quiz mỗi request. Search và level filter chạy trên backend trước phân trang; frontend tải tiếp khi cuộn tới khoảng mục thứ 20 của mỗi lô. Không còn quiz hoặc câu hỏi demo trong frontend. Quiz từ vựng lấy danh sách từ; quiz tự soạn lấy nguyên bộ câu hỏi gồm đáp án đúng. Cả hai luồng tự chấm và giữ mastery/hàng ôn trong state tạm frontend; backend không nhận đáp án hay lưu tiến độ. Khi route đổi quiz ID, dữ liệu cũ bị ẩn và screen remount theo ID để khởi tạo session mới.
 
 ## Hai luồng bài tập đã triển khai
 
@@ -91,7 +91,6 @@ Quiz custom từ API liệt kê quiz public/published hoặc thuộc user; câu 
 ## Kiểm chứng
 
 Chạy typecheck, lint và build trong `frontend/`; mở danh sách quiz và quiz ID đã publish để xác nhận dữ liệu API. Fixture trong test chỉ phục vụ kiểm thử, không được ghép vào giao diện sản phẩm.
-
 
 ## Upload CSV — task giao diện được yêu cầu ngày 2026-12-07
 

@@ -7,6 +7,8 @@ import {
   eq,
   gt,
   inArray,
+  exists,
+  ilike,
   isNull,
   isNotNull,
   ne,
@@ -31,8 +33,14 @@ import { quizzes } from '../../infrastructure/database/schema/quizzes.schema.js'
 export class VocabularyRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  findAccessibleVocabularyQuizzes(userId: string) {
-    return this.db
+  findAccessibleVocabularyQuizzes(
+    userId: string,
+    cursor: { createdAt: string; id: string } | null,
+    limit: number,
+    filters: { search: string; level: string | null },
+  ) {
+    const searchPattern = filters.search ? `%${filters.search}%` : undefined;
+    const query = this.db
       .select({
         id: quizzes.id,
         title: quizzes.title,
@@ -45,7 +53,7 @@ export class VocabularyRepository {
           ARRAY[]::text[]
         )`,
         wordCount: sql<number>`count(coalesce(${vocabularyWords.id}, ${userVocabularyWords.id}))::int`,
-        createdAt: quizzes.createdAt,
+        createdAt: sql<string>`to_char(${quizzes.createdAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
       })
       .from(quizzes)
       .leftJoin(
@@ -79,10 +87,33 @@ export class VocabularyRepository {
               eq(quizzes.status, 'published'),
             ),
           ),
+          cursor
+            ? or(
+                sql`${quizzes.createdAt} > ${cursor.createdAt}::timestamptz`,
+                and(
+                  sql`${quizzes.createdAt} = ${cursor.createdAt}::timestamptz`,
+                  gt(quizzes.id, cursor.id),
+                ),
+              )
+            : undefined,
+          searchPattern
+            ? or(
+                ilike(quizzes.title, searchPattern),
+                ilike(quizzes.description, searchPattern),
+                ilike(quizzes.category, searchPattern),
+              )
+            : undefined,
         ),
       )
       .groupBy(quizzes.id)
+      .having(
+        filters.level
+          ? sql`bool_or(coalesce(${vocabularyWords.level}, ${userVocabularyWords.level}) = ${filters.level})`
+          : undefined,
+      )
       .orderBy(asc(quizzes.createdAt), asc(quizzes.id));
+
+    return query.limit(limit);
   }
 
   findAccessibleVocabularyQuiz(id: string, userId: string) {
@@ -257,7 +288,35 @@ export class VocabularyRepository {
     userId: string,
     cursor: { orderIndex: number; id: string } | null,
     limit: number,
+    filters: { search: string; level: string | null; isStudying: boolean },
   ) {
+    const searchPattern = filters.search ? `%${filters.search}%` : undefined;
+    const matchingLevel = filters.level
+      ? exists(
+          this.db
+            .select({ id: vocabularyLessons.id })
+            .from(vocabularyLessons)
+            .where(
+              and(
+                eq(vocabularyLessons.topicId, vocabularyTopics.id),
+                eq(vocabularyLessons.level, filters.level),
+              ),
+            ),
+        )
+      : undefined;
+    const matchingSearchLevel = searchPattern
+      ? exists(
+          this.db
+            .select({ id: vocabularyLessons.id })
+            .from(vocabularyLessons)
+            .where(
+              and(
+                eq(vocabularyLessons.topicId, vocabularyTopics.id),
+                ilike(vocabularyLessons.level, searchPattern),
+              ),
+            ),
+        )
+      : undefined;
     const query = this.db
       .select({
         id: vocabularyTopics.id,
@@ -296,15 +355,28 @@ export class VocabularyRepository {
         ),
       )
       .where(
-        cursor
-          ? or(
-              gt(vocabularyTopics.orderIndex, cursor.orderIndex),
-              and(
-                eq(vocabularyTopics.orderIndex, cursor.orderIndex),
-                gt(vocabularyTopics.id, cursor.id),
-              ),
-            )
-          : undefined,
+        and(
+          cursor
+            ? or(
+                gt(vocabularyTopics.orderIndex, cursor.orderIndex),
+                and(
+                  eq(vocabularyTopics.orderIndex, cursor.orderIndex),
+                  gt(vocabularyTopics.id, cursor.id),
+                ),
+              )
+            : undefined,
+          filters.isStudying
+            ? isNotNull(userTopicEnrollments.userId)
+            : undefined,
+          matchingLevel,
+          searchPattern
+            ? or(
+                ilike(vocabularyTopics.name, searchPattern),
+                ilike(vocabularyTopics.description, searchPattern),
+                matchingSearchLevel,
+              )
+            : undefined,
+        ),
       )
       .groupBy(
         vocabularyTopics.id,

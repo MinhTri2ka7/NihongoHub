@@ -4,6 +4,10 @@
 
 Thư mục này sở hữu kết nối PostgreSQL dùng chung, schema Drizzle và quan hệ giữa các bảng. Các bảng nghiệp vụ được khai báo trong `schema/`; migration được sinh và quản lý tại `backend/drizzle/`.
 
+## Schema Grammar — đã triển khai
+
+Schema grammar có curriculum (`grammar_topics` → `grammar_stages` → `grammar_points`) và câu hỏi (`grammar_questions`). `type_key` phân loại dạng câu bằng text; dữ liệu đặc thù nằm ở `grammar_choice_options`, `grammar_reorder_items` và `grammar_rewrite_answers`. Nội dung lý thuyết theo từng phần được lưu trong `grammar_point_sections.theory_content` kiểu JSONB; câu hỏi nối vào section qua `grammar_questions.section_id`, đáp án vẫn lưu ở các bảng hiện có. Migration `20261208021822_grammar_curriculum` và `20261210095244_grammar_lesson_sections` đã áp dụng trên database local. Dữ liệu demo N5 được nạp bằng `npm run db:seed:grammar-demo`, không thuộc migration; xem [README Grammar](../../module/grammar/README.md). Bảng tiến độ Grammar chưa có.
+
 ## Schema Vocabulary
 
 Mô hình hiện tại tách nội dung dùng chung khỏi dữ liệu từng người: `vocabulary_topics` → `vocabulary_lessons` → `lesson_words` → `vocabulary_words`; `user_topic_enrollments`, `user_lesson_progress` và `user_word_progress` gắn kết user với chủ đề/chặng/từ. Level chặng là JLPT N1–N5; level từ có thể null và không bắt buộc trùng chặng. `vocabulary_lessons.stage_number` là số thứ tự chặng, `lesson_words.word_order` là thứ tự từ trong chặng. Mức nhớ lưu trong DB là `mastery_level` 1–5, chưa có API ghi từ kết quả game.
@@ -19,13 +23,33 @@ Code hiện tại dùng `quiz_words` cho kho public và `user_quiz_words` cho kh
 catalogue hiện có; từ cũ vẫn giữ nguyên ID và liên kết sau backfill. Thứ tự từ trong
 quiz là position, được chuyển từ created_at/id. Xóa quiz giữ từ, xóa từ đang dùng bị restrict.
 
-Nhãn category được lưu bằng trường text nullable `category` trên cả `vocabulary_words` và `quizzes`, dùng chung ý nghĩa phân loại nhưng chưa có bảng danh mục chuẩn hóa. Cả hai trường có index để hỗ trợ lọc danh sách. Dữ liệu cũ giữ `NULL` cho tới khi được gán nhãn.
+Nhãn category được lưu bằng trường text trên `vocabulary_words`, `quizzes` và `grammar_topics`, chưa có bảng danh mục chuẩn hóa. `quizzes.category` và `vocabulary_words.category` nullable; `grammar_topics.category` không null, mặc định `Chưa phân loại` và có index theo thứ tự danh sách. Quiz category hiện là metadata/search; Grammar dùng category để lọc topic. Migration `20261211044450_grammar_topic_category` đã áp dụng trên PostgreSQL local.
 
-| Bảng | Trường chính | Mục đích |
-| --- | --- | --- |
-| `quizzes` | `id`, `title`, `description`, `category`, `quiz_type`, `status`, timestamps | Danh sách bộ quiz; loại `vocabulary` hoặc `custom`; trạng thái `draft`/`published` |
-| `quiz_questions` | `id`, `quiz_id`, `question_text`, `option_a`–`option_d`, `correct_answer`, `question_order`, `explanation`, `created_at` | Câu hỏi tự soạn; đáp án đúng giới hạn A–D; thứ tự câu duy nhất trong một quiz |
-| `quiz_attempts` | `id`, `user_id`, `quiz_id`, `status`, `total_questions`, `correct_count`, `started_at`, `submitted_at` | Lưu tổng kết lượt làm; không lưu lựa chọn riêng cho từng câu |
+## Trigram search — đã triển khai
+
+Giữ contract tìm chuỗi con `ILIKE '%query%'` hiện tại, thêm PostgreSQL `pg_trgm` và GIN `gin_trgm_ops` cho mọi cột text được các endpoint search đọc: `quizzes.title`, `quizzes.description`, `quizzes.category`, `vocabulary_topics.name`, `vocabulary_topics.description`, `grammar_topics.title`, `grammar_topics.description`, `grammar_topics.category`. Search level N1–N5 của Vocabulary giữ như hiện tại; không tạo index trigram riêng cho cột level có miền giá trị nhỏ. Đây là tăng tốc substring search, không đổi thành tìm gần đúng theo độ tương đồng. Migration `20261211083105_pg_trgm_search_indexes` đã áp dụng trên PostgreSQL local.
+
+GIN trigram có thể hỗ trợ `LIKE/ILIKE` với chuỗi con không anchored. Từ khóa quá ngắn có ít hoặc không có trigram sẽ không tận dụng được index và có thể vẫn quét nhiều hàng; vẫn giữ tìm kiếm như cũ để không bỏ kết quả hợp lệ. Extension `pg_trgm` là extension trusted của PostgreSQL nhưng role áp dụng vẫn cần quyền `CREATE` trên database.
+
+```mermaid
+sequenceDiagram
+    actor User as Người học
+    participant UI as Danh sách từ vựng, quiz hoặc Grammar
+    participant API as Backend API
+    participant DB as PostgreSQL
+    User->>UI: Nhập từ khóa
+    UI->>API: Gửi search cùng filter và cursor
+    API->>DB: Tìm ILIKE trên các cột đã gắn GIN trigram
+    DB-->>API: Kết quả khớp, áp dụng filter và thứ tự cursor
+    API-->>UI: Tối đa 30 mục và cursor tiếp theo
+    UI-->>User: Hiển thị kết quả và tải thêm khi cuộn
+```
+
+| Bảng             | Trường chính                                                                                                             | Mục đích                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `quizzes`        | `id`, `title`, `description`, `category`, `quiz_type`, `status`, timestamps                                              | Danh sách bộ quiz; loại `vocabulary` hoặc `custom`; trạng thái `draft`/`published` |
+| `quiz_questions` | `id`, `quiz_id`, `question_text`, `option_a`–`option_d`, `correct_answer`, `question_order`, `explanation`, `created_at` | Câu hỏi tự soạn; đáp án đúng giới hạn A–D; thứ tự câu duy nhất trong một quiz      |
+| `quiz_attempts`  | `id`, `user_id`, `quiz_id`, `status`, `total_questions`, `correct_count`, `started_at`, `submitted_at`                   | Lưu tổng kết lượt làm; không lưu lựa chọn riêng cho từng câu                       |
 
 Quiz từ vựng không cần bảng câu hỏi riêng: danh sách từ public lấy qua `quiz_words`/`vocabulary_words`, từ cá nhân qua `user_quiz_words`/`user_vocabulary_words` theo quyền đọc quiz. Quiz tự soạn lưu câu hỏi và bốn lựa chọn trực tiếp trong `quiz_questions`. Ràng buộc đủ 4 câu cho một quiz và luật mỗi quiz dùng đúng loại nội dung cần được kiểm tra ở nghiệp vụ trước khi xuất bản; schema hiện chỉ ràng buộc kiểu quiz, đáp án đúng A–D, thứ tự và số điểm hợp lệ.
 
@@ -37,7 +61,6 @@ Quiz từ vựng không cần bảng câu hỏi riêng: danh sách từ public l
 4. Đã xác minh schema, tên cột mới, topic/stage counts, bảng enrollment và các bảng quiz sau migration tương ứng.
 
 Không chạy migration tự động lúc ứng dụng khởi động. URL kết nối lấy qua `envConfig`; không ghi URL hoặc credentials vào log.
-
 
 ## Quyền sở hữu và import từ vựng
 
@@ -71,7 +94,6 @@ Kiểm tra PostgreSQL thật đã đạt: hai query list, tạo/import quiz riê
 quyền public/private của custom quiz. Toàn bộ dữ liệu thử được rollback; catalogue
 vẫn rỗng. Backend health trả 200. Không cần đổi source hay build lại cho sửa lỗi schema này.
 
-
 ## Tách kho từ public và cá nhân — yêu cầu ngày 2026-12-07
 
 Thiết kế hiện hành, thay thế mô hình dùng chung vocabulary_words.owner_id ở các mục lịch sử bên trên.
@@ -81,10 +103,10 @@ File mới: user-vocabulary-words.schema.ts, user-quiz-words.schema.ts và migra
 File sửa: vocabulary-words/quizzes/index schema, relations, vocabulary.repository.ts,
 test import/query access và README database/vocabulary.
 
-| Kho | Bảng từ | Bảng gắn quiz | Quyền |
-| --- | --- | --- | --- |
-| Public | vocabulary_words, không có owner_id | quiz_words | Quiz hệ thống public/published, mọi user đã đăng nhập đều đọc |
-| Cá nhân | user_vocabulary_words, user_id bắt buộc | user_quiz_words, user_id bắt buộc | Chỉ user sở hữu; CSV chỉ insert vào hai bảng này |
+| Kho     | Bảng từ                                 | Bảng gắn quiz                     | Quyền                                                         |
+| ------- | --------------------------------------- | --------------------------------- | ------------------------------------------------------------- |
+| Public  | vocabulary_words, không có owner_id     | quiz_words                        | Quiz hệ thống public/published, mọi user đã đăng nhập đều đọc |
+| Cá nhân | user_vocabulary_words, user_id bắt buộc | user_quiz_words, user_id bắt buộc | Chỉ user sở hữu; CSV chỉ insert vào hai bảng này              |
 
 quizzes vẫn là metadata chung. Quiz cá nhân không trở thành public chỉ bằng cách
 đổi visibility; nhánh đọc public yêu cầu owner_id IS NULL. Hai FK tổng hợp ở
@@ -143,7 +165,6 @@ thử: ID, nội dung, thứ tự và chủ sở hữu được chuyển đúng 
   một từ dùng nhiều quiz cùng user, và dữ liệu thử đã rollback hoàn toàn.
 - Backend đã restart với S3 tạm tắt theo lựa chọn local trước đó. Không đổi env thật,
   không chạy lại hay chỉnh lịch sử các migration cũ.
-
 
 ## Bài tập trong chặng — triển khai được duyệt 2026-12-07
 

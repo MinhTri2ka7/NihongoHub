@@ -1,0 +1,107 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d2090792-b495-474f-b260-7e65f5e8e90c",
+  "prevIds": [
+    "d6146cf6-6ffe-4c17-a5ac-c67b001a2929"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "grammar_topics",
+        "category"
+      ],
+      "writes": [
+        "s|col|public.grammar_topics.category",
+        "n|col|public.grammar_topics.category",
+        "e|col|public.grammar_topics.category"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_topics",
+        "grammar_topics_category_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_topics_category_order_idx",
+        "n|idx|public.grammar_topics_category_order_idx",
+        "e|idx|public.grammar_topics_category_order_idx",
+        "n|rel|public.grammar_topics_category_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public",
+        "n|col|public.grammar_topics.category",
+        "n|col|public.grammar_topics.order_index",
+        "n|col|public.grammar_topics.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "category",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'Chưa phân loại'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_category_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "category",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

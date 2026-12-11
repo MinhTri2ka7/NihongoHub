@@ -30,20 +30,22 @@ sequenceDiagram
 
 Contract đọc nội dung:
 
-| API | Response |
-| --- | --- |
-| `GET /vocabulary/quizzes` | `{ items: [{ id, title, description, category, levels, wordCount }] }`; `levels` chứa mọi level duy nhất trong quiz; quiz `vocabulary` public/published hoặc thuộc user |
-| `GET /vocabulary/quizzes/:quizId/words` | `{ quizId, items: [{ id, word, reading, meaning, example }] }`; thứ tự `quiz_words.position, id` |
+| API                                              | Response                                                                                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /vocabulary/quizzes?search=&level=&cursor=` | `{ items, limit: 30, hasMore, nextCursor }`; tìm kiếm/lọc level phía server trước cursor; `levels` chứa mọi level duy nhất trong quiz |
+| `GET /vocabulary/quizzes/:quizId/words`          | `{ quizId, items: [{ id, word, reading, meaning, example }] }`; thứ tự `quiz_words.position, id`                                      |
 
 Cả hai route yêu cầu JWT. `quizId` sai UUID trả 400; quiz không tồn tại, không được phép đọc hoặc không phải vocabulary trả 404. Các route không có câu trả lời người dùng, điểm, stage, mastery hay attempt. Phiên bản upload yêu cầu migration `user_vocabulary_quiz_upload` trước khi chạy code mới. Chưa publish quiz/word thì API trả danh sách hoặc item rỗng tương ứng.
 
 ### Phân trang cursor cho chủ đề và chặng — đã triển khai
 
-Mỗi request lấy tối đa 20 mục. `GET /vocabulary/topics?cursor=...` phân trang chủ đề theo `order_index, id`. `GET /vocabulary/topics/:slug?cursor=...` giữ thông tin chủ đề và trả một trang `stages`, sắp xếp theo `stage_number, id`; bỏ cursor để lấy trang đầu. Cả hai response trang có cấu trúc `{ items, limit, hasMore, nextCursor }`; repository lấy tối đa 21 row để xác định trang kế, response không quá 20.
+Mỗi request lấy tối đa 30 mục. `GET /vocabulary/topics?search=&filter=&cursor=` phân trang chủ đề theo `order_index, id`; tìm kiếm theo tên/mô tả/level, lọc level hoặc đang học được áp dụng phía server trước limit. `GET /vocabulary/topics/:slug?cursor=...` giữ thông tin chủ đề và trả một trang `stages`, sắp xếp theo `stage_number, id`; bỏ cursor để lấy trang đầu. Các response trang có cấu trúc `{ items, limit, hasMore, nextCursor }`; repository lấy tối đa 31 row để xác định trang kế, response không quá 30.
 
-Cursor là JSON phiên bản hóa được mã hóa base64url, chứa loại danh sách và khóa sắp xếp cuối trang. Cursor chặng kèm slug chủ đề và backend từ chối nếu dùng cho chủ đề khác; cursor topic và stage cũng không dùng thay nhau. Backend trả 400 khi cursor sai cấu trúc/phạm vi. Cursor chỉ định vị trang, JWT tiếp tục xác định user. Không thêm bảng, index, migration hay dependency.
+Cursor là JSON phiên bản hóa được mã hóa base64url, chứa loại danh sách và khóa sắp xếp cuối trang. Cursor topic kèm search/filter; cursor chặng kèm slug chủ đề và backend từ chối nếu dùng cho chủ đề khác; cursor topic và stage cũng không dùng thay nhau. Backend trả 400 khi cursor sai cấu trúc/phạm vi. Cursor chỉ định vị trang, JWT tiếp tục xác định user. Frontend tải tiếp tại khoảng mục thứ 20 trong lô 30 và có nút tải thêm dự phòng.
 
-Frontend nối từng trang theo `nextCursor`, tải tiếp khi sentinel gần cuối viewport; trong lúc tải hiện spinner nhỏ cuối danh sách và có nút tải thêm dự phòng. Lỗi trang sau giữ nội dung đã tải và cho thử lại cùng cursor. Search/filter của chủ đề áp dụng trên các mục đã tải; chúng không đổi cursor/backend query.
+Frontend nối từng trang theo `nextCursor`, tải tiếp khi cuộn tới khoảng mục thứ 20 của mỗi lô; trong lúc tải hiện spinner nhỏ cuối danh sách và có nút tải thêm dự phòng. Lỗi trang sau giữ nội dung đã tải và cho thử lại cùng cursor. Khi đổi từ khóa/bộ lọc, frontend yêu cầu trang đầu mới và cursor được ràng buộc với bộ lọc hiện tại để không bỏ sót kết quả ở trang sau.
+
+Tìm chuỗi con hiện dùng `ILIKE`; migration `20261211083105_pg_trgm_search_indexes` đã bật `pg_trgm` và thêm GIN trigram cho tên/mô tả chủ đề. Search level vẫn giữ điều kiện hiện tại, không cần index trigram riêng cho năm level cố định.
 
 ```mermaid
 sequenceDiagram
@@ -53,16 +55,16 @@ sequenceDiagram
     participant API as Vocabulary API
     participant DB as PostgreSQL
     User->>UI: Mở danh sách
-    UI->>Hook: Yêu cầu trang đầu, tối đa 20 mục
+    UI->>Hook: Yêu cầu trang đầu, tối đa 30 mục
     Hook->>API: GET với JWT, không cursor
-    API->>DB: Lọc theo khóa sắp xếp và lấy tối đa 21
+    API->>DB: Lọc theo search/filter và cursor, lấy tối đa 31
     DB-->>API: Các mục theo thứ tự ổn định
-    API-->>Hook: 20 mục, hasMore và nextCursor
+    API-->>Hook: 30 mục, hasMore và nextCursor
     Hook-->>UI: Hiển thị trang đầu
     opt Còn trang và sentinel gần viewport
         UI->>Hook: Tải trang kế
         Hook->>API: GET kèm nextCursor và JWT
-        API->>DB: Đọc sau khóa cursor, lấy tối đa 21
+        API->>DB: Đọc sau khóa cursor, lấy tối đa 31
         alt Request thành công
             DB-->>API: Trang kế có thứ tự ổn định
             API-->>Hook: items, hasMore và nextCursor mới
@@ -88,15 +90,15 @@ Schema, migration và dữ liệu chủ đề/bài mẫu đã có. Chưa có API
 
 Các bảng PostgreSQL:
 
-| Bảng                     | Trường chính                                                                  | Mục đích                                                                                                         |
-| ------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `vocabulary_topics`      | `id`, `slug`, `name`, `description`, `order_index`, timestamps                | Chủ đề dùng chung; thứ tự hiển thị của chủ đề                                                                    |
-| `vocabulary_lessons`     | `id`, `topic_id`, `title`, `description`, `level`, `stage_number`, timestamps | Chặng thuộc chủ đề; `level` là JLPT N1–N5, `stage_number` là thứ tự chặng trong chủ đề                           |
-| `vocabulary_words`       | `id`, `word`, `reading`, `meaning`, `example`, `level`, `created_at`          | Thư viện từ độc lập, phân loại theo level                                                                        |
+| Bảng                     | Trường chính                                                                  | Mục đích                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `vocabulary_topics`      | `id`, `slug`, `name`, `description`, `order_index`, timestamps                | Chủ đề dùng chung; thứ tự hiển thị của chủ đề                                               |
+| `vocabulary_lessons`     | `id`, `topic_id`, `title`, `description`, `level`, `stage_number`, timestamps | Chặng thuộc chủ đề; `level` là JLPT N1–N5, `stage_number` là thứ tự chặng trong chủ đề      |
+| `vocabulary_words`       | `id`, `word`, `reading`, `meaning`, `example`, `level`, `created_at`          | Thư viện từ độc lập, phân loại theo level                                                   |
 | `lesson_words`           | `lesson_id`, `word_id`, `word_order`                                          | Gán từ public vào chặng qua FK ID; thứ tự dương, duy nhất trong chặng; không giới hạn số từ |
-| `user_topic_enrollments` | `user_id`, `topic_id`, `enrolled_at`                                          | Một user đăng ký một chủ đề tối đa một lần; khóa chính ghép ngăn đăng ký trùng                                   |
-| `user_lesson_progress`   | `user_id`, `lesson_id`, `status`, `started_at`, `completed_at`, `updated_at`  | Trạng thái chặng của user; enrollment mở chặng đầu tiên bằng trạng thái `in_progress`                            |
-| `user_word_progress`     | `user_id`, `word_id`, `mastery_level`                                         | Mức nhớ 1–5 của user cho một từ; không lưu số lần ôn/đúng                                                        |
+| `user_topic_enrollments` | `user_id`, `topic_id`, `enrolled_at`                                          | Một user đăng ký một chủ đề tối đa một lần; khóa chính ghép ngăn đăng ký trùng              |
+| `user_lesson_progress`   | `user_id`, `lesson_id`, `status`, `started_at`, `completed_at`, `updated_at`  | Trạng thái chặng của user; enrollment mở chặng đầu tiên bằng trạng thái `in_progress`       |
+| `user_word_progress`     | `user_id`, `word_id`, `mastery_level`                                         | Mức nhớ 1–5 của user cho một từ; không lưu số lần ôn/đúng                                   |
 
 Ràng buộc: chặng tham chiếu chủ đề; `stage_number` dương và duy nhất trong chủ đề; `lesson_words` nối từ public vào chặng, giữ thứ tự dương duy nhất, không ép level. Xóa user dọn enrollment/tiến độ; xóa chủ đề dọn chặng/enrollment. Chặng hiện tại được suy ra là chặng đầu tiên chưa hoàn thành của chủ đề đã đăng ký, không lưu cột tiến độ trùng lặp.
 
@@ -122,13 +124,13 @@ Các migration curriculum/enrollment đã áp dụng. Ngày 2026-12-07, local c�
 
 Mục tiêu là cấp dữ liệu thật cho hai màn hình frontend hiện có, không thêm seed từ, cột hay migration. Cả hai route yêu cầu Bearer JWT và dùng `userId` từ `AuthGuard`, vì phản hồi có số từ đã thuộc riêng của người học. Controller gọi Service, Service áp dụng quy tắc trạng thái chặng, Repository truy vấn Drizzle và chỉ trả các field công khai.
 
-| Màn hình                            | API                                        | Dữ liệu trả về                                                                                            |
-| ----------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `/vocabulary` — danh sách chủ đề    | `GET /vocabulary/topics?cursor=...`         | Tối đa 20 chủ đề theo `order_index, id`; có `isEnrolled`, `currentStage` và metadata cursor              |
-| `/vocabulary/:topicId` — chọn chặng | `GET /vocabulary/topics/:slug?cursor=...`  | Chủ đề và tối đa 20 chặng theo `stage_number, id`; `stages` là page envelope riêng                           |
-| Nút đăng ký                         | `POST /vocabulary/topics/:slug/enrollment` | Idempotent; lưu enrollment và mở chặng đầu tiên; trả `isEnrolled` cùng `currentStage`                     |
+| Màn hình                            | API                                              | Dữ liệu trả về                                                                        |
+| ----------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `/vocabulary` — danh sách chủ đề    | `GET /vocabulary/topics?search=&filter=&cursor=` | Tối đa 30 chủ đề theo `order_index, id`; lọc server, có `isEnrolled`, `currentStage`  |
+| `/vocabulary/:topicId` — chọn chặng | `GET /vocabulary/topics/:slug?cursor=...`        | Chủ đề và tối đa 30 chặng theo `stage_number, id`; `stages` là page envelope riêng    |
+| Nút đăng ký                         | `POST /vocabulary/topics/:slug/enrollment`       | Idempotent; lưu enrollment và mở chặng đầu tiên; trả `isEnrolled` cùng `currentStage` |
 
-Hai response danh sách dùng cấu trúc `{ items, limit, hasMore, nextCursor }`; `limit` cố định 20. Backend đọc row thứ 21 để xác định `hasMore`, chỉ trả 20; cursor tiếp theo mã hóa khóa cuối trang. Cursor topic thuộc riêng route topics; cursor stage thuộc riêng route slug. Cursor sai định dạng/loại trả `400 BAD_REQUEST`. `glyph` và `sample` không có cột trong schema; frontend chỉ dùng chữ đầu tên chủ đề làm hình minh họa. Level được trả thành `levels` vì schema gán JLPT level cho từng chặng, không phải chủ đề.
+Hai response danh sách dùng cấu trúc `{ items, limit, hasMore, nextCursor }`; `limit` cố định 30. Backend đọc row thứ 31 để xác định `hasMore`, chỉ trả 30; cursor tiếp theo mã hóa khóa cuối trang. Cursor topic thuộc riêng route topics; cursor stage thuộc riêng route slug. Cursor sai định dạng/loại trả `400 BAD_REQUEST`. `glyph` và `sample` không có cột trong schema; frontend chỉ dùng chữ đầu tên chủ đề làm hình minh họa. Level được trả thành `levels` vì schema gán JLPT level cho từng chặng, không phải chủ đề.
 
 Ở route chi tiết, cursor chỉ phân trang `stages`; các trường metadata của chủ đề vẫn giữ nguyên giữa các trang. `practiceStageCount` là tổng chặng của chủ đề, không phải số item trong trang hiện tại.
 
@@ -522,7 +524,6 @@ Schema đã kiểm chứng bằng typecheck, lint và truy vấn database sau mi
 
 Tham khảo: [PostgreSQL full-text](https://www.postgresql.org/docs/current/textsearch-controls.html), [so sánh tuple cho cursor](https://www.postgresql.org/docs/current/functions-comparisons.html).
 
-
 ## Upload từ vựng cá nhân — thiết kế được duyệt ngày 2026-12-07
 
 Phạm vi: schema, migration bảo toàn dữ liệu, quyền đọc quiz, tạo quiz riêng và
@@ -627,7 +628,6 @@ Kiểm tra PostgreSQL thật đã đạt: hai query list, tạo/import quiz riê
 quyền public/private của custom quiz. Toàn bộ dữ liệu thử được rollback; catalogue
 vẫn rỗng. Backend health trả 200. Không cần đổi source hay build lại cho sửa lỗi schema này.
 
-
 ## Tách kho từ public và cá nhân — yêu cầu ngày 2026-12-07
 
 Thiết kế hiện hành, thay thế mô hình dùng chung vocabulary_words.owner_id ở các mục lịch sử bên trên.
@@ -637,10 +637,10 @@ File mới: user-vocabulary-words.schema.ts, user-quiz-words.schema.ts và migra
 File sửa: vocabulary-words/quizzes/index schema, relations, vocabulary.repository.ts,
 test import/query access và README database/vocabulary.
 
-| Kho | Bảng từ | Bảng gắn quiz | Quyền |
-| --- | --- | --- | --- |
-| Public | vocabulary_words, không có owner_id | quiz_words | Quiz hệ thống public/published, mọi user đã đăng nhập đều đọc |
-| Cá nhân | user_vocabulary_words, user_id bắt buộc | user_quiz_words, user_id bắt buộc | Chỉ user sở hữu; CSV chỉ insert vào hai bảng này |
+| Kho     | Bảng từ                                 | Bảng gắn quiz                     | Quyền                                                         |
+| ------- | --------------------------------------- | --------------------------------- | ------------------------------------------------------------- |
+| Public  | vocabulary_words, không có owner_id     | quiz_words                        | Quiz hệ thống public/published, mọi user đã đăng nhập đều đọc |
+| Cá nhân | user_vocabulary_words, user_id bắt buộc | user_quiz_words, user_id bắt buộc | Chỉ user sở hữu; CSV chỉ insert vào hai bảng này              |
 
 quizzes vẫn là metadata chung. Quiz cá nhân không trở thành public chỉ bằng cách
 đổi visibility; nhánh đọc public yêu cầu owner_id IS NULL. Hai FK tổng hợp ở
@@ -699,7 +699,6 @@ thử: ID, nội dung, thứ tự và chủ sở hữu được chuyển đúng 
   một từ dùng nhiều quiz cùng user, và dữ liệu thử đã rollback hoàn toàn.
 - Backend đã restart với S3 tạm tắt theo lựa chọn local trước đó. Không đổi env thật,
   không chạy lại hay chỉnh lịch sử các migration cũ.
-
 
 ## Bài tập trong chặng — triển khai được duyệt 2026-12-07
 

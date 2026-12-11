@@ -159,8 +159,9 @@ Backend hiện có register, verify, login, refresh và `GET /users/me`; logout 
 
 ## Cấu trúc và route
 
-- `/`: dashboard có trạng thái rỗng cho mục tiêu, tiến độ, bài học và quiz; không còn nội dung demo tĩnh. Route client chỉ hiển thị dashboard khi auth store ở trạng thái `authenticated`; nếu không có phiên hợp lệ thì chuyển `/login` sau khi khôi phục phiên xong.
+- `/`: dashboard tải danh sách chủ đề Ngữ pháp (`GET /grammar/topics`) và quiz luyện tập từ vựng/tự soạn (`GET /vocabulary/quizzes`, `GET /quizzes`) qua protected client; trạng thái tải/lỗi/rỗng và thử lại độc lập. Hiển thị tối đa ba mục mỗi danh sách, metadata quiz thôi. Mục tiêu, tiến độ và lịch sử tiếp tục ở trạng thái rỗng vì chưa có API tương ứng. Route client chỉ hiển thị dashboard khi auth store ở trạng thái `authenticated`; nếu không có phiên hợp lệ thì chuyển `/login` sau khi khôi phục phiên xong.
 - `/vocabulary`: tìm kiếm/lọc chủ đề qua `GET /vocabulary/topics`; nút đăng ký gọi `POST /vocabulary/topics/:slug/enrollment` rồi chuyển đến `/vocabulary/[topicId]`. Chặng có từ mở màn `/vocabulary/[topicId]/stages/[stageId]` với 5 trò, lấy toàn bộ từ đã gán từ API. Các route yêu cầu đăng nhập và dùng protected Axios client; kết quả chơi chỉ trong phiên.
+- `/grammar`: danh sách chủ đề và chặng lấy từ Grammar API. Mỗi chặng mở `/grammar/[slug]/stages/[stageId]` với bốn kiểu câu hỏi; điểm thành thạo và hàng ôn được giữ trong state phiên, không lưu khi rời trang. Contract và cách học xem [README Grammar](src/features/grammar/README.md).
 - `/quiz`: liệt kê quiz vocabulary và custom public/published hoặc thuộc người dùng; có form tạo quiz riêng và upload CSV kèm mẫu ngay trên trang, có tìm kiếm/lọc và phân trang 5 mục. Quiz vocabulary lấy từ; quiz custom lấy cả bộ câu và đáp án đúng. Cả hai dùng mastery, hàng ôn và chặng tạm trên frontend; tải lại/rời quiz sẽ mất. Chi tiết xem [README Quiz](src/features/quiz/README.md).
 - `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`: form với lỗi/loading/thành công, thiếu/hết flow OTP.
 - `src/app`: routing/layout và guard mỏng; `features/auth`, `features/dashboard`, `features/vocabulary`: màn hình, component và nghiệp vụ theo từng feature.
@@ -168,7 +169,7 @@ Backend hiện có register, verify, login, refresh và `GET /users/me`; logout 
 - `src/stores/auth.store.ts`: store chung không credential/persist; `src/types/user.ts`: User chung.
 - `src/components`: UI/layout/shared qua props; `src/lib`: Axios không import feature.
 - `src/config`: URL API; `src/styles`: CSS; `public`: favicon vector nội bộ.
-- dashboard hiện trạng thái rỗng vì chưa có API tiến độ; Vocabulary đã nối API đọc chủ đề/lộ trình; Quiz chỉ lấy metadata, danh sách từ và bộ câu custom từ API. Quiz public cần publish; quiz riêng của user có thể học ngay sau upload. Vocabulary quiz có từ gắn qua `quiz_words`, custom quiz cần câu trong `quiz_questions`.
+- Dashboard đọc chủ đề Ngữ pháp và metadata hai dạng quiz từ API; API tiến độ chưa có nên mục tiêu/tuần/lịch sử vẫn rỗng. Vocabulary đã nối API đọc chủ đề/lộ trình; Quiz lấy metadata, danh sách từ và bộ câu custom từ API. Quiz public cần publish; quiz riêng của user có thể học ngay sau upload. Vocabulary quiz có từ gắn qua `quiz_words`, custom quiz cần câu trong `quiz_questions`.
 
 ## Chạy
 

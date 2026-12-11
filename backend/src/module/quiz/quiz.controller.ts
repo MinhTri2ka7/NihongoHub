@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -6,6 +6,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -42,15 +43,25 @@ export class QuizController {
   @ApiOperation({
     summary: 'List public published or owned custom quizzes',
     description:
-      'Returns public published or owned A–D quizzes with their question counts.',
+      'Returns up to 30 public published or owned A–D quizzes per cursor page, filtered by title, description, or category.',
   })
+  @ApiQuery({ name: 'cursor', required: false })
+  @ApiQuery({ name: 'search', required: false, maxLength: 100 })
   @ApiOkResponse({ type: CustomQuizListDto })
   @ApiUnauthorizedResponse({
     description: 'The access token is missing, invalid, expired, or revoked.',
     schema: errorResponseSchema,
   })
-  listAccessibleCustomQuizzes(@Req() request: AuthenticatedRequest) {
-    return this.quiz.listAccessibleCustomQuizzes(request.authUser.userId);
+  listAccessibleCustomQuizzes(
+    @Req() request: AuthenticatedRequest,
+    @Query('cursor') cursor?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.quiz.listAccessibleCustomQuizzes(
+      request.authUser.userId,
+      cursor,
+      search,
+    );
   }
 
   @Get(':quizId/questions')

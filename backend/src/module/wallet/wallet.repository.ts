@@ -67,7 +67,7 @@ export class WalletRepository {
     return topup;
   }
 
-  // One transaction reserves stock, debits the wallet, and writes the paid order.
+  // One transaction applies the wallet amount, reserves stock, and writes the paid order.
   async purchaseWithWallet(input: {
     userId: string;
     totalAmountVnd: number;
@@ -133,26 +133,19 @@ export class WalletRepository {
         }
 
         const now = new Date();
-        const [wallet] =
-          input.totalAmountVnd === 0
-            ? await tx
-                .select({ balanceAfterVnd: userWallets.balanceVnd })
-                .from(userWallets)
-                .where(eq(userWallets.userId, input.userId))
-                .for('update')
-            : await tx
-                .update(userWallets)
-                .set({
-                  balanceVnd: sql`${userWallets.balanceVnd} - ${input.totalAmountVnd}`,
-                  updatedAt: now,
-                })
-                .where(
-                  and(
-                    eq(userWallets.userId, input.userId),
-                    gte(userWallets.balanceVnd, input.totalAmountVnd),
-                  ),
-                )
-                .returning({ balanceAfterVnd: userWallets.balanceVnd });
+        const [wallet] = await tx
+          .update(userWallets)
+          .set({
+            balanceVnd: sql`${userWallets.balanceVnd} - ${input.totalAmountVnd}`,
+            updatedAt: now,
+          })
+          .where(
+            and(
+              eq(userWallets.userId, input.userId),
+              gte(userWallets.balanceVnd, input.totalAmountVnd),
+            ),
+          )
+          .returning({ balanceAfterVnd: userWallets.balanceVnd });
         if (!wallet) {
           return { status: 'INSUFFICIENT_BALANCE' as const };
         }

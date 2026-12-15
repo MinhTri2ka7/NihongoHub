@@ -720,9 +720,10 @@ hoặc thay CORS bucket. Ghi nhận “chưa áp dụng migration multipart” t
 
 ## Checkout sách 0đ — đã sửa và kích hoạt local 2026-12-15
 
-Tổng đơn 0 được nhận miễn phí, không trừ/cập nhật số dư ví hoặc tạo ledger 0đ;
-đơn PAID, stock và snapshot sách vẫn atomic. Có tiền giữ debit và ledger >0.
+Tổng đơn 0 được nhận miễn phí qua cùng conditional UPDATE ví như đơn có tiền:
+`balance = balance - total WHERE balance >= total`; trừ 0 giữ nguyên số dư và làm
+mới `updated_at`. Ledger chỉ ghi khoản dương. Đơn PAID, stock và snapshot vẫn atomic.
 Frontend hiện Nhận miễn phí, chỉ link nạp ví khi thực sự thiếu tiền. Validator
 response được tách trong feature market/schemas. Migration
 20261215013528_tan_puppet_master đã áp dụng local; backend/frontend đã chạy lại.
-Kiểm chứng và review: [Free checkout report](../docs/testing/FREE_CHECKOUT_REPORT.md).
+Lần refactor luồng ví chưa chạy lại kiểm chứng tích hợp; xem [Free checkout report](../docs/testing/FREE_CHECKOUT_REPORT.md).

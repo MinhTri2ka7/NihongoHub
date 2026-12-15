@@ -394,22 +394,14 @@ cổng 3000. Hai migration learning đã có ledger đúng hash, không chạy l
 hoặc thay CORS bucket. Ghi nhận “chưa áp dụng migration multipart” trước đây đã
 được thay thế. Báo cáo: [Book multipart](../../../../docs/testing/BOOK_MULTIPART_REPORT.md).
 
-## Sửa checkout sách miễn phí — yêu cầu xử lý lỗi 2026-12-15
+## Sửa checkout sách miễn phí — triển khai ban đầu 2026-12-15; luồng ví đã được hợp nhất
 
-Hiện admin chấp nhận 0đ nhưng checkout service/client và constraint order >0.
-Sửa trong phạm vi Market/Wallet: cho tổng >=0, tạo PAID 0đ cùng snapshot sách và
-trừ tồn kho atomic; không trừ ví/cập nhật số dư hoặc tạo ledger 0đ. Ví vẫn được
-khởi tạo/đọc số dư để giữ response tương thích. Đơn có tiền giữ conditional debit
-và ledger >0; tổng luôn do backend tính từ giá DB. Migration chỉ đổi constraint
-market_orders_total_amount_check sang >=0; áp dụng local và restart theo yêu cầu
-kích hoạt/test đang có. Không đổi giá/dữ liệu sản phẩm người dùng, không package.
-Frontend chấp nhận total 0, ghi Nhận miễn phí, thông báo đúng lỗi và chỉ link nạp
-khi WALLET_INSUFFICIENT_BALANCE. Thêm helper thuần checkout-error và test. Giữ hook
-useMarketCart, Button/Link hiện có; không thêm hook/component dùng chung.
-File sửa: MarketService, WalletRepository, order schema/DTO; market-orders service,
-market-cart screen; thêm helper/test/migration và cập nhật README. Kiểm chứng
-service/HTTP, PG riêng free/paid/mixed/stock/rollback, lỗi UI, typecheck/lint/test/
-build hai app, kích hoạt local và xác nhận trang không lỗi chunk sau restart.
+Checkout hỗ trợ tổng >= 0; migration constraint `market_orders_total_amount_check`
+đã áp dụng local. Frontend giữ cùng API và response contract, hiển thị “Nhận miễn
+phí” cho tổng 0 và chỉ link nạp khi thiếu số dư. Bản đầu có nhánh đọc/khóa ví riêng
+cho 0đ; phần đó đã được loại bỏ trong lần sửa tiếp theo bên dưới. Hành vi hiện tại
+dùng cùng conditional wallet `UPDATE` cho mọi tổng, với `balance - 0` giữ nguyên số
+dư. Ledger chỉ ghi khi tổng dương do constraint amount > 0. Xem [báo cáo kiểm chứng](../../../../docs/testing/FREE_CHECKOUT_REPORT.md).
 
 ```mermaid
 sequenceDiagram
@@ -423,21 +415,24 @@ sequenceDiagram
     API->>DB: Lấy giá thật và tính tổng không âm
     API->>W: Ghi nhận đơn
     W->>DB: Khóa sản phẩm, kiểm tồn kho và snapshot
-    alt Tổng bằng 0
-        W->>DB: Đọc số dư, giữ nguyên ví và không ghi ledger
-    else Tổng lớn hơn 0
-        W->>DB: Conditional debit và ghi ledger DEBIT
+    W->>DB: Conditional UPDATE balance = balance - total WHERE balance >= total
+    opt Tổng dương
+        W->>DB: Ghi ledger DEBIT
     end
     W->>DB: Trừ tồn kho, ghi đơn PAID và dòng hàng, commit atomic
     W-->>UI: Đơn đã nhận hoặc lỗi phù hợp
     UI-->>U: Hiển thị sách đã nhận, URL hoặc nút tải
 ```
 
-## Checkout sách 0đ — đã sửa và kích hoạt local 2026-12-15
+## Checkout đơn miễn phí — luồng đã hợp nhất
 
-Tổng đơn 0 được nhận miễn phí, không trừ/cập nhật số dư ví hoặc tạo ledger 0đ;
-đơn PAID, stock và snapshot sách vẫn atomic. Có tiền giữ debit và ledger >0.
-Frontend hiện Nhận miễn phí, chỉ link nạp ví khi thực sự thiếu tiền. Validator
-response được tách trong feature market/schemas. Migration
-20261215013528_tan_puppet_master đã áp dụng local; backend/frontend đã chạy lại.
-Kiểm chứng và review: [Free checkout report](../../../../docs/testing/FREE_CHECKOUT_REPORT.md).
+Giá sản phẩm và tổng đơn được tính từ database, tổng được phép bằng 0. Mọi đơn
+dùng cùng transaction và cùng conditional `UPDATE user_wallets SET balance =
+balance - total WHERE balance >= total RETURNING balance`; với đơn 0đ phép trừ 0
+giữ nguyên số dư và không cần nhánh đọc/khóa ví riêng. Chỉ tổng dương tạo ledger
+DEBIT vì wallet ledger không ghi giao dịch tiền bằng 0. Đơn PAID, snapshot và
+tồn kho vẫn commit cùng transaction. Constraint tổng đơn là `>= 0`.
+
+Frontend dùng cùng API và response contract; tổng 0 hiển thị “Nhận miễn phí”, còn
+lỗi nạp ví chỉ xuất hiện khi backend trả thiếu số dư. Migration
+`20261215013528_tan_puppet_master` đã áp dụng local. Xem [báo cáo kiểm chứng](../../../../docs/testing/FREE_CHECKOUT_REPORT.md).

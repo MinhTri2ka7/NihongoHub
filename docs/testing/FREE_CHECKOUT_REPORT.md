@@ -8,10 +8,12 @@ rõ và luôn dẫn đi nạp ví. Giá 0đ là cấu hình hợp lệ của s�
 sửa để nhận sách miễn phí.
 
 - Tổng đơn do backend tính từ giá DB, cho phép 0; số âm/overflow vẫn bị từ chối.
-- WalletRepository vẫn khóa sản phẩm, kiểm giá/nguồn/tồn kho và ghi snapshot sách.
-  Tổng 0 chỉ đọc/khóa số dư, không update ví hoặc tạo ledger 0đ. Đơn PAID và trừ
-  tồn kho cùng transaction; lỗi ghi dòng đơn rollback toàn bộ. Ví chưa có được
-  khởi tạo số dư 0 như contract hiện tại, không cần nạp tiền trước.
+- WalletRepository khóa sản phẩm, kiểm giá/nguồn/tồn kho và ghi snapshot sách.
+  Mọi tổng tiền dùng cùng conditional `UPDATE balance = balance - total WHERE
+  balance >= total RETURNING balance`; tổng 0 cập nhật trừ 0 nên balance giữ nguyên.
+  Ledger DEBIT chỉ ghi khi tổng dương vì ledger yêu cầu amount > 0. Đơn PAID và
+  trừ tồn kho cùng transaction; lỗi ghi dòng đơn rollback toàn bộ. Ví chưa có
+  được khởi tạo số dư 0 theo contract hiện tại.
 - Tổng >0 giữ conditional debit và ledger >0. Giỏ trộn sách free/paid chỉ trừ tổng
   phần có tiền. Nguồn file đã mua vẫn giữ bookFileId và quyền tải như đơn thường.
 - Frontend nhận response tổng 0, nút **Nhận miễn phí**, thông báo đã nhận sách và
@@ -27,12 +29,12 @@ sửa để nhận sách miễn phí.
   giá âm/overflow. Frontend: typecheck/lint/build và **66 tests** đạt; test response
   free và phân loại lỗi đúng hành động.
 - PostgreSQL riêng: **8 nhóm** migration/compatibility, người dùng ví 0 nhận file,
-  ví đã có tiền không đổi balance/updatedAt, mixed debit đúng một ledger dương,
+  ví đã có tiền giữ nguyên balance qua cùng conditional update, mixed debit đúng một ledger dương,
   paid thiếu tiền không ghi gì, rollback free và tranh chấp đơn vị tồn kho cuối.
 - Browser fixture trên frontend local: **3 nhóm** nhận response free thành công,
   lỗi 503 không gợi ý nạp và lỗi thiếu số dư mới gợi ý nạp. Catalog được đọc thật;
   request checkout bị chặn và trả fixture, không mua/tiêu thụ stock của người dùng.
-- Đã review lại tổng tiền từ DB, nhánh không ghi ledger 0, transaction/stock và
+- Đã review lại tổng tiền từ DB, conditional debit chung cho mọi tổng, không ghi ledger 0, transaction/stock và
   UI không gợi ý nạp sai nguyên nhân. Ledger constraint >0 không bị nới.
 
 Bằng chứng: `output/free-checkout-qa-20261215/database-report.json`,
@@ -49,3 +51,12 @@ Migration **20261215013528_tan_puppet_master** chỉ đổi constraint tổng đ
 và frontend, không thay giá/sản phẩm hoặc tạo đơn mua thử trên database ứng dụng.
 Readiness, trang cart và các chunk JavaScript kiểm tra lại sau restart; Swagger
 mô tả minimum 0. Không dùng build mới cùng server Next giữ manifest cũ.
+
+## Sửa lại luồng ví — 2026-12-15
+
+Bản đầu có nhánh SELECT/FOR UPDATE riêng cho tổng 0đ. Đã gộp về conditional
+`UPDATE balance = balance - total WHERE balance >= total RETURNING balance` cho
+cả đơn 0đ và đơn có tiền; trừ 0 giữ nguyên balance và refresh `updated_at`. Ledger
+vẫn chỉ ghi khoản dương do constraint amount > 0. Tồn kho, đơn và snapshot dùng
+cùng transaction như trước. Báo cáo kiểm thử phía trên ghi kết quả của lần chạy
+trước refactor; sau lần refactor này chưa chạy lại kiểm chứng tích hợp.

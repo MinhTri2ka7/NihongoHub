@@ -247,9 +247,11 @@ try {
   checks.push(
     'zero-balance user receives a free PAID order and exact file entitlement with no wallet debit or ledger',
   );
-  await pool.query('UPDATE user_wallets SET balance_vnd=300 WHERE user_id=$1', [
-    buyer,
-  ]);
+  const oldUpdatedAt = new Date('2020-01-01T00:00:00.000Z');
+  await pool.query(
+    'UPDATE user_wallets SET balance_vnd=300,updated_at=$2 WHERE user_id=$1',
+    [buyer, oldUpdatedAt],
+  );
   const {
     rows: [funded],
   } = await pool.query(
@@ -267,10 +269,11 @@ try {
     'SELECT balance_vnd,updated_at FROM user_wallets WHERE user_id=$1',
     [buyer],
   );
-  assert.deepEqual(unchanged, funded);
+  assert.equal(unchanged.balance_vnd, funded.balance_vnd);
+  assert.ok(new Date(unchanged.updated_at) > new Date(funded.updated_at));
   assert.equal((await totals()).ledger, 0);
   checks.push(
-    'free checkout leaves existing wallet balance and updatedAt unchanged',
+    'free checkout uses the same conditional wallet update and changes no balance',
   );
   const paid = {
     productId: 'legacy',

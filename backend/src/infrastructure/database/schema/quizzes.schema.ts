@@ -33,6 +33,8 @@ export const quizzes = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [
+    index('quizzes_admin_created_idx').on(table.createdAt, table.id),
+
     uniqueIndex('quizzes_id_owner_unique').on(table.id, table.ownerId),
     index('quizzes_type_status_idx').on(table.quizType, table.status),
     index('quizzes_category_idx').on(table.category),

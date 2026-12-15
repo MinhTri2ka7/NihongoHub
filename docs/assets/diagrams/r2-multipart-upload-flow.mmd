@@ -1,0 +1,58 @@
+sequenceDiagram
+    actor Admin
+    participant Client as Next.js Admin
+    participant API as Book Upload API
+    participant DB as PostgreSQL
+    participant R2 as Cloudflare R2
+    Admin->>Client: Chọn PDF/EPUB/ZIP, tối đa 10 GiB
+    Client->>API: Init bằng JWT admin, metadata và fingerprint file
+    API->>DB: Tạo phiên PENDING, hạn 24 giờ
+    API->>R2: CreateMultipartUpload cho key do server tạo
+    R2-->>API: uploadId
+    API->>DB: Lưu uploadId của R2, không lưu signed URL
+    API-->>Client: fileId, partSize 32 MiB, partCount
+    loop Các part còn thiếu, tối đa 3 part đồng thời
+        Client->>API: Xin URL PUT theo fileId và partNumber
+        API->>API: Kiểm tra chủ phiên, trạng thái, hạn và số part
+        API-->>Client: Presigned URL part, tối đa 15 phút
+        Client->>R2: PUT bytes của đúng part trực tiếp
+        alt Part thành công
+            R2-->>Client: Upload thành công
+            Client->>Client: Đánh dấu part hoàn tất, giữ lại kết quả
+        else Part lỗi hoặc URL hết hạn
+            R2-->>Client: Lỗi mạng/HTTP
+            Client->>API: Xin URL mới cho cùng fileId và partNumber
+            API-->>Client: URL PUT mới, không tạo phiên multipart mới
+            Client->>R2: PUT lại đúng part bị lỗi
+            Note over Client,R2: Giữ nguyên các part đã thành công
+        end
+    end
+    opt Resume sau khi pause/reload
+        Admin->>Client: Chọn lại đúng file
+        Client->>API: Đọc phiên theo fileId
+        API->>R2: ListParts
+        R2-->>API: Part đã upload và kích thước thực tế
+        API-->>Client: Trạng thái và danh sách part đã có
+        Client->>Client: Kiểm tra fingerprint, chỉ upload part còn thiếu
+    end
+    Client->>API: POST complete theo fileId, không gửi danh sách ETag tự khai
+    API->>DB: Claim lease ngăn complete/abort chạy đua
+    API->>R2: HEAD kiểm tra object đã ghép khi retry
+    opt Object chưa được ghép
+        API->>R2: ListParts, lấy partNumber, size và ETag thực tế
+        R2-->>API: Danh sách part từ R2
+        API->>API: Kiểm tra đủ part, thứ tự và kích thước
+        alt Còn thiếu hoặc sai part
+            API-->>Client: 409, giữ phiên để gửi lại đúng part
+        else Đủ part hợp lệ
+            API->>R2: CompleteMultipartUpload với part/ETag đã xác minh
+            R2-->>API: Object hoàn chỉnh
+        end
+    end
+    opt Có object hoàn chỉnh
+        API->>R2: HEAD và GET prefix kiểm tra size/type/signature
+        R2-->>API: Metadata và bytes đầu file
+        API->>DB: Chuyển READY nếu file hợp lệ
+        DB-->>API: Phiên đã cập nhật
+        API-->>Client: File READY, có thể gắn vào sản phẩm
+    end

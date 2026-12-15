@@ -1,5 +1,11 @@
 # src/app
 
+## Admin routes — 2026-12-14
+
+/admin/layout dùng AdminShell; năm route mỏng gọi overview/products/orders/wallet/
+audit trong feature admin. Wallet bọc Suspense cho useSearchParams. UI guard không
+thay thế JWT role guard phía backend. Loading/error/retry nằm trong feature.
+
 ## Thiết kế đã duyệt
 
 Người dùng duyệt triển khai auth, gọi API trực tiếp và thiết kế giao diện ngày 2026-11-25. Route mỏng: trang chủ, layout, loading/error/404 và năm trang auth; không có API giả hoặc backend proxy.
@@ -64,3 +70,12 @@ Kiểm chứng: typecheck/lint/build đạt, Node 39/40 (lỗi timeout register 
 browser mock kiểm tra 5 route ở desktop/mobile, lỗi/retry và token xóa đạt;
 browser/API/DB thật xác nhận cookie xóa, access/refresh bị từ chối, reload vẫn
 đăng xuất, phiên thiết bị khác giữ nguyên. Tài khoản kiểm thử tạm đã được xóa.
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../../../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.

@@ -96,7 +96,9 @@ describe('Stage words service', () => {
     expect(stage.params).toContain(stageId);
     expect(stage.sql).toContain('"vocabulary_topics"."slug"');
     const words = repository.findStageWords(stageId).toSQL();
-    expect(words.params).toEqual([stageId]);
+    expect(words.params).toEqual([stageId, 'published', 'published']);
+    expect(words.sql).toContain('"vocabulary_lessons"."status"');
+    expect(words.sql).toContain('"vocabulary_topics"."status"');
     expect(words.sql).toContain('order by "lesson_words"."word_order"');
     expect(words.sql).not.toContain('user_vocabulary_words');
     expect(words.sql).not.toContain('limit');

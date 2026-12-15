@@ -10,6 +10,11 @@ export const relations = defineRelations(schema, (relation) => ({
     wordProgress: relation.many.userWordProgress(),
     lessonProgress: relation.many.userLessonProgress(),
     topicEnrollments: relation.many.userTopicEnrollments(),
+    learningActivitySessions: relation.many.learningActivitySessions(),
+    marketOrders: relation.many.marketOrders(),
+    wallet: relation.one.userWallets(),
+    walletTopups: relation.many.walletTopups(),
+    walletTransactions: relation.many.walletTransactions(),
   },
   refreshTokens: {
     user: relation.one.users({
@@ -98,6 +103,81 @@ export const relations = defineRelations(schema, (relation) => ({
       from: relation.quizAttempts.quizId,
       to: relation.quizzes.id,
       optional: false,
+    }),
+  },
+  learningActivitySessions: {
+    user: relation.one.users({
+      from: relation.learningActivitySessions.userId,
+      to: relation.users.id,
+      optional: false,
+    }),
+  },
+  marketProducts: {
+    images: relation.many.marketProductImages(),
+    orderItems: relation.many.marketOrderItems(),
+  },
+  marketProductImages: {
+    product: relation.one.marketProducts({
+      from: relation.marketProductImages.productId,
+      to: relation.marketProducts.id,
+      optional: false,
+    }),
+  },
+  marketOrders: {
+    user: relation.one.users({
+      from: relation.marketOrders.userId,
+      to: relation.users.id,
+      optional: false,
+    }),
+    items: relation.many.marketOrderItems(),
+  },
+  marketOrderItems: {
+    order: relation.one.marketOrders({
+      from: relation.marketOrderItems.orderId,
+      to: relation.marketOrders.id,
+      optional: false,
+    }),
+    product: relation.one.marketProducts({
+      from: relation.marketOrderItems.productId,
+      to: relation.marketProducts.id,
+      optional: false,
+    }),
+  },
+  userWallets: {
+    user: relation.one.users({
+      from: relation.userWallets.userId,
+      to: relation.users.id,
+      optional: false,
+    }),
+  },
+  walletTopups: {
+    user: relation.one.users({
+      from: relation.walletTopups.userId,
+      to: relation.users.id,
+      optional: false,
+    }),
+    events: relation.many.walletPaymentEvents(),
+    transactions: relation.many.walletTransactions(),
+  },
+  walletTransactions: {
+    user: relation.one.users({
+      from: relation.walletTransactions.userId,
+      to: relation.users.id,
+      optional: false,
+    }),
+    topup: relation.one.walletTopups({
+      from: relation.walletTransactions.topupId,
+      to: relation.walletTopups.id,
+    }),
+    marketOrder: relation.one.marketOrders({
+      from: relation.walletTransactions.marketOrderId,
+      to: relation.marketOrders.id,
+    }),
+  },
+  walletPaymentEvents: {
+    topup: relation.one.walletTopups({
+      from: relation.walletPaymentEvents.topupId,
+      to: relation.walletTopups.id,
     }),
   },
   lessonWords: {

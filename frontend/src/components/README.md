@@ -1,5 +1,15 @@
 # src/components
 
+## Chợ Nihongo — 2026-12-14
+
+LearningHeader thêm tab `market` trỏ `/market`. LearningIcon bổ sung market/cart/search/check,
+vẫn thuần props và không import feature. Giao diện dùng riêng của chợ nằm trong
+`features/market/components`; chi tiết tại [Market README](../features/market/README.md).
+
+LearningHeader giữ tab Tổng quan, Từ vựng, Ngữ pháp, Quiz và Chợ Nihongo. Chỉ bỏ
+hai tab Bài học và Tiến độ; trang `/` vẫn mở dashboard và đánh dấu Tổng quan.
+Nút đăng xuất luôn nằm cạnh avatar; avatar admin mở menu chỉ có liên kết Quản trị.
+
 ## Thiết kế đã duyệt
 
 Button, FormField, PasswordInput, FormMessage, Brand và LearningHeader là thành phần dùng chung; không import feature. AuthLayout thuộc riêng `features/auth/components/`. CSS trắng/than đậm, điểm nhấn đỏ cam, góc 3px, font hệ thống, chữ form lớn và focus rõ.
@@ -19,7 +29,7 @@ AuthLayout (nay thuộc feature Auth) phủ toàn viewport, không có khung gi�
 | PasswordInput | InputHTMLAttributes | Toggle text/password, aria-pressed và aria-controls, không lưu mật khẩu vào state |
 | FormMessage | message, success | role alert cho lỗi, status cho thành công; không render HTML API |
 | Brand | Không có | Link về trang chủ, nhãn truy cập đầy đủ |
-| LearningHeader | active | Menu điều hướng dùng chung giữa dashboard và các trang học; tab Quiz mở `/quiz`; đánh dấu tab hiện hành, không giữ state nghiệp vụ |
+| LearningHeader | active? | Menu điều hướng dùng chung cho dashboard và các trang học; không giữ state nghiệp vụ |
 
 Component shared không có state nghiệp vụ. Form gắn aria-invalid/describedby và focus field lỗi; keyboard focus rõ, reduced-motion, input 16px trên mobile.
 

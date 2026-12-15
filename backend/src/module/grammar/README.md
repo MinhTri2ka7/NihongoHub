@@ -1,8 +1,15 @@
 # Grammar API
 
+## HTTP contract tests — added 2026-12-12
+
+Cover bearer authentication, server-side filter/cursor forwarding, malformed UUID
+rejection, published-topic not-found behavior, ordered lesson sections and the four
+question subtype payload contract through an isolated Nest application. No live
+database is used; repository concurrency/query-plan checks need an isolated database.
+
 ## Trạng thái hiện tại
 
-Feature có chủ đề → chặng → mẫu ngữ pháp; bài lý thuyết gồm các section JSONB. Bốn dạng câu tập là `CHOOSE_PATTERN`, `REORDER_SENTENCE`, `DIALOGUE_GAP` và `REWRITE_SENTENCE`. API yêu cầu JWT. Tiến độ mastery/retry chỉ giữ trong phiên frontend, chưa lưu bền vững.
+Feature có chủ đề → chặng → mẫu ngữ pháp; bài lý thuyết gồm các section JSONB. Bốn dạng câu tập là `CHOOSE_PATTERN`, `REORDER_SENTENCE`, `DIALOGUE_GAP` và `REWRITE_SENTENCE`. API yêu cầu JWT. Tiến độ mastery/retry chỉ giữ trong phiên frontend; khi hoàn tất, Progress API chỉ lưu số lượt, số đúng và thời lượng tổng hợp, không lưu đáp án hay mastery.
 
 | Endpoint                                                    | Chức năng                                                            |
 | ----------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -73,3 +80,12 @@ Script `npm run db:seed:grammar-demo` thêm dữ liệu N5 để xem qua API/UI:
 ## Kiểm chứng gần nhất
 
 Backend `npm run typecheck`, `npm run lint` và `npm run build` đã đạt sau khi thêm API đọc bài. Chưa chạy test tự động hoặc HTTP có JWT. Lần thử khởi động local bị chặn vì backend bật Redis nhưng Windows không kết nối được Redis trong WSL qua `localhost:6379`; không thay đổi env.
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../../../../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.

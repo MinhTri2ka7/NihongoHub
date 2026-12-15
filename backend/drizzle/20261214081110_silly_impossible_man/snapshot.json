@@ -1,0 +1,1423 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "fcaef369-1a4a-4033-8a21-b2cf254d0237",
+  "prevIds": [
+    "90ee9b88-7548-4d4f-a807-8dd67eb89389"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_wallets"
+      ],
+      "writes": [
+        "s|tbl|public.user_wallets",
+        "n|tbl|public.user_wallets",
+        "e|tbl|public.user_wallets",
+        "n|rel|public.user_wallets",
+        "n|type|public.user_wallets",
+        "n|rel|public.user_wallets_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_payment_events"
+      ],
+      "writes": [
+        "s|tbl|public.wallet_payment_events",
+        "n|tbl|public.wallet_payment_events",
+        "e|tbl|public.wallet_payment_events",
+        "n|rel|public.wallet_payment_events",
+        "n|type|public.wallet_payment_events",
+        "n|rel|public.wallet_payment_events_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_topups"
+      ],
+      "writes": [
+        "s|tbl|public.wallet_topups",
+        "n|tbl|public.wallet_topups",
+        "e|tbl|public.wallet_topups",
+        "n|rel|public.wallet_topups",
+        "n|type|public.wallet_topups",
+        "n|rel|public.wallet_topups_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_transactions"
+      ],
+      "writes": [
+        "s|tbl|public.wallet_transactions",
+        "n|tbl|public.wallet_transactions",
+        "e|tbl|public.wallet_transactions",
+        "n|rel|public.wallet_transactions",
+        "n|type|public.wallet_transactions",
+        "n|rel|public.wallet_transactions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_orders",
+        "payment_method"
+      ],
+      "writes": [
+        "s|col|public.market_orders.payment_method",
+        "n|col|public.market_orders.payment_method",
+        "e|col|public.market_orders.payment_method"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_orders",
+        "payment_code"
+      ],
+      "writes": [
+        "s|colprop|public.market_orders.payment_code.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public",
+        "n|col|public.market_orders.payment_code"
+      ],
+      "sqlHash": "fbdc22c7ba44d26d"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_orders",
+        "expires_at"
+      ],
+      "writes": [
+        "s|colprop|public.market_orders.expires_at.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public",
+        "n|col|public.market_orders.expires_at"
+      ],
+      "sqlHash": "e7211d9056a1f4b4"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_wallets",
+        "user_wallets_user_unique"
+      ],
+      "writes": [
+        "s|idx|public.user_wallets_user_unique",
+        "n|idx|public.user_wallets_user_unique",
+        "e|idx|public.user_wallets_user_unique",
+        "n|rel|public.user_wallets_user_unique"
+      ],
+      "reads": [
+        "n|tbl|public.user_wallets",
+        "n|sch|public",
+        "n|col|public.user_wallets.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wallet_topups",
+        "wallet_topups_payment_code_unique"
+      ],
+      "writes": [
+        "s|idx|public.wallet_topups_payment_code_unique",
+        "n|idx|public.wallet_topups_payment_code_unique",
+        "e|idx|public.wallet_topups_payment_code_unique",
+        "n|rel|public.wallet_topups_payment_code_unique"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_topups",
+        "n|sch|public",
+        "n|col|public.wallet_topups.payment_code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wallet_topups",
+        "wallet_topups_user_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.wallet_topups_user_created_idx",
+        "n|idx|public.wallet_topups_user_created_idx",
+        "e|idx|public.wallet_topups_user_created_idx",
+        "n|rel|public.wallet_topups_user_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_topups",
+        "n|sch|public",
+        "n|col|public.wallet_topups.user_id",
+        "n|col|public.wallet_topups.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wallet_transactions",
+        "wallet_transactions_user_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.wallet_transactions_user_created_idx",
+        "n|idx|public.wallet_transactions_user_created_idx",
+        "e|idx|public.wallet_transactions_user_created_idx",
+        "n|rel|public.wallet_transactions_user_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_transactions",
+        "n|sch|public",
+        "n|col|public.wallet_transactions.user_id",
+        "n|col|public.wallet_transactions.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wallet_transactions",
+        "wallet_transactions_topup_unique"
+      ],
+      "writes": [
+        "s|idx|public.wallet_transactions_topup_unique",
+        "n|idx|public.wallet_transactions_topup_unique",
+        "e|idx|public.wallet_transactions_topup_unique",
+        "n|rel|public.wallet_transactions_topup_unique"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_transactions",
+        "n|sch|public",
+        "n|col|public.wallet_transactions.topup_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wallet_transactions",
+        "wallet_transactions_order_unique"
+      ],
+      "writes": [
+        "s|idx|public.wallet_transactions_order_unique",
+        "n|idx|public.wallet_transactions_order_unique",
+        "e|idx|public.wallet_transactions_order_unique",
+        "n|rel|public.wallet_transactions_order_unique"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_transactions",
+        "n|sch|public",
+        "n|col|public.wallet_transactions.market_order_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_wallets"
+      ],
+      "writes": [
+        "s|fk|public.user_wallets.user_wallets_user_id_users_id_fkey",
+        "n|fk|public.user_wallets.user_wallets_user_id_users_id_fkey",
+        "e|fk|public.user_wallets.user_wallets_user_id_users_id_fkey",
+        "n|con|public.user_wallets.user_wallets_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_wallets",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.user_wallets.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_payment_events"
+      ],
+      "writes": [
+        "s|fk|public.wallet_payment_events.wallet_payment_events_topup_id_wallet_topups_id_fkey",
+        "n|fk|public.wallet_payment_events.wallet_payment_events_topup_id_wallet_topups_id_fkey",
+        "e|fk|public.wallet_payment_events.wallet_payment_events_topup_id_wallet_topups_id_fkey",
+        "n|con|public.wallet_payment_events.wallet_payment_events_topup_id_wallet_topups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_payment_events",
+        "n|sch|public",
+        "n|tbl|public.wallet_topups",
+        "n|sch|public",
+        "n|col|public.wallet_payment_events.topup_id",
+        "n|col|public.wallet_topups.id",
+        "e|uniqueness|public.wallet_topups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_topups"
+      ],
+      "writes": [
+        "s|fk|public.wallet_topups.wallet_topups_user_id_users_id_fkey",
+        "n|fk|public.wallet_topups.wallet_topups_user_id_users_id_fkey",
+        "e|fk|public.wallet_topups.wallet_topups_user_id_users_id_fkey",
+        "n|con|public.wallet_topups.wallet_topups_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_topups",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.wallet_topups.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_transactions"
+      ],
+      "writes": [
+        "s|fk|public.wallet_transactions.wallet_transactions_user_id_users_id_fkey",
+        "n|fk|public.wallet_transactions.wallet_transactions_user_id_users_id_fkey",
+        "e|fk|public.wallet_transactions.wallet_transactions_user_id_users_id_fkey",
+        "n|con|public.wallet_transactions.wallet_transactions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_transactions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.wallet_transactions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_transactions"
+      ],
+      "writes": [
+        "s|fk|public.wallet_transactions.wallet_transactions_topup_id_wallet_topups_id_fkey",
+        "n|fk|public.wallet_transactions.wallet_transactions_topup_id_wallet_topups_id_fkey",
+        "e|fk|public.wallet_transactions.wallet_transactions_topup_id_wallet_topups_id_fkey",
+        "n|con|public.wallet_transactions.wallet_transactions_topup_id_wallet_topups_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_transactions",
+        "n|sch|public",
+        "n|tbl|public.wallet_topups",
+        "n|sch|public",
+        "n|col|public.wallet_transactions.topup_id",
+        "n|col|public.wallet_topups.id",
+        "e|uniqueness|public.wallet_topups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet_transactions"
+      ],
+      "writes": [
+        "s|fk|public.wallet_transactions.wallet_transactions_market_order_id_market_orders_id_fkey",
+        "n|fk|public.wallet_transactions.wallet_transactions_market_order_id_market_orders_id_fkey",
+        "e|fk|public.wallet_transactions.wallet_transactions_market_order_id_market_orders_id_fkey",
+        "n|con|public.wallet_transactions.wallet_transactions_market_order_id_market_orders_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.wallet_transactions",
+        "n|sch|public",
+        "n|tbl|public.market_orders",
+        "n|sch|public",
+        "n|col|public.wallet_transactions.market_order_id",
+        "n|col|public.market_orders.id",
+        "e|uniqueness|public.market_orders.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_orders"
+      ],
+      "writes": [
+        "s|ck|public.market_orders.market_orders_payment_method_check",
+        "n|ck|public.market_orders.market_orders_payment_method_check",
+        "e|ck|public.market_orders.market_orders_payment_method_check",
+        "n|con|public.market_orders.market_orders_payment_method_check"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public",
+        "n|col|public.market_orders.payment_method"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_orders"
+      ],
+      "writes": [
+        "s|ck|public.market_orders.market_orders_payment_details_check",
+        "n|ck|public.market_orders.market_orders_payment_details_check",
+        "e|ck|public.market_orders.market_orders_payment_details_check",
+        "n|con|public.market_orders.market_orders_payment_details_check"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public",
+        "n|col|public.market_orders.payment_method",
+        "n|col|public.market_orders.payment_code",
+        "n|col|public.market_orders.expires_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_wallets",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "wallet_payment_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "wallet_topups",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "wallet_transactions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_orders",
+        "name": "payment_method",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'BANK_TRANSFER'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "balance_vnd",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "sepay_transaction_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "topup_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "outcome",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "amount_vnd",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "payment_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "reference_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "transfer_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "received_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "amount_vnd",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "payment_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'PENDING'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "paid_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "amount_vnd",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "balance_after_vnd",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "topup_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "market_order_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "user_wallets_user_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "wallet_topups_payment_code_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "payment_code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "wallet_topups_user_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_user_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_topup_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "topup_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"topup_id\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_order_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "market_order_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"market_order_id\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "user_wallets_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "wallet_payment_events_topup_id_wallet_topups_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "topup_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "wallet_topups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "wallet_topups_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_topup_id_wallet_topups_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "topup_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "wallet_topups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_market_order_id_market_orders_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "market_order_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "market_orders",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "user_wallets_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "wallet_payment_events_pkey",
+        "columns": [
+          "sepay_transaction_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "wallet_topups_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_orders",
+        "name": "market_orders_payment_method_check",
+        "value": "\"payment_method\" IN ('BANK_TRANSFER', 'WALLET')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_orders",
+        "name": "market_orders_payment_details_check",
+        "value": "(\"payment_method\" = 'BANK_TRANSFER' AND \"payment_code\" IS NOT NULL) OR (\"payment_method\" = 'WALLET' AND \"payment_code\" IS NULL AND \"expires_at\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_wallets",
+        "name": "user_wallets_balance_check",
+        "value": "\"balance_vnd\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "wallet_payment_events_outcome_check",
+        "value": "\"outcome\" IN ('CREDITED', 'UNMATCHED', 'REVIEW_REQUIRED', 'IGNORED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_payment_events",
+        "name": "wallet_payment_events_amount_check",
+        "value": "\"amount_vnd\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "wallet_topups_amount_check",
+        "value": "\"amount_vnd\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "wallet_topups_status_check",
+        "value": "\"status\" IN ('PENDING', 'PAID', 'REVIEW_REQUIRED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_topups",
+        "name": "wallet_topups_paid_at_check",
+        "value": "(\"status\" = 'PAID' AND \"paid_at\" IS NOT NULL) OR (\"status\" <> 'PAID' AND \"paid_at\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_type_check",
+        "value": "\"type\" IN ('CREDIT', 'DEBIT')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_amount_check",
+        "value": "\"amount_vnd\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_balance_check",
+        "value": "\"balance_after_vnd\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet_transactions",
+        "name": "wallet_transactions_reference_check",
+        "value": "(\"topup_id\" IS NOT NULL AND \"market_order_id\" IS NULL AND \"type\" = 'CREDIT') OR (\"topup_id\" IS NULL AND \"market_order_id\" IS NOT NULL AND \"type\" = 'DEBIT')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"market_orders\",\"payment_code\"]",
+      "set": {
+        "notNull": false
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"market_orders\",\"expires_at\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

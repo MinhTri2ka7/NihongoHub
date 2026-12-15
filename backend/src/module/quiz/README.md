@@ -1,8 +1,16 @@
 # Quiz API
 
+## HTTP contract tests — added 2026-12-12
+
+Cover bearer authentication, authenticated-user scoping, cursor/search forwarding,
+invalid quiz IDs, inaccessible quiz behavior, ordered A–D choices, correct-answer
+contract, and OpenAPI metadata through an isolated Nest application. Repository and
+service tests use fakes; no PostgreSQL connection is used. Concurrency and query-plan
+checks require a separate disposable database and are not part of this mock suite.
+
 ## Phạm vi đã duyệt
 
-Module này cấp nội dung cho quiz tự soạn dạng A–D. Backend truy vấn quiz public/published hoặc quiz thuộc user và trả nguyên bộ câu hỏi, gồm đáp án đúng; không nhận câu trả lời, tính điểm, lưu tiến độ hay quản lý hàng ôn. Frontend giữ toàn bộ mastery/retry state tạm như luồng quiz từ vựng.
+Module này cấp nội dung cho quiz tự soạn dạng A–D. Backend truy vấn quiz public/published hoặc quiz thuộc user và trả nguyên bộ câu hỏi, gồm đáp án đúng; không nhận từng câu trả lời, tính điểm, lưu mastery hay quản lý hàng ôn. Frontend giữ toàn bộ mastery/retry state tạm như luồng quiz từ vựng; Progress API chỉ nhận thống kê tổng hợp phiên đã hoàn tất.
 
 ## API
 
@@ -62,3 +70,12 @@ Kiểm tra PostgreSQL thật đã đạt: hai query list, tạo/import quiz riê
 đọc/ghi, batch lỗi không để lại dữ liệu dở, một từ thuộc nhiều quiz, constraint khi xóa,
 quyền public/private của custom quiz. Toàn bộ dữ liệu thử được rollback; catalogue
 vẫn rỗng. Backend health trả 200. Không cần đổi source hay build lại cho sửa lỗi schema này.
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../../../../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.

@@ -1,0 +1,1 @@
+ALTER TABLE "market_image_uploads" ADD COLUMN "staging_cleaned_at" timestamp with time zone;

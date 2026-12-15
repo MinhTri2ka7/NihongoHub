@@ -1,0 +1,61 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0f751e39-2f90-44ed-b4fa-1f7aefc29481",
+  "prevIds": [
+    "dfe8746b-ea67-41c8-bf29-f9e4fb1b2202"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_orders",
+        "market_orders_user_idempotency_unique"
+      ],
+      "writes": [
+        "s|idx|public.market_orders_user_idempotency_unique",
+        "n|idx|public.market_orders_user_idempotency_unique",
+        "e|idx|public.market_orders_user_idempotency_unique",
+        "n|rel|public.market_orders_user_idempotency_unique"
+      ],
+      "reads": [
+        "e|tbl|public.market_orders",
+        "n|sch|public",
+        "e|col|public.market_orders.user_id",
+        "e|col|public.market_orders.idempotency_key"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_orders",
+        "idempotency_key"
+      ],
+      "writes": [
+        "s|col|public.market_orders.idempotency_key",
+        "n|col|public.market_orders.idempotency_key",
+        "e|col|public.market_orders.idempotency_key"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"market_orders\",\"idempotency_key\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"market_orders_user_idempotency_unique\"]"
+    }
+  ]
+}

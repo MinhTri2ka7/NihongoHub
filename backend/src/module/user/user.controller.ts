@@ -10,7 +10,7 @@ import { AuthGuard } from '../auth/auth.guard.js';
 import { UserService } from './user.service.js';
 
 type AuthenticatedRequest = Request & {
-  authUser?: { userId: string; sessionId: string };
+  authUser?: { userId: string };
 };
 
 @ApiTags('Users')
@@ -26,10 +26,11 @@ export class UserController {
     description: 'The authenticated user profile.',
     schema: {
       type: 'object',
-      required: ['id', 'email', 'displayName'],
+      required: ['id', 'email', 'displayName', 'role'],
       properties: {
         id: { type: 'string', format: 'uuid' },
         email: { type: 'string', format: 'email' },
+        role: { type: 'string', enum: ['user', 'admin'] },
         displayName: { type: 'string', nullable: true },
       },
     },

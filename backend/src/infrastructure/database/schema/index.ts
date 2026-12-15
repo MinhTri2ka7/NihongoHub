@@ -1,4 +1,6 @@
 export { users } from './users.schema.js';
+export { marketImageUploads } from './market-image-uploads.schema.js';
+export { marketAuditLogs } from './market-audit-logs.schema.js';
 export { refreshTokens } from './refresh-tokens.schema.js';
 export { quizzes } from './quizzes.schema.js';
 export { quizQuestions } from './quiz-questions.schema.js';
@@ -21,3 +23,16 @@ export { grammarQuestions } from './grammar-questions.schema.js';
 export { grammarChoiceOptions } from './grammar-choice-options.schema.js';
 export { grammarReorderItems } from './grammar-reorder-items.schema.js';
 export { grammarRewriteAnswers } from './grammar-rewrite-answers.schema.js';
+export { learningActivitySessions } from './learning-activity-sessions.schema.js';
+export { marketProducts } from './market-products.schema.js';
+export {
+  marketBookFiles,
+  marketBookDownloadSessions,
+} from './market-book-files.schema.js';
+export { marketProductImages } from './market-product-images.schema.js';
+export { marketOrders } from './market-orders.schema.js';
+export { marketOrderItems } from './market-order-items.schema.js';
+export { userWallets } from './user-wallets.schema.js';
+export { walletTopups } from './wallet-topups.schema.js';
+export { walletTransactions } from './wallet-transactions.schema.js';
+export { walletPaymentEvents } from './wallet-payment-events.schema.js';

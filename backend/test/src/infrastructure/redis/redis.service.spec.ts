@@ -25,4 +25,28 @@ describe('RedisService', () => {
     await expect(service.consumeOnce('key', 0)).resolves.toBe(false);
     expect(set).not.toHaveBeenCalled();
   });
+
+  it('increments an OTP counter atomically and gives it the supplied expiry', async () => {
+    const evalScript = vi.fn().mockResolvedValue(3);
+    const service = new RedisService({ eval: evalScript } as never);
+
+    await expect(
+      service.incrementWithExpiry('auth:otp:attempts:jti', 42_000),
+    ).resolves.toBe(3);
+    expect(evalScript).toHaveBeenCalledWith(
+      expect.stringContaining("redis.call('INCR'"),
+      {
+        keys: ['auth:otp:attempts:jti'],
+        arguments: ['42000'],
+      },
+    );
+  });
+
+  it('rejects an invalid counter TTL before contacting Redis', async () => {
+    const evalScript = vi.fn();
+    const service = new RedisService({ eval: evalScript } as never);
+
+    await expect(service.incrementWithExpiry('key', 0)).rejects.toThrow();
+    expect(evalScript).not.toHaveBeenCalled();
+  });
 });

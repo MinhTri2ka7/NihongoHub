@@ -1,0 +1,1 @@
+ALTER TABLE "market_orders" DROP CONSTRAINT "market_orders_total_amount_check", ADD CONSTRAINT "market_orders_total_amount_check" CHECK ("total_amount_vnd" >= 0);

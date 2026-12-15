@@ -1095,6 +1095,43 @@ select {
   margin: 0;
   flex-shrink: 0;
 }
+.profile-menu {
+  position: relative;
+}
+.profile-menu summary {
+  list-style: none;
+  cursor: pointer;
+}
+.profile-menu summary::-webkit-details-marker {
+  display: none;
+}
+.profile-menu-panel {
+  position: absolute;
+  z-index: 40;
+  top: auto;
+  bottom: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  gap: 10px;
+  min-width: 170px;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 8px 24px #20384620;
+}
+.profile-menu-panel > * {
+  width: 100%;
+  white-space: nowrap;
+}
+.dashboard-account .admin-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .logout-button {
   display: inline-flex;
   justify-content: center;
@@ -1637,7 +1674,21 @@ select {
     margin: 0;
     padding: 0;
     border: 0;
-    gap: 10px;
+    gap: 7px;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .dashboard-account .admin-link {
+    min-height: 36px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .profile-menu-panel {
+    top: calc(100% + 10px);
+    bottom: auto;
   }
   .logout-button {
     min-height: 36px;
@@ -1652,11 +1703,13 @@ select {
   }
   .dashboard-nav {
     order: 3;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     gap: 4px;
   }
   .dashboard-nav a {
+    flex: 1 0 76px;
     min-height: 57px;
     padding: 5px 2px;
     gap: 3px;
@@ -1708,9 +1761,6 @@ select {
   }
 }
 @media (max-width: 640px) {
-  .dashboard-account .dashboard-profile {
-    display: none;
-  }
   .dashboard-content,
   .vocabulary-content {
     padding: 24px 18px 40px;
@@ -2030,6 +2080,17 @@ select {
   .quiz-pagination-summary {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+@media (max-width: 480px) {
+  .dashboard-account {
+    gap: 5px;
+  }
+  .dashboard-account .admin-link,
+  .dashboard-account .logout-button {
+    min-height: 34px;
+    padding: 5px 7px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

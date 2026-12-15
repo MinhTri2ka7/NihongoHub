@@ -22,10 +22,6 @@ export class AuthSessionService {
     private readonly jwt: JwtSignService,
   ) {}
 
-  isSessionActive(sessionId: string, userId: string): Promise<boolean> {
-    return this.repository.isSessionActive(sessionId, userId);
-  }
-
   async login(input: unknown) {
     const dto = LoginDto.fromInput(input);
     const user = await this.repository.findLoginUser(dto.email);
@@ -41,10 +37,10 @@ export class AuthSessionService {
       dto.password,
     );
     if (!passwordValid || !user.emailVerifiedAt) throw invalidCredentials();
-    return this.createSessionForUser(user.id);
+    return this.createSessionForUser(user.id, user.passwordHash);
   }
 
-  async createSessionForUser(userId: string) {
+  async createSessionForUser(userId: string, expectedPasswordHash: string) {
     const now = new Date();
     const sessionId = randomUUID();
     const absoluteExpiresAt = new Date(
@@ -57,16 +53,18 @@ export class AuthSessionService {
       ),
     );
     const refreshToken = randomBytes(48).toString('base64url');
-    await this.repository.createSession({
+    const created = await this.repository.createSession({
       sessionId,
       userId,
       tokenHash: this.hash(refreshToken),
       expiresAt,
       absoluteExpiresAt,
+      expectedPasswordHash,
     });
+    if (!created) throw invalidCredentials();
     const accessToken = await this.jwt.signToken({
       sub: userId,
-      sid: sessionId,
+      role: created.role,
     });
     return {
       accessToken,
@@ -91,7 +89,7 @@ export class AuthSessionService {
     if (!session) throw invalidCredentials();
     const accessToken = await this.jwt.signToken({
       sub: session.userId,
-      sid: session.sessionId,
+      role: session.role,
     });
     return {
       accessToken,

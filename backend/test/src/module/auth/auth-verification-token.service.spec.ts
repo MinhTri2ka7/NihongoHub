@@ -30,7 +30,6 @@ const reset: VerificationInput = {
   user: {
     userId: '00000000-0000-4000-8000-000000000001',
     email: 'learner@example.com',
-    credentialVersion: 2,
   },
   secret,
 };
@@ -239,9 +238,9 @@ describe('AuthVerificationTokenService', () => {
 
   it.each([
     { ...reset.user, userId: 'not-a-uuid' },
-    { ...reset.user, credentialVersion: -1 },
-    { ...reset.user, credentialVersion: 1.5 },
+    { ...reset.user, email: 'NOT-AN-EMAIL' },
     { ...reset.user, passwordHash },
+    { ...reset.user, credentialVersion: 2 },
   ])('rejects invalid reset identities (%#)', (user) => {
     expectTokenError(() =>
       service.readToken(

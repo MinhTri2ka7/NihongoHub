@@ -1,5 +1,27 @@
 ## Tài liệu kỹ thuật dành cho AI và lập trình viên
 
+## Kích hoạt local — 2026-12-15
+
+Đã áp dụng riêng hai migration admin 20261214163541_handy_venus và
+20261214164736_colorful_typhoid_mary trên database ứng dụng theo yêu cầu tạo tài
+khoản admin thử nghiệm. Đã cấp role cho đúng tài khoản người dùng chỉ định và
+khởi động lại backend. Login/profile và tám API admin đọc dữ liệu trả 200;
+JWT thiếu/sai trả 401, JWT role user trả 403. Phiên đăng nhập kiểm thử đã logout.
+Tài khoản mới đặt mật khẩu riêng qua Quên mật khẩu. Không lưu mật khẩu/token
+kiểm thử trong tài liệu. Trạng thái này thay phần “chưa áp dụng migration admin”
+trong các ghi nhận kiểm chứng trước đó; R2/CORS thật vẫn chưa được kiểm chứng.
+
+## Admin Chợ Nihongo — code 2026-12-14
+
+Frontend /admin, API /admin/market và /admin/wallet yêu cầu role admin trong access
+JWT đã verify. Xem src/module/market/admin/README.md. Cần áp dụng migration theo
+thứ tự trước khi chạy code mới; task này chưa chạy migration trên database ứng dụng.
+Cấp quyền có chủ đích: node scripts/set-user-role.mjs <email> admin (dry-run),
+thêm --apply để ghi; đăng nhập lại để nhận JWT role mới. Không có tài khoản tự được
+nâng quyền. Ảnh upload cần cấu hình bucket CORS từ scripts/market-upload-cors.example.json.
+Dọn staging/ảnh hết hạn: node scripts/cleanup-market-images.mjs (dry-run), --apply
+để thực hiện; script không đụng ảnh chính thức đã gắn sản phẩm. Không tự chạy cleanup.
+
 Trước mỗi lần viết hoặc sửa code backend, đọc [docs/backend/README.md](../docs/backend/README.md) và tuân thủ [AGENTS.md](./AGENTS.md). README kỹ thuật dẫn tới các quy ước trong [structure/](../docs/backend/structure/README.md), mô tả ranh giới giữa các phần và các kiểm tra bắt buộc.
 
 <p align="center">
@@ -32,16 +54,23 @@ Trước mỗi lần viết hoặc sửa code backend, đọc [docs/backend/READ
 ## Email infrastructure
 
 The [email module](src/infrastructure/email/README.md) exports `EmailService` for code,
-email verification code and study reminder messages. It uses Nodemailer SMTP with
-three HBS templates copied into `dist` during build. The `ses/` folder is a placeholder
-only. See [configuration](src/config/README.md) for validated SMTP settings.
+email verification code and study reminder messages. It uses the Resend Node.js SDK with
+three HBS templates copied into `dist` during build. See [configuration](src/config/README.md)
+for the validated `RESEND_API_KEY`, sender and request timeout settings.
 
 Email is disabled by default in `.env.example`. Local configuration supplied by the
 user is stored only in the Git-ignored `.env.local`; no real email is sent at startup
 or in tests. `AUTH_EMAIL_VERIFICATION_KEY` is configured separately from JWT settings
-and is used by the auth verification-token helper. AuthModule is not yet wired into
-AppModule and has no HTTP routes or email flow. Sending a reminder does not schedule
-it; the caller owns delivery policy and timing. SMTP acceptance is not inbox delivery.
+and is used by the auth verification-token helper. Auth sends registration OTPs through
+EmailService. Sending a reminder does not schedule it; the caller owns delivery policy
+and timing. Resend accepting an API request does not guarantee inbox delivery.
+
+## Market API
+
+The public catalog is served from PostgreSQL by [MarketModule](src/module/market/README.md).
+Product cover art is stored in Cloudflare R2; PostgreSQL keeps only the object key.
+For local demo catalog data, run `npm run db:seed:market-demo` from `backend/`.
+The script is restricted to the local `nihongo` database and R2 bucket `nihongo`.
 
 ## Continuous integration
 
@@ -339,11 +368,12 @@ port configured in `PORT`). A running backend returns HTTP 200:
 This endpoint checks application liveness only; it does not check database or
 external service connectivity. `uptime` is the process uptime in seconds.
 
-## S3 storage
+## Cloudflare R2 storage
 
-`src/infrastructure/storage/` configures S3 storage through `envConfig.s3` and is imported
-by `AppModule`. See [S3 configuration](./src/infrastructure/storage/README.md) for credentials,
-bucket settings, startup checks and how feature modules access the client.
+`src/infrastructure/storage/` configures Cloudflare R2 through its S3-compatible API,
+using `envConfig.r2` and the AWS SDK S3 client. It is imported by `AppModule`. See
+[R2 configuration](./src/infrastructure/storage/README.md) for credentials, bucket settings,
+startup checks and how feature modules access the client.
 
 ## HTTP exception handling
 
@@ -658,3 +688,41 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.
+
+## Upload file sách — đã triển khai code 2026-12-15
+
+Sản phẩm chọn URL hoặc file PDF/EPUB/ZIP tối đa 10 GiB. Multipart 32 MiB, 3 part
+đồng thời, API xin lại URL part lỗi, pause/resume và chỉ gắn READY. Checkout giữ
+snapshot file ID theo đơn. Tải sách bằng attachment stream 2 MiB/giây/request,
+Range/206/416 và cookie HttpOnly sau xác minh JWT/PAID; không gom cả file vào RAM.
+Xem [báo cáo và review](../docs/testing/BOOK_MULTIPART_REPORT.md). Migration mới
+20261215010355_spotty_the_hand chỉ kiểm chứng trên PostgreSQL riêng; chưa áp dụng
+vào database ứng dụng hoặc restart server ứng dụng. Không thêm package.
+
+## Đã kích hoạt local multipart — 2026-12-15
+
+Theo yêu cầu người dùng, đã áp dụng riêng migration 20261215010355_spotty_the_hand
+vào database local nihongo trong transaction + ledger, build và restart backend
+cổng 3000. Hai migration learning đã có ledger đúng hash, không chạy lại. Sản phẩm,
+đơn và dòng đơn giữ nguyên. Health/ready, API sản phẩm, học tập và purchases đều
+200; route multipart/download đã nạp và kiểm đúng JWT admin. Không tạo upload thử
+hoặc thay CORS bucket. Ghi nhận “chưa áp dụng migration multipart” trước đây đã
+được thay thế. Báo cáo: [Book multipart](../docs/testing/BOOK_MULTIPART_REPORT.md).
+
+## Checkout sách 0đ — đã sửa và kích hoạt local 2026-12-15
+
+Tổng đơn 0 được nhận miễn phí, không trừ/cập nhật số dư ví hoặc tạo ledger 0đ;
+đơn PAID, stock và snapshot sách vẫn atomic. Có tiền giữ debit và ledger >0.
+Frontend hiện Nhận miễn phí, chỉ link nạp ví khi thực sự thiếu tiền. Validator
+response được tách trong feature market/schemas. Migration
+20261215013528_tan_puppet_master đã áp dụng local; backend/frontend đã chạy lại.
+Kiểm chứng và review: [Free checkout report](../docs/testing/FREE_CHECKOUT_REPORT.md).

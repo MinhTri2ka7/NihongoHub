@@ -21,6 +21,10 @@ export const grammarStages = pgTable(
     stageNumber: integer('stage_number').notNull(),
     title: text('title').notNull(),
     description: text('description'),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

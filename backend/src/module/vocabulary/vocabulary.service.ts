@@ -246,27 +246,12 @@ export class VocabularyService {
     );
     const hasMore = rows.length > VOCABULARY_PAGE_SIZE;
     const pageRows = rows.slice(0, VOCABULARY_PAGE_SIZE);
-    const stageRecords = await this.repository.findCurrentStageRecords(
-      userId,
-      pageRows.filter((topic) => topic.isEnrolled).map((topic) => topic.id),
-    );
-    const currentStageByTopic = new Map(
-      stageRecords.map((stage) => [stage.topicId, stage]),
-    );
     const lastTopic = pageRows.at(-1);
     return {
       items: pageRows.map(({ orderIndex: _orderIndex, ...topic }) => {
-        const currentStage = currentStageByTopic.get(topic.id);
         return {
           ...topic,
           masteredWords: Math.min(topic.masteredWords, topic.wordCount),
-          currentStage: currentStage
-            ? {
-                id: currentStage.id,
-                title: currentStage.title,
-                stageNumber: currentStage.stageNumber,
-              }
-            : null,
         };
       }),
       limit: VOCABULARY_PAGE_SIZE,

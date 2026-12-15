@@ -54,7 +54,7 @@ import { VocabularyStageWordsDto } from './dto/vocabulary-stage-words.dto.js';
 import { VocabularyService } from './vocabulary.service.js';
 
 type AuthenticatedRequest = Request & {
-  authUser?: { userId: string; sessionId: string };
+  authUser?: { userId: string };
 };
 
 const errorResponseSchema = {

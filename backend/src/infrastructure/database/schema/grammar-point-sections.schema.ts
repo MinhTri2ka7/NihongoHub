@@ -34,6 +34,10 @@ export const grammarPointSections = pgTable(
     theoryContent: jsonb('theory_content')
       .$type<GrammarTheoryBlock[]>()
       .notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -48,10 +52,7 @@ export const grammarPointSections = pgTable(
       table.sectionOrder,
       table.id,
     ),
-    check(
-      'grammar_point_sections_order_check',
-      sql`${table.sectionOrder} > 0`,
-    ),
+    check('grammar_point_sections_order_check', sql`${table.sectionOrder} > 0`),
     check(
       'grammar_point_sections_content_array_check',
       sql`jsonb_typeof(${table.theoryContent}) = 'array'`,

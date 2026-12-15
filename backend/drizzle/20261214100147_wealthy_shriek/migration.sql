@@ -1,0 +1,2 @@
+ALTER TABLE "market_orders" ADD COLUMN "idempotency_key" uuid;--> statement-breakpoint
+CREATE UNIQUE INDEX "market_orders_user_idempotency_unique" ON "market_orders" ("user_id","idempotency_key") WHERE "idempotency_key" IS NOT NULL;

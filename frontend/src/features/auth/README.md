@@ -1,5 +1,45 @@
 # Auth frontend
 
+## Admin navigation và profile role — 2026-12-14
+
+User schema đọc role user/admin tùy chọn để tương thích response cũ. Store giữ
+role trong whitelist profile; thiếu role không được render admin. LogoutButton
+thêm prop showAdminLink (mặc định true), hiện liên kết /admin khi user.role=admin;
+shell admin tắt liên kết trùng và giữ logout trên cả desktop/mobile. Trong header
+học, nút đăng xuất luôn nằm cạnh avatar; avatar admin mở menu chỉ chứa link Quản trị.
+Menu mở lên trên ở sidebar desktop và mở xuống dưới trên header mobile. Không lưu
+role client làm bằng chứng phân quyền API; không thay auth queue hoặc token storage.
+
+## Reset mật khẩu — đã triển khai theo yêu cầu 2026-12-14
+
+Trang quên mật khẩu chỉ tạo verification flow rồi chuyển sang `/reset-password`;
+trang reset tự gửi OTP ở nền, hiển thị trạng thái và nút “Gửi lại mã” có đếm
+ngược cooldown 30 giây. OTP và token chỉ ở bộ nhớ tab; reload thì bắt đầu yêu cầu
+mới. Khi API xác nhận reset thành công, xóa flow và yêu cầu đăng nhập lại.
+
+```mermaid
+sequenceDiagram
+    actor User as Người dùng
+    participant Screen as Frontend auth screens
+    participant Session as Auth session memory
+    participant API as Backend Auth
+    User->>Screen: Gửi email reset
+    Screen->>API: POST /auth/password-reset/request
+    API-->>Screen: Token opaque và TTL, phản hồi chung
+    Screen->>Session: Giữ token trong bộ nhớ tab
+    Screen-->>User: Chuyển sang trang mật khẩu mới
+    Screen->>API: POST /auth/password-reset/send-code
+    API-->>Screen: Phản hồi không tiết lộ tài khoản
+    opt Người dùng chưa nhận email và hết cooldown
+        User->>Screen: Chọn Gửi lại mã
+        Screen->>API: Gửi lại token opaque
+    end
+    User->>Screen: Nhập OTP và mật khẩu mới
+    Screen->>API: POST /auth/password-reset/confirm
+    API-->>Screen: HTTP 204 hoặc lỗi
+    Screen-->>User: Thành công thì về đăng nhập
+```
+
 ## Thiết kế đã duyệt và hiện trạng
 
 Ngày 2026-11-27: theo yêu cầu mới nhất, access JWT được lưu trong `localStorage` dưới khóa `nihongo.accessToken`; refresh token dùng cookie HttpOnly do backend quản lý. Zustand không chứa token. Verify đăng ký trả access JWT và đặt refresh cookie; frontend chạy cổng 3001, backend cổng 3000.
@@ -57,13 +97,13 @@ sequenceDiagram
 - `components/auth-state.tsx`: trạng thái profile-pending và xác thực thành công dùng lại ở login/verify.
 - `providers/auth-provider.tsx`: khôi phục phiên một lần ở client bằng refresh và Get Me.
 - `components/auth-layout.tsx`: bố cục chỉ dành cho route auth; Brand vẫn dùng chung ở `src/components/layout/`.
-- `services/auth.service.ts`: tách login, register, verifyRegister, requestPasswordReset, confirmPasswordReset, logout, refresh, getMe; Zod kiểm tra payload/response, không import React/store.
+- `services/auth.service.ts`: tách login, register, verifyRegister, requestPasswordReset, sendPasswordResetCode, confirmPasswordReset, logout, refresh, getMe; Zod kiểm tra payload/response, không import React/store.
 - `services/auth-client.ts`: wiring browser, client public/protected và cập nhật global store; không dùng làm phiên server.
 - `getProtectedApiClient()` cung cấp protected Axios client có Bearer/refresh hiện hữu cho service feature cần API đăng nhập; không dùng làm singleton phiên phía server.
 - `services/auth-controller.ts`: điều phối action và hàng đợi cookie, khôi phục phiên, tách chấp nhận credential khỏi tải hồ sơ; không phụ thuộc React hoặc singleton store.
 - `services/auth-session.ts`: giữ access token/generation/refresh trong closure, đồng bộ access token vào `localStorage` phía browser; không persist token ở Zustand hoặc server. Verification flow vẫn chỉ ở bộ nhớ.
 - `services/auth-errors.ts`: map mã lỗi sang tiếng Việt; không render raw message/stack API. 429 hiển thị Retry-After dạng giây nếu có, không tự gửi lại.
-- HTTP client mặc định chờ 30 giây; gửi OTP đăng ký chạy riêng với timeout 130 giây để phù hợp SMTP timeout 120 giây. `AUTH_PROVIDER_UNAVAILABLE` hiển thị lỗi gửi mã và nút thử lại tại màn hình verify.
+- HTTP client mặc định chờ 30 giây; gửi OTP đăng ký/reset dùng timeout 130 giây để phù hợp Resend timeout backend tối đa 120 giây. Register hiển thị lỗi gửi; reset giữ phản hồi chung để không tiết lộ tài khoản và cho gửi lại sau cooldown.
 - `schemas/auth.schema.ts`: form/request/response Zod. Email trim, mật khẩu không trim; confirmPassword không gửi API.
 - `types/auth.types.ts`: request/response auth; User import từ src/types/user.ts.
 - `server/auth.ts`: server-only, getServerUser(accessToken, signal?) tạo client riêng từng lần và xác thực bằng GET /users/me; không chỉ decode JWT. Không tự đọc token bộ nhớ browser hoặc refresh từ server.
@@ -115,15 +155,16 @@ Mỗi screen sở hữu nội dung, validation và submit riêng. Các screen t�
 | POST /auth/register | email, password | verificationToken, expiresIn giây; không chờ gửi mail |
 | POST /auth/register/send-code | verificationToken | HTTP 204; được gọi nền từ màn hình verify, lỗi gửi cho phép thử lại |
 | POST /auth/register/verify | verificationToken, otp | accessToken, tokenType Bearer, expiresIn giây; refresh token qua cookie HttpOnly |
-| POST /auth/password-reset/request | email | verificationToken, expiresIn giây; giống nhau cho email có/không tồn tại |
-| POST /auth/password-reset/confirm | verificationToken, otp, newPassword | HTTP 2xx, không phụ thuộc body |
+| POST /auth/password-reset/request | email | HTTP 202; verificationToken, expiresIn giây; cùng schema cho mọi email |
+| POST /auth/password-reset/send-code | verificationToken | HTTP 204; gửi OTP nền, cooldown 30 giây, có thể gọi lại |
+| POST /auth/password-reset/confirm | verificationToken, otp, newPassword | HTTP 204; hash mật khẩu và thu hồi mọi phiên |
 | POST /auth/refresh | Không body, browser gửi cookie | accessToken, tokenType Bearer, expiresIn giây |
 | POST /auth/logout | Không body, browser gửi cookie | HTTP 204 |
 | GET /users/me | Authorization Bearer | id, email; displayName nullable/tùy chọn; strip field khác |
 
-UI giới hạn mật khẩu mới 8–128 ký tự, email tối đa 254, OTP 6 chữ số giữ số 0 đầu. Đây là policy frontend đề xuất, chưa có policy DTO backend để xác nhận đồng nhất. expiresIn giây của response OTP là lựa chọn frontend cần backend xác nhận. OTP và mật khẩu mới được gửi cùng request reset confirm; không tự tạo endpoint kiểm tra OTP riêng.
+Frontend và backend cùng giới hạn mật khẩu mới 8–128 ký tự Unicode (tối đa 1024 byte UTF-8), email tối đa 254 ký tự, OTP đúng 6 chữ số và giữ số 0 đầu. `expiresIn` do token mã hóa backend quyết định. OTP và mật khẩu mới được gửi cùng request reset confirm; không có API kiểm tra OTP riêng.
 
-Backend API mặc định ở `http://localhost:3000`; frontend dev dùng `http://localhost:3001`. Backend đã triển khai hash/verify, email OTP, TTL/chống replay, cấp cookie, CORS allowlist với credentials và `GET /users/me`. Client dùng withCredentials ở login/verify/refresh/logout/reset confirm. Logout đã có route backend, Origin allowlist và thu hồi refresh family; reset chưa có route backend.
+Backend API mặc định ở `http://localhost:3000`; frontend dev dùng `http://localhost:3001`. Backend đã triển khai hash/verify, email OTP, TTL/chống replay, cấp cookie, CORS allowlist với credentials, `GET /users/me` và ba API reset. Client dùng withCredentials ở login/verify/refresh/logout/reset confirm. Migration `credential_version` đã tạo nhưng chưa áp dụng database.
 
 ## Luồng đăng nhập và refresh
 
@@ -180,25 +221,42 @@ sequenceDiagram
     participant M as Email người dùng
     U->>F: Nhập email và dữ liệu đăng ký hoặc reset
     F->>F: Validate đầu vào
-    F->>A: POST /auth/register
-    A-->>F: Verification token và thời hạn
-    F->>F: Giữ flow trong bộ nhớ, chuyển trang xác minh ngay
-    F->>A: POST /auth/register/send-code chạy nền
-    A->>M: Gửi OTP
-    M-->>A: Kết quả gửi
-    A-->>F: 204 hoặc lỗi để hiển thị thử lại
-    U->>F: Nhập OTP và mật khẩu mới nếu reset
-    F->>A: Gửi token opaque kèm dữ liệu xác minh
-    alt Xác minh thành công
-        A-->>F: Cấp phiên đăng ký hoặc xác nhận reset
-        F-->>U: Thành công; reset yêu cầu login lại
-    else OTP sai, hết hạn hoặc token đã dùng
-        A-->>F: Mã lỗi
-        F-->>U: Nhập lại hoặc bắt đầu phiên mới
+    alt Đăng ký
+        F->>A: POST /auth/register
+        A-->>F: Verification token và thời hạn
+        F->>F: Giữ flow trong bộ nhớ, chuyển trang xác minh
+        F->>A: POST /auth/register/send-code chạy nền
+        A->>M: Gửi OTP
+        A-->>F: 204 hoặc lỗi gửi để thử lại
+        F->>A: POST /auth/register/verify với token và OTP
+        alt OTP đúng
+            A-->>F: Access JWT và refresh cookie
+        else OTP sai/hết hạn/replay
+            A-->>F: Mã lỗi an toàn
+        end
+    else Quên mật khẩu
+        F->>A: POST /auth/password-reset/request
+        A-->>F: Cùng schema token và thời hạn cho mọi email
+        F->>F: Giữ flow trong bộ nhớ, mở trang mật khẩu mới
+        F->>A: POST /auth/password-reset/send-code
+        A->>M: Gửi OTP nền nếu token gắn user hợp lệ
+        A-->>F: 204 chung
+        opt Hết cooldown 30 giây
+            U->>F: Chọn Gửi lại mã
+            F->>A: Gọi lại send-code
+        end
+        U->>F: Nhập OTP và mật khẩu mới
+        F->>A: POST /auth/password-reset/confirm
+        alt Đổi mật khẩu thành công
+            A-->>F: 204, mọi phiên bị thu hồi
+            F-->>U: Yêu cầu đăng nhập lại
+        else OTP sai/hết hạn/token cũ
+            A-->>F: Mã lỗi an toàn
+        end
     end
 ```
 
-Đăng ký trả token trước khi gửi email. Màn hình verify tự gọi send-code ở nền; lỗi/timeout gửi được hiển thị kèm nút gửi lại và không khóa nhập OTP. SMTP timeout phía backend 120 giây, timeout request gửi mã phía client 130 giây; timeout đăng ký chỉ 30 giây. Flow OTP chỉ trong bộ nhớ: tải lại verify/reset yêu cầu bắt đầu lại. Không đưa email/OTP/verification token vào URL hoặc storage. Access JWT là ngoại lệ theo yêu cầu, được lưu trong localStorage. TTL client chỉ phục vụ UI; backend quyết định hiệu lực thật.
+Đăng ký trả token trước khi gửi email; màn verify tự gọi send-code ở nền và hiển thị lỗi gửi cùng nút thử lại. Reset cũng chuyển trang trước; trang mật khẩu mới tự gọi send-code, hiển thị trạng thái trung tính và nút “Gửi lại mã” khóa 30 giây. Resend request có thể mất đến timeout provider; UI vẫn cho nhập OTP. Flow OTP chỉ trong bộ nhớ: tải lại verify/reset yêu cầu bắt đầu lại. Không đưa email/OTP/verification token vào URL hoặc storage. Access JWT là ngoại lệ theo yêu cầu, được lưu trong localStorage. TTL client chỉ phục vụ UI; backend quyết định hiệu lực thật.
 
 ## Kiểm chứng
 

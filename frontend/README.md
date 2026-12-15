@@ -1,5 +1,58 @@
 # NihongoHub Frontend
 
+## Kích hoạt local — 2026-12-15
+
+Đã áp dụng riêng hai migration admin 20261214163541_handy_venus và
+20261214164736_colorful_typhoid_mary trên database ứng dụng theo yêu cầu tạo tài
+khoản admin thử nghiệm. Đã cấp role cho đúng tài khoản người dùng chỉ định và
+khởi động lại backend. Login/profile và tám API admin đọc dữ liệu trả 200;
+JWT thiếu/sai trả 401, JWT role user trả 403. Phiên đăng nhập kiểm thử đã logout.
+Tài khoản mới đặt mật khẩu riêng qua Quên mật khẩu. Không lưu mật khẩu/token
+kiểm thử trong tài liệu. Trạng thái này thay phần “chưa áp dụng migration admin”
+trong các ghi nhận kiểm chứng trước đó; R2/CORS thật vẫn chưa được kiểm chứng.
+
+## Admin Chợ Nihongo — code 2026-12-14
+
+/admin và /admin/products, orders, wallet, audit dùng UI xanh/Nunito hiện tại, dữ
+liệu API thật. Menu Quản trị chỉ hiện với profile role admin; backend vẫn xác minh
+role trong JWT. Sản phẩm thêm/sửa/ẩn, upload PENDING → PUT R2 → confirm READY,
+phân trang server chọn ID trước. Đơn và ví chỉ đọc, nhật ký từ thao tác sản phẩm.
+Không thêm dependency frontend; hướng dẫn tại src/features/admin/README.md.
+Cần backend/schema admin sẵn sàng và JWT mới có role trước khi sử dụng thực tế.
+
+## Chợ Nihongo — 2026-12-14
+
+`/market` lấy danh mục đã publish từ PostgreSQL qua Market API, có tìm kiếm/lọc;
+`/market/[slug]` lấy chi tiết theo slug; `/market/cart` resolve giỏ từ catalog API;
+`/market/wallet` xem số dư, lịch sử, tạo QR nạp và theo dõi trạng thái; `/market/purchases`
+hiển thị sách từ đơn đã thanh toán và chỉ mở link HTTPS của user hiện tại. Admin
+nhập URL sách ở form sản phẩm; backend lưu snapshot URL vào dòng đơn, không trả
+URL qua catalog public. Checkout trừ ví trực tiếp, không tạo QR riêng cho đơn.
+Không có banner lớn hoặc bộ đếm danh mục. Menu dùng chung thêm Chợ Nihongo.
+Giỏ lưu localStorage key `nihongo.market.cart` dưới dạng `{ productId, quantity }[]`,
+không giá hoặc thông tin sản phẩm; giá hiển thị lấy từ danh mục hiện hành.
+Mỗi lần thêm tăng 1 và mở giỏ; nút −/+ chỉnh từ 1–99, tổng tiền/badge theo số lượng.
+Giỏ `string[]` cũ được khôi phục với mỗi sản phẩm số lượng 1. Bố cục giỏ gọn,
+danh sách trong khung trắng và phần tạm tính rút ngắn theo thiết kế đã duyệt.
+Ảnh bìa được đọc từ Cloudflare R2 qua backend; PostgreSQL chỉ lưu object key.
+Sáu sản phẩm và SVG bìa demo được nạp bằng `npm run db:seed:market-demo` trong
+`backend/`. Danh mục không dùng mock tĩnh. Checkout gửi ID/số lượng và backend
+tính giá, ghi đơn `PAID`, trừ ví cùng ledger trong một transaction. Nạp ví tạo QR
+VietQR riêng; số dư chỉ được ghi có sau webhook SePay hợp lệ và chống xử lý trùng.
+Tủ sách đã mở: đơn `PAID` của user hiện tại hiện ở `/market/purchases`; link
+HTTPS mở bằng nút **Xem sách**, còn sách chưa được gắn link vẫn có mặt trong danh
+sách. Không thêm dependency.
+
+## Thu gọn menu học và trang chủ — 2026-12-15
+
+LearningHeader chỉ hiện Từ vựng, Ngữ pháp, Quiz và Chợ Nihongo. Bỏ menu Bài học,
+Tiến độ, Tổng quan vì các anchor cũ không phải trang riêng. Route `/` vẫn là trang
+bắt đầu học, nhưng không gọi API Progress hoặc hiện khối thống kê/hoạt động có thể
+báo lỗi. Progress API và ghi nhận phiên học trong các màn bài tập vẫn hoạt động.
+Thiết kế, API, cấu trúc và kiểm chứng tại [Market README](src/features/market/README.md).
+Checkout dùng UUID `Idempotency-Key`, giữ key khi retry đúng cùng giỏ và tạo key mới
+khi giỏ thay đổi. Backend bảo vệ việc ghi đơn/trừ ví bằng PostgreSQL và Redis.
+
 ## Nút đăng xuất trên toàn bộ trang học — 2026-12-08
 
 LearningHeader thêm slot accountAction (ReactNode), giữ UI chung không import
@@ -264,3 +317,54 @@ Kiểm chứng: typecheck/lint/build đạt, Node 39/40 (lỗi timeout register 
 browser mock kiểm tra 5 route ở desktop/mobile, lỗi/retry và token xóa đạt;
 browser/API/DB thật xác nhận cookie xóa, access/refresh bị từ chối, reload vẫn
 đăng xuất, phiên thiết bị khác giữ nguyên. Tài khoản kiểm thử tạm đã được xóa.
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.
+
+## Upload file sách — đã triển khai code 2026-12-15
+
+Sản phẩm chọn URL hoặc file PDF/EPUB/ZIP tối đa 10 GiB. Multipart 32 MiB, 3 part
+đồng thời, API xin lại URL part lỗi, pause/resume và chỉ gắn READY. Checkout giữ
+snapshot file ID theo đơn. Tải sách bằng attachment stream 2 MiB/giây/request,
+Range/206/416 và cookie HttpOnly sau xác minh JWT/PAID; không gom cả file vào RAM.
+Xem [báo cáo và review](../docs/testing/BOOK_MULTIPART_REPORT.md). Migration mới
+20261215010355_spotty_the_hand chỉ kiểm chứng trên PostgreSQL riêng; chưa áp dụng
+vào database ứng dụng hoặc restart server ứng dụng. Không thêm package.
+
+## Khôi phục server local — 2026-12-15
+
+Lỗi error boundary ở /admin/products do next start vẫn giữ manifest cũ sau khi
+.next được build lại: một chunk JavaScript trong HTML trả 404. Đã restart riêng
+frontend cổng 3001 bằng build hiện tại; assets của products/quizzes/vocabulary/
+grammar đều 200. Khi build lại cùng thư mục .next, phải đồng bộ/restart server
+production local sau build; không giữ server cũ dùng artifact vừa thay đổi.
+Không áp dụng migration hoặc restart backend trong lần khôi phục này.
+Browser fixture trên cổng 3001 render bảng 20 dòng, không runtime error; mô phỏng
+TOKEN_EXPIRED dẫn tới đúng một POST refresh và retry GET profile thành công.
+9 test auth/refresh liên quan đạt. Điều này không xác nhận cookie phiên thật của
+người dùng còn hạn; nếu refresh cookie hết hạn, cần đăng nhập lại.
+
+## Đã kích hoạt local multipart — 2026-12-15
+
+Theo yêu cầu người dùng, đã áp dụng riêng migration 20261215010355_spotty_the_hand
+vào database local nihongo trong transaction + ledger, build và restart backend
+cổng 3000. Hai migration learning đã có ledger đúng hash, không chạy lại. Sản phẩm,
+đơn và dòng đơn giữ nguyên. Health/ready, API sản phẩm, học tập và purchases đều
+200; route multipart/download đã nạp và kiểm đúng JWT admin. Không tạo upload thử
+hoặc thay CORS bucket. Ghi nhận “chưa áp dụng migration multipart” trước đây đã
+được thay thế. Báo cáo: [Book multipart](../docs/testing/BOOK_MULTIPART_REPORT.md).
+
+## Checkout sách 0đ — đã sửa và kích hoạt local 2026-12-15
+
+Tổng đơn 0 được nhận miễn phí, không trừ/cập nhật số dư ví hoặc tạo ledger 0đ;
+đơn PAID, stock và snapshot sách vẫn atomic. Có tiền giữ debit và ledger >0.
+Frontend hiện Nhận miễn phí, chỉ link nạp ví khi thực sự thiếu tiền. Validator
+response được tách trong feature market/schemas. Migration
+20261215013528_tan_puppet_master đã áp dụng local; backend/frontend đã chạy lại.
+Kiểm chứng và review: [Free checkout report](../docs/testing/FREE_CHECKOUT_REPORT.md).

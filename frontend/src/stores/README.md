@@ -1,5 +1,10 @@
 # src/stores
 
+## Admin role — 2026-12-14
+
+setUser giữ role user/admin trong whitelist profile khi có; không tự gán admin khi
+thiếu role. Không thay token, auth queue hoặc persist. Role client chỉ điều khiển UI.
+
 ## Thiết kế đã duyệt
 
 Người dùng duyệt triển khai auth, gọi API trực tiếp và thiết kế giao diện ngày 2026-11-25. Auth Store global dùng Zustand: user, status, setUser, clearSession; không token, OTP, password, persist/devtools. Store client không dùng làm bằng chứng phân quyền server.

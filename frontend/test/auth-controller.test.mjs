@@ -18,7 +18,7 @@ function harness(overrides = {}) {
     clearSession: () => Object.assign(state, { user: null, status: 'unauthenticated' }),
   };
   const unsupported = async () => { throw new Error('Unexpected service call'); };
-  const service = { login: unsupported, register: unsupported, sendRegistrationCode: unsupported, verifyRegister: unsupported, requestPasswordReset: unsupported, confirmPasswordReset: unsupported, refresh: unsupported, logout: unsupported, getMe: async () => user, ...overrides };
+  const service = { login: unsupported, register: unsupported, sendRegistrationCode: unsupported, verifyRegister: unsupported, requestPasswordReset: unsupported, sendPasswordResetCode: unsupported, confirmPasswordReset: unsupported, refresh: unsupported, logout: unsupported, getMe: async () => user, ...overrides };
   const controller = createAuthController(session, () => service, () => store);
   return { session, state, controller };
 }
@@ -239,4 +239,24 @@ test('a login waits for password reset and its new session is not cleared by the
   assert.equal(cookieOwner, 'B');
   assert.equal(state.status, 'authenticated');
   assert.equal(session.getToken(), 'access-B');
+});
+
+test('password reset code send is single-flight and uses the active reset token', async () => {
+  const started = deferred();
+  const release = deferred();
+  let sendCalls = 0;
+  const { controller, session } = harness({
+    requestPasswordReset: async () => ({ verificationToken: 'reset-opaque', expiresIn: 300 }),
+    sendPasswordResetCode: async (token) => { sendCalls++; assert.equal(token, 'reset-opaque'); started.resolve(); await release.promise; },
+  });
+
+  await controller.requestPasswordReset(user.email);
+  assert.equal(session.getVerification().purpose, 'reset');
+  const first = controller.sendPasswordResetCode();
+  const second = controller.sendPasswordResetCode();
+  assert.equal(first, second);
+  await started.promise;
+  assert.equal(sendCalls, 1);
+  release.resolve();
+  await Promise.all([first, second]);
 });

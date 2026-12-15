@@ -75,7 +75,7 @@ sequenceDiagram
 
 ## Hook và component
 
-- `useVocabularyQuiz(words)`: quản lý câu hỏi, đáp án, điểm/trạng thái từng từ, hàng ôn và chặng trong component state; không persist hoặc gọi API ghi. Dùng trong `VocabularyQuiz`.
+- `useVocabularyQuiz(words)`: quản lý câu hỏi, đáp án, điểm/trạng thái từng từ, hàng ôn và chặng trong component state. Dùng trong `VocabularyQuiz`; kết quả hoàn tất chỉ gửi thống kê tổng hợp qua feature `progress`.
 - `useCustomQuiz(questions)`: quản lý lựa chọn A–D, kết quả từng câu, điểm và kết thúc/làm lại. Dùng trong `CustomQuiz`.
 - `VocabularyMultipleChoice`, `VocabularyFreeResponse`, `CustomMultipleChoice`: nhận câu hiện tại và callback điều khiển từ hook của screen tương ứng. Đây là component riêng của feature, không phải component dùng chung giữa feature.
 - Component dùng chung ngoài feature: không thêm.

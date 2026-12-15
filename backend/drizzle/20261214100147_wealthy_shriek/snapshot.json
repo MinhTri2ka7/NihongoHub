@@ -1,0 +1,99 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2b956b3f-eed3-4b7c-a1a7-5ac413d4c699",
+  "prevIds": [
+    "fcaef369-1a4a-4033-8a21-b2cf254d0237"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_orders",
+        "idempotency_key"
+      ],
+      "writes": [
+        "s|col|public.market_orders.idempotency_key",
+        "n|col|public.market_orders.idempotency_key",
+        "e|col|public.market_orders.idempotency_key"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_orders",
+        "market_orders_user_idempotency_unique"
+      ],
+      "writes": [
+        "s|idx|public.market_orders_user_idempotency_unique",
+        "n|idx|public.market_orders_user_idempotency_unique",
+        "e|idx|public.market_orders_user_idempotency_unique",
+        "n|rel|public.market_orders_user_idempotency_unique"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public",
+        "n|col|public.market_orders.user_id",
+        "n|col|public.market_orders.idempotency_key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_orders",
+        "name": "idempotency_key",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_orders",
+        "name": "market_orders_user_idempotency_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "idempotency_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"idempotency_key\" IS NOT NULL",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

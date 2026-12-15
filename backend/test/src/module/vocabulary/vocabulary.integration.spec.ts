@@ -4,7 +4,6 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthSessionService } from '../../../../src/module/auth/auth-session.service.js';
 import { AuthGuard } from '../../../../src/module/auth/auth.guard.js';
 import { VocabularyController } from '../../../../src/module/vocabulary/vocabulary.controller.js';
 import { VocabularyService } from '../../../../src/module/vocabulary/vocabulary.service.js';
@@ -32,13 +31,8 @@ describe('VocabularyController HTTP integration', () => {
           useValue: {
             verifyToken: vi.fn().mockResolvedValue({
               sub: 'learner-id',
-              sid: 'session-id',
             }),
           },
-        },
-        {
-          provide: AuthSessionService,
-          useValue: { isSessionActive: vi.fn().mockResolvedValue(true) },
         },
       ],
     }).compile();
@@ -51,7 +45,7 @@ describe('VocabularyController HTTP integration', () => {
   });
 
   it('serves the topic list for the authenticated learner', async () => {
-    const page = { items: [], limit: 20, hasMore: false, nextCursor: null };
+    const page = { items: [], limit: 30, hasMore: false, nextCursor: null };
     vocabulary.listTopics.mockResolvedValue(page);
 
     await request(app.getHttpServer())
@@ -60,13 +54,18 @@ describe('VocabularyController HTTP integration', () => {
       .expect(200)
       .expect(page);
 
-    expect(vocabulary.listTopics).toHaveBeenCalledWith('learner-id', undefined);
+    expect(vocabulary.listTopics).toHaveBeenCalledWith(
+      'learner-id',
+      undefined,
+      undefined,
+      undefined,
+    );
   });
 
   it('passes a topic cursor to the authenticated service', async () => {
     vocabulary.listTopics.mockResolvedValue({
       items: [],
-      limit: 20,
+      limit: 30,
       hasMore: false,
       nextCursor: null,
     });
@@ -79,6 +78,8 @@ describe('VocabularyController HTTP integration', () => {
     expect(vocabulary.listTopics).toHaveBeenCalledWith(
       'learner-id',
       'topic-cursor',
+      undefined,
+      undefined,
     );
   });
 

@@ -1,7 +1,12 @@
-export type LearningIconName = 'overview' | 'lessons' | 'vocabulary' | 'grammar' | 'quizzes' | 'progress' | 'target' | 'listening' | 'matching' | 'drag' | 'memory';
+export type LearningIconName = 'overview' | 'lessons' | 'vocabulary' | 'grammar' | 'quizzes' | 'progress' | 'target' | 'listening' | 'matching' | 'drag' | 'memory' | 'market' | 'cart' | 'wallet' | 'search' | 'check';
 
 export function LearningIcon({ name }: { name: LearningIconName }) {
   const paths = {
+    market: <><path d="M3 10V5h18v5M3 5l2-3h14l2 3M4 10v11h16V10M9 21v-7h6v7" /><path d="M3 10a3 3 0 0 0 4 0 3 3 0 0 0 5 0 3 3 0 0 0 5 0 3 3 0 0 0 4 0" /></>,
+    cart: <><path d="M5 7h14l2 14H3L5 7Z" /><path d="M8 8V6a4 4 0 0 1 8 0v2" /></>,
+    wallet: <><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 9h18M16 15h.01M7 5V3h11" /></>,
+    search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
+    check: <path d="m5 12 4 4L19 6" />,
     overview: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" /></>,
     lessons: <><path d="M12 5v16M3 4h4a6 6 0 0 1 5 2 6 6 0 0 1 5-2h4v15h-4a7 7 0 0 0-5 2 7 7 0 0 0-5-2H3Z" /></>,
     vocabulary: <><rect x="7" y="3" width="14" height="16" rx="3" /><path d="M16 19v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2M11 8h6M11 12h4" /></>,

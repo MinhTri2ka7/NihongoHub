@@ -1,8 +1,4 @@
-import type Mail from 'nodemailer/lib/mailer';
-import type { SMTPSentMessageInfo } from 'nodemailer/lib/smtp-transport';
+import type { Resend } from 'resend';
 
-export const SMTP_TRANSPORT = Symbol('SMTP_TRANSPORT');
-export type SmtpTransport = Pick<
-  Mail<SMTPSentMessageInfo>,
-  'sendMail' | 'close'
->;
+export const RESEND_CLIENT = Symbol('RESEND_CLIENT');
+export type ResendClient = Pick<Resend, 'emails'>;

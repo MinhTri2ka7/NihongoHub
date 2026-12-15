@@ -1,17 +1,28 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { retryCount } from '../../learning/word-mastery';
-import type { CustomQuizQuestion, QuizAnswerLabel } from '../types/quiz.types';
-import { applyAnswer, learningPolicy, type WordLearningState } from '../learning-policy';
+import { useState } from "react";
+import { retryCount } from "../../learning/word-mastery";
+import type { CustomQuizQuestion, QuizAnswerLabel } from "../types/quiz.types";
+import {
+  applyAnswer,
+  learningPolicy,
+  type WordLearningState,
+} from "../learning-policy";
 
-function makeQueue(ids: string[], repeats: number, separators: string[] = [], previousId?: string) {
+function makeQueue(
+  ids: string[],
+  repeats: number,
+  separators: string[] = [],
+  previousId?: string,
+) {
   const queue: string[] = [];
   let previous = previousId;
   for (let round = 0; round < repeats; round += 1) {
     for (const id of ids) {
       if (previous === id) {
-        const separator = [...ids, ...separators].find((candidate) => candidate !== id && candidate !== previous);
+        const separator = [...ids, ...separators].find(
+          (candidate) => candidate !== id && candidate !== previous,
+        );
         if (separator) {
           queue.push(separator);
           previous = separator;
@@ -26,10 +37,19 @@ function makeQueue(ids: string[], repeats: number, separators: string[] = [], pr
 
 export function useCustomQuiz(questions: CustomQuizQuestion[]) {
   const firstStage = questions.slice(0, learningPolicy.wordsPerStage);
-  const [queue, setQueue] = useState(() => makeQueue(firstStage.map(({ id }) => id), learningPolicy.initialQuestionsPerWord));
+  const [queue, setQueue] = useState(() =>
+    makeQueue(
+      firstStage.map(({ id }) => id),
+      learningPolicy.initialQuestionsPerWord,
+    ),
+  );
   const [index, setIndex] = useState(0);
   const [activeStage, setActiveStage] = useState(0);
-  const [progress, setProgress] = useState<Record<string, WordLearningState>>({});
+  const [progress, setProgress] = useState<Record<string, WordLearningState>>(
+    {},
+  );
+  const [answeredCount, setAnsweredCount] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
   const [selected, setSelected] = useState<QuizAnswerLabel | null>(null);
   const [checked, setChecked] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -37,27 +57,59 @@ export function useCustomQuiz(questions: CustomQuizQuestion[]) {
   const current = questions.find((question) => question.id === currentId);
   const isCorrect = selected === current?.correctAnswer;
   const currentProgress = current
-    ? progress[current.id] ?? { score: 50, status: 'LEARNING' as const, consecutiveWrong: 0 }
+    ? (progress[current.id] ?? {
+        score: 50,
+        status: "LEARNING" as const,
+        consecutiveWrong: 0,
+      })
     : undefined;
-  const masteredCount = questions.filter((question) => progress[question.id]?.status === 'MASTERED').length;
-  const stageQuestions = questions.slice(activeStage * learningPolicy.wordsPerStage, (activeStage + 1) * learningPolicy.wordsPerStage);
-  const stageTarget = Math.min(learningPolicy.masteredWordsToAdvance, stageQuestions.length);
+  const masteredCount = questions.filter(
+    (question) => progress[question.id]?.status === "MASTERED",
+  ).length;
+  const stageQuestions = questions.slice(
+    activeStage * learningPolicy.wordsPerStage,
+    (activeStage + 1) * learningPolicy.wordsPerStage,
+  );
+  const stageTarget = Math.min(
+    learningPolicy.masteredWordsToAdvance,
+    stageQuestions.length,
+  );
 
   function checkAnswer() {
     if (checked || !current || !selected) return;
+    setAnsweredCount((count) => count + 1);
+    if (isCorrect) setCorrectCount((count) => count + 1);
     setProgress((previous) => {
-      const state = previous[current.id] ?? { score: 50, status: 'LEARNING' as const, consecutiveWrong: 0 };
+      const state = previous[current.id] ?? {
+        score: 50,
+        status: "LEARNING" as const,
+        consecutiveWrong: 0,
+      };
       return { ...previous, [current.id]: applyAnswer(state, isCorrect) };
     });
     if (!isCorrect) {
-      const prior = progress[current.id] ?? { score: 50, status: 'LEARNING' as const, consecutiveWrong: 0 };
+      const prior = progress[current.id] ?? {
+        score: 50,
+        status: "LEARNING" as const,
+        consecutiveWrong: 0,
+      };
       const retries = retryCount(prior);
-      const unlockedThrough = Math.min(questions.length, (activeStage + 1) * learningPolicy.wordsPerStage);
+      const unlockedThrough = Math.min(
+        questions.length,
+        (activeStage + 1) * learningPolicy.wordsPerStage,
+      );
       const separators = questions
         .slice(0, unlockedThrough)
-        .filter((question) => question.id !== current.id && progress[question.id]?.status !== 'MASTERED')
+        .filter(
+          (question) =>
+            question.id !== current.id &&
+            progress[question.id]?.status !== "MASTERED",
+        )
         .map(({ id }) => id);
-      setQueue((previous) => [...previous, ...makeQueue([current.id], retries, separators, previous.at(-1))]);
+      setQueue((previous) => [
+        ...previous,
+        ...makeQueue([current.id], retries, separators, previous.at(-1)),
+      ]);
     }
     setChecked(true);
   }
@@ -69,22 +121,42 @@ export function useCustomQuiz(questions: CustomQuizQuestion[]) {
       return;
     }
     let nextIndex = index + 1;
-    while (nextIndex < queue.length && progress[queue[nextIndex]]?.status === 'MASTERED') nextIndex += 1;
+    while (
+      nextIndex < queue.length &&
+      progress[queue[nextIndex]]?.status === "MASTERED"
+    )
+      nextIndex += 1;
     if (nextIndex < queue.length) {
       setIndex(nextIndex);
     } else {
-      const unlockedThrough = Math.min(questions.length, (activeStage + 1) * learningPolicy.wordsPerStage);
+      const unlockedThrough = Math.min(
+        questions.length,
+        (activeStage + 1) * learningPolicy.wordsPerStage,
+      );
       const learningIds = questions
         .slice(0, unlockedThrough)
-        .filter((question) => progress[question.id]?.status !== 'MASTERED')
+        .filter((question) => progress[question.id]?.status !== "MASTERED")
         .map(({ id }) => id);
-      const stageMastered = stageQuestions.filter((question) => progress[question.id]?.status === 'MASTERED').length;
-      const canAdvance = stageMastered >= stageTarget && (activeStage + 1) * learningPolicy.wordsPerStage < questions.length;
+      const stageMastered = stageQuestions.filter(
+        (question) => progress[question.id]?.status === "MASTERED",
+      ).length;
+      const canAdvance =
+        stageMastered >= stageTarget &&
+        (activeStage + 1) * learningPolicy.wordsPerStage < questions.length;
       if (canAdvance) {
         const nextStage = activeStage + 1;
-        const nextQuestions = questions.slice(nextStage * learningPolicy.wordsPerStage, (nextStage + 1) * learningPolicy.wordsPerStage);
+        const nextQuestions = questions.slice(
+          nextStage * learningPolicy.wordsPerStage,
+          (nextStage + 1) * learningPolicy.wordsPerStage,
+        );
         setActiveStage(nextStage);
-        setQueue([...learningIds, ...makeQueue(nextQuestions.map(({ id }) => id), learningPolicy.initialQuestionsPerWord)]);
+        setQueue([
+          ...learningIds,
+          ...makeQueue(
+            nextQuestions.map(({ id }) => id),
+            learningPolicy.initialQuestionsPerWord,
+          ),
+        ]);
         setIndex(0);
       } else if (learningIds.length > 0) {
         setQueue(makeQueue(learningIds, 1));
@@ -99,10 +171,17 @@ export function useCustomQuiz(questions: CustomQuizQuestion[]) {
   }
 
   function restart() {
-    setQueue(makeQueue(firstStage.map(({ id }) => id), learningPolicy.initialQuestionsPerWord));
+    setQueue(
+      makeQueue(
+        firstStage.map(({ id }) => id),
+        learningPolicy.initialQuestionsPerWord,
+      ),
+    );
     setIndex(0);
     setActiveStage(0);
     setProgress({});
+    setAnsweredCount(0);
+    setCorrectCount(0);
     setSelected(null);
     setChecked(false);
     setFinished(false);
@@ -118,12 +197,16 @@ export function useCustomQuiz(questions: CustomQuizQuestion[]) {
     isCorrect,
     next,
     score: currentProgress?.score ?? 50,
-    status: currentProgress?.status ?? 'LEARNING',
+    status: currentProgress?.status ?? "LEARNING",
     masteredCount,
-    percentage: questions.length ? Math.round((masteredCount / questions.length) * 100) : 0,
+    percentage: questions.length
+      ? Math.round((masteredCount / questions.length) * 100)
+      : 0,
     activeStage: activeStage + 1,
     willFinish: checked && masteredCount >= questions.length,
     finished,
+    answeredCount,
+    correctCount,
     restart,
     total: questions.length,
   };

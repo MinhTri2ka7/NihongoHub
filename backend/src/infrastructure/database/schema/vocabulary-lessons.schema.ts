@@ -22,6 +22,7 @@ export const vocabularyLessons = pgTable(
     description: text('description'),
     level: text('level').notNull(),
     stageNumber: integer('stage_number').notNull(),
+    status: text('status').notNull().default('draft'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -31,6 +32,10 @@ export const vocabularyLessons = pgTable(
       .$onUpdate(() => new Date()),
   },
   (table) => [
+    check(
+      'vocabulary_lessons_status_check',
+      sql`${table.status} IN ('draft','published')`,
+    ),
     uniqueIndex('vocabulary_lessons_id_level_unique').on(table.id, table.level),
     uniqueIndex('vocabulary_lessons_topic_stage_unique').on(
       table.topicId,

@@ -1,8 +1,8 @@
 import { Expose, plainToInstance } from 'class-transformer';
 import {
+  IsIn,
   IsOptional,
   IsString,
-  IsUUID,
   Matches,
   validateSync,
 } from 'class-validator';
@@ -15,8 +15,8 @@ export class SignJwtDto {
 
   @Expose()
   @IsOptional()
-  @IsUUID('4')
-  sid?: string;
+  @IsIn(['user', 'admin'])
+  role?: 'user' | 'admin';
 
   static fromPayload(payload: unknown): SignJwtDto {
     const dto = plainToInstance(SignJwtDto, payload, {

@@ -19,11 +19,17 @@ export const vocabularyWords = pgTable(
     example: text('example'),
     level: text('level'),
     category: text('category'),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
   },
   (table) => [
+    index('vocabulary_words_admin_word_idx').on(table.word, table.id),
+
     uniqueIndex('vocabulary_words_id_level_unique').on(table.id, table.level),
     index('vocabulary_words_level_idx').on(table.level, table.id),
     index('vocabulary_words_category_idx').on(table.category),

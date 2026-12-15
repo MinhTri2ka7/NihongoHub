@@ -6,7 +6,7 @@
 
 ### Quiz từ vựng — đã triển khai
 
-Backend cung cấp danh sách quiz từ vựng được phép đọc và từ vựng gắn với quiz; không tính điểm, lưu tiến độ, trạng thái thành thạo hay hàng đợi ôn tập. API yêu cầu JWT, trả quiz public/published hoặc quiz thuộc user (kể cả draft). Thứ tự từ theo `quiz_words.position, id`; frontend chia chặng bằng ENV và giữ toàn bộ tiến độ trong state tạm thời.
+Backend cung cấp danh sách quiz từ vựng được phép đọc và từ vựng gắn với quiz; không tính điểm hoặc lưu mastery/hàng ôn. Khi kết thúc quiz, Progress API chỉ nhận thống kê tổng hợp phiên. API đọc yêu cầu JWT, trả quiz public/published hoặc quiz thuộc user (kể cả draft). Thứ tự từ theo `quiz_words.position, id`; frontend chia chặng bằng ENV và giữ toàn bộ tiến độ trong state tạm thời.
 
 ```mermaid
 sequenceDiagram
@@ -45,7 +45,59 @@ Cursor là JSON phiên bản hóa được mã hóa base64url, chứa loại dan
 
 Frontend nối từng trang theo `nextCursor`, tải tiếp khi cuộn tới khoảng mục thứ 20 của mỗi lô; trong lúc tải hiện spinner nhỏ cuối danh sách và có nút tải thêm dự phòng. Lỗi trang sau giữ nội dung đã tải và cho thử lại cùng cursor. Khi đổi từ khóa/bộ lọc, frontend yêu cầu trang đầu mới và cursor được ràng buộc với bộ lọc hiện tại để không bỏ sót kết quả ở trang sau.
 
-Tìm chuỗi con hiện dùng `ILIKE`; migration `20261211083105_pg_trgm_search_indexes` đã bật `pg_trgm` và thêm GIN trigram cho tên/mô tả chủ đề. Search level vẫn giữ điều kiện hiện tại, không cần index trigram riêng cho năm level cố định.
+Tìm chuỗi con dùng `ILIKE`; migration `20261211083105_pg_trgm_search_indexes` đã bật `pg_trgm` và thêm GIN trigram cho tên/mô tả chủ đề. `vocabulary.constants.ts` là nguồn chung cho level N1–N5. Repository lọc cursor, level, enrollment và tìm kiếm, rồi lấy tối đa 31 chủ đề. Mỗi request danh sách chạy **một SQL statement**; levels, số chặng/từ/mastery, enrollment và chặng hiện tại lấy bằng scalar subquery/`EXISTS` theo topic ID. Không còn các lần gọi DB nối tiếp để ghép thống kê trong service. Các subquery vẫn chạy trong PostgreSQL, nhưng execution plan dùng index cho các quan hệ và giới hạn tối đa 31 chủ đề. Với từ khóa thường, backend chỉ thêm điều kiện dò level nếu một level N1–N5 có thể khớp; `%`, `_` và `\\` giữ cách tìm wildcard cũ.
+
+### Danh sách chủ đề trong một SQL statement — đã triển khai
+
+```mermaid
+sequenceDiagram
+    actor User as Người học
+    participant API as Vocabulary API
+    participant Repo as Vocabulary Repository
+    participant DB as PostgreSQL
+    User->>API: GET chủ đề kèm search/cursor/filter
+    API->>Repo: Truyền user ID và điều kiện đã validate
+    Repo->>DB: Một SELECT, giới hạn tối đa 31 chủ đề
+    DB->>DB: Tính levels, counts, enrollment, mastery và chặng hiện tại qua subquery
+    DB-->>Repo: Chủ đề kèm đầy đủ số liệu
+    Repo-->>API: Giữ nguyên response và cursor
+    API-->>User: Trang chủ đề
+```
+
+Không đổi schema, migration, dependency hay API contract. `EXPLAIN ANALYZE` với
+10.000 chủ đề, 10.000 chặng, 10.009 liên kết từ và 10.000 enrollment/tiến độ cho
+thấy GIN trigram và index trên lessons, lesson_words, enrollment, word progress,
+lesson progress; không có `Seq Scan` ở các case tìm kiếm hiếm, trang đầu và filter
+đang học.
+
+API thật trên DB test riêng, pool 10, 50 request đồng thời, 200 request mỗi case
+(đều trả HTTP 200):
+
+| Case | Trung bình | P95 | P99 | Request/giây |
+| --- | ---: | ---: | ---: | ---: |
+| Tìm từ khóa khớp 1 chủ đề | 270,32 ms | 501,62 ms | 589,21 ms | 173 |
+| Trang đầu 30 chủ đề | 241,23 ms | 302,28 ms | 345,92 ms | 189 |
+| Lọc đang học | 283,83 ms | 375,83 ms | 396,36 ms | 163 |
+| Tìm level N5 | 350,99 ms | 549,57 ms | 561,81 ms | 133 |
+
+Response thử nghiệm xác nhận pagination, `wordCount`, `masteredWords`, `isEnrolled`
+và `currentStage`. Đây là số đo local trong một lượt, không đại diện capacity production.
+Dữ liệu stress được dọn theo run marker và cleanup xác minh sau khi đo.
+
+```mermaid
+sequenceDiagram
+    actor User as Người học
+    participant API as Vocabulary API
+    participant Repo as Vocabulary Repository
+    participant DB as PostgreSQL
+    User->>API: GET chủ đề kèm search/cursor/filter
+    API->>Repo: Truyền user ID và điều kiện đã validate
+    Repo->>DB: Một SELECT: lọc/trang và scalar subquery theo ID
+    DB->>DB: Tính enrollment, levels, counts, mastery, chặng hiện tại
+    DB-->>Repo: Tối đa 31 chủ đề kèm số liệu
+    Repo-->>API: Trả kết quả giữ nguyên contract
+    API-->>User: Trang chủ đề
+```
 
 ```mermaid
 sequenceDiagram
@@ -803,3 +855,12 @@ sequenceDiagram
         S->>DB: Rollback
     end
 ```
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../../../../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.

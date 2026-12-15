@@ -21,6 +21,10 @@ export const grammarTopics = pgTable(
     jlptLevel: text('jlpt_level').notNull(),
     orderIndex: integer('order_index').notNull(),
     status: text('status').notNull().default('published'),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

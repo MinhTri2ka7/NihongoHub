@@ -1,0 +1,59 @@
+sequenceDiagram
+    actor U as Người dùng
+    participant Client
+    participant API as NestJS API
+    participant R2 as Cloudflare R2
+    participant Queue as BullMQ Queue
+    participant Redis
+    participant Worker as CSV Worker
+    participant DB as PostgreSQL
+    Note over Client,DB: Thiết kế mô phỏng theo yêu cầu, chưa triển khai trong ứng dụng
+    U->>Client: Chọn file CSV
+    Client->>API: Xin presigned PUT URL kèm xác thực và metadata
+    API->>API: Validate quyền, kích thước và metadata; tạo importId/objectKey riêng
+    API->>API: Ký presigned URL có thời hạn cho objectKey
+    API-->>Client: URL PUT, headers và importId
+    Client->>R2: PUT file CSV trực tiếp, không gửi Bearer/cookie của ứng dụng
+    alt Lưu file thành công
+        R2-->>Client: Upload thành công
+        Client->>API: Xác nhận upload theo importId
+        API->>API: Kiểm tra người sở hữu phiên upload
+        API->>R2: HEAD kiểm tra file và metadata theo objectKey server quản lý
+        R2-->>API: File tồn tại và metadata hợp lệ
+        API->>Queue: Add job với userId, objectKey và importId
+        Queue->>Redis: Lưu payload và trạng thái waiting
+        Redis-->>Queue: Job đã được ghi nhận
+        Queue-->>API: Job ID
+        API-->>Client: HTTP 202 và jobId, chưa phải kết quả import
+        Worker->>Queue: Nhận job qua BullMQ Worker
+        Queue->>Redis: Nhận job và lock, chuyển active
+        Queue-->>Worker: Payload của job
+        Worker->>R2: GET CSV theo objectKey từ job
+        R2-->>Worker: Stream CSV
+        Worker->>Worker: Parse CSV, kiểm tra header và dữ liệu
+        alt Dữ liệu hợp lệ
+            loop Xử lý theo lô
+                Worker->>DB: Ghi dữ liệu theo importId để tránh trùng khi retry
+                DB-->>Worker: Lô dữ liệu đã lưu
+                Worker->>Queue: Cập nhật progress
+                Queue->>Redis: Lưu tiến độ job
+            end
+            Worker->>Queue: Hoàn tất, trả số dòng đã import
+            Queue->>Redis: Lưu trạng thái completed và kết quả
+        else File sai hoặc xử lý lỗi
+            Worker->>Queue: Báo lỗi an toàn
+            Queue->>Redis: Lưu failed hoặc delayed nếu cấu hình retry
+        end
+    else Upload R2 thất bại
+        R2-->>Client: Báo lỗi, chưa gọi xác nhận và chưa enqueue job
+    end
+    opt Client theo dõi job của mình
+        Client->>API: Hỏi trạng thái theo jobId
+        API->>API: Kiểm tra chủ sở hữu job
+        API->>Queue: Đọc trạng thái/progress/kết quả
+        Queue->>Redis: Đọc job
+        Redis-->>Queue: Dữ liệu trạng thái
+        Queue-->>API: Trạng thái job
+        API-->>Client: waiting / active / completed / failed
+    end
+    Note over R2,Redis: CSV nằm ở R2; BullMQ lưu job và trạng thái trên Redis

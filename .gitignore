@@ -1,0 +1,11 @@
+# Local runtime and verification artifacts
+/output/
+/tmp/
+*.log
+*.pid
+*.tsbuildinfo
+
+# Credentials belong in local environment files
+.env
+.env.*
+!.env.example

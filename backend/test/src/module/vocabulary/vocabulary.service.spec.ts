@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { VocabularyService } from '../../../../src/module/vocabulary/vocabulary.service.js';
 
 describe('VocabularyService', () => {
-  it('returns at most 20 topics and a cursor when a next page exists', async () => {
-    const topics = Array.from({ length: 21 }, (_, index) => ({
+  it('returns at most 30 topics and a cursor when a next page exists', async () => {
+    const topics = Array.from({ length: 31 }, (_, index) => ({
       id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
       slug: `topic-${index + 1}`,
       name: `Topic ${index + 1}`,
@@ -14,30 +14,30 @@ describe('VocabularyService', () => {
       wordCount: 0,
       masteredWords: 0,
       isEnrolled: false,
+      currentStage: null,
       orderIndex: index + 1,
     }));
     const repository = {
       findTopicsWithProgress: vi.fn().mockResolvedValue(topics),
-      findCurrentStageRecords: vi.fn().mockResolvedValue([]),
     };
     const service = new VocabularyService(repository as never);
 
     const page = await service.listTopics('learner-id');
 
-    expect(page.items).toHaveLength(20);
-    expect(page).toMatchObject({ limit: 20, hasMore: true });
+    expect(page.items).toHaveLength(30);
+    expect(page).toMatchObject({ limit: 30, hasMore: true });
     expect(page.nextCursor).toBeTruthy();
     expect(repository.findTopicsWithProgress).toHaveBeenCalledWith(
       'learner-id',
       null,
-      21,
+      31,
+      { search: '', level: null, isStudying: false },
     );
   });
 
   it('rejects an invalid topic cursor before querying the repository', async () => {
     const repository = {
       findTopicsWithProgress: vi.fn(),
-      findCurrentStageRecords: vi.fn(),
     };
     const service = new VocabularyService(repository as never);
 
@@ -90,22 +90,19 @@ describe('VocabularyService', () => {
           wordCount: 0,
           masteredWords: 0,
           isEnrolled: true,
+          currentStage: {
+            id: 'stage-1',
+            title: 'Chào hỏi đầu tiên',
+            stageNumber: 1,
+          },
           orderIndex: 1,
-        },
-      ]),
-      findCurrentStageRecords: vi.fn().mockResolvedValue([
-        {
-          topicId: 'topic-id',
-          id: 'stage-1',
-          title: 'Chào hỏi đầu tiên',
-          stageNumber: 1,
         },
       ]),
     };
     const service = new VocabularyService(repository as never);
 
     await expect(service.listTopics('learner-id')).resolves.toEqual({
-      limit: 20,
+      limit: 30,
       hasMore: false,
       nextCursor: null,
       items: [
@@ -189,7 +186,7 @@ describe('VocabularyService', () => {
           { id: 'stage-1', stageNumber: 1, status: 'completed' },
           { id: 'stage-2', stageNumber: 2, status: 'active' },
         ],
-        limit: 20,
+        limit: 30,
         hasMore: false,
         nextCursor: null,
       },
@@ -238,7 +235,7 @@ describe('VocabularyService', () => {
       currentStage: null,
       stages: {
         items: [{ stageNumber: 1, status: 'locked' }],
-        limit: 20,
+        limit: 30,
         hasMore: false,
         nextCursor: null,
       },

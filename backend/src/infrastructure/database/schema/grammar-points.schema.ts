@@ -19,6 +19,10 @@ export const grammarPoints = pgTable(
     pattern: text('pattern').notNull(),
     explanation: text('explanation').notNull(),
     orderIndex: integer('order_index').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

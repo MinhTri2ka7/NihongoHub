@@ -1,0 +1,343 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c80e7b0f-1b92-4194-9682-068bb1c26c99",
+  "prevIds": [
+    "26b24e53-8d3c-4668-bd75-b902a5f13403"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "grammar_point_sections",
+        "updated_at"
+      ],
+      "writes": [
+        "s|col|public.grammar_point_sections.updated_at",
+        "n|col|public.grammar_point_sections.updated_at",
+        "e|col|public.grammar_point_sections.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_point_sections",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "grammar_points",
+        "updated_at"
+      ],
+      "writes": [
+        "s|col|public.grammar_points.updated_at",
+        "n|col|public.grammar_points.updated_at",
+        "e|col|public.grammar_points.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_points",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "grammar_questions",
+        "updated_at"
+      ],
+      "writes": [
+        "s|col|public.grammar_questions.updated_at",
+        "n|col|public.grammar_questions.updated_at",
+        "e|col|public.grammar_questions.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_questions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "grammar_stages",
+        "updated_at"
+      ],
+      "writes": [
+        "s|col|public.grammar_stages.updated_at",
+        "n|col|public.grammar_stages.updated_at",
+        "e|col|public.grammar_stages.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_stages",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "grammar_topics",
+        "updated_at"
+      ],
+      "writes": [
+        "s|col|public.grammar_topics.updated_at",
+        "n|col|public.grammar_topics.updated_at",
+        "e|col|public.grammar_topics.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_lessons",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.vocabulary_lessons.status",
+        "n|col|public.vocabulary_lessons.status",
+        "e|col|public.vocabulary_lessons.status"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_topics",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.vocabulary_topics.status",
+        "n|col|public.vocabulary_topics.status",
+        "e|col|public.vocabulary_topics.status"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_words",
+        "updated_at"
+      ],
+      "writes": [
+        "s|col|public.vocabulary_words.updated_at",
+        "n|col|public.vocabulary_words.updated_at",
+        "e|col|public.vocabulary_words.updated_at"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_lessons"
+      ],
+      "writes": [
+        "s|ck|public.vocabulary_lessons.vocabulary_lessons_status_check",
+        "n|ck|public.vocabulary_lessons.vocabulary_lessons_status_check",
+        "e|ck|public.vocabulary_lessons.vocabulary_lessons_status_check",
+        "n|con|public.vocabulary_lessons.vocabulary_lessons_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_lessons",
+        "n|sch|public",
+        "n|col|public.vocabulary_lessons.status"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_topics"
+      ],
+      "writes": [
+        "s|ck|public.vocabulary_topics.vocabulary_topics_status_check",
+        "n|ck|public.vocabulary_topics.vocabulary_topics_status_check",
+        "e|ck|public.vocabulary_topics.vocabulary_topics_status_check",
+        "n|con|public.vocabulary_topics.vocabulary_topics_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public",
+        "n|col|public.vocabulary_topics.status"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'draft'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'draft'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_lessons",
+        "name": "vocabulary_lessons_status_check",
+        "value": "\"status\" IN ('draft','published')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "vocabulary_topics_status_check",
+        "value": "\"status\" IN ('draft','published')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

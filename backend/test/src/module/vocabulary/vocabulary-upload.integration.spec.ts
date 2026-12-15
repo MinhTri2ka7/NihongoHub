@@ -145,6 +145,9 @@ describe('Vocabulary create and CSV upload HTTP', () => {
       .expect(200);
     expect(service.listAccessibleVocabularyQuizzes).toHaveBeenCalledWith(
       'authenticated-owner',
+      undefined,
+      undefined,
+      undefined,
     );
     expect(service.getAccessibleVocabularyQuizWords).toHaveBeenCalledWith(
       quizId,

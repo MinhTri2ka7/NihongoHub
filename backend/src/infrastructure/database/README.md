@@ -1,8 +1,53 @@
 # Database Infrastructure
 
+## Kích hoạt local — 2026-12-15
+
+Đã áp dụng riêng hai migration admin 20261214163541_handy_venus và
+20261214164736_colorful_typhoid_mary trên database ứng dụng theo yêu cầu tạo tài
+khoản admin thử nghiệm. Đã cấp role cho đúng tài khoản người dùng chỉ định và
+khởi động lại backend. Login/profile và tám API admin đọc dữ liệu trả 200;
+JWT thiếu/sai trả 401, JWT role user trả 403. Phiên đăng nhập kiểm thử đã logout.
+Tài khoản mới đặt mật khẩu riêng qua Quên mật khẩu. Không lưu mật khẩu/token
+kiểm thử trong tài liệu. Trạng thái này thay phần “chưa áp dụng migration admin”
+trong các ghi nhận kiểm chứng trước đó; R2/CORS thật vẫn chưa được kiểm chứng.
+
+## Schema admin Chợ — code 2026-12-14, chưa áp dụng database ứng dụng
+
+users.role default user, constraint user/admin; market_image_uploads lưu người tạo,
+key tạm/chính thức, metadata, PENDING/READY/REJECTED/EXPIRED, hạn và dấu dọn staging.
+market_audit_logs lưu tác giả/thao tác/sản phẩm/thời điểm. Thêm index created_at/id
+cho product/order/audit. Hai migration 20261214163541_handy_venus và
+20261214164736_colorful_typhoid_mary chỉ chứa thay đổi admin tương ứng. Đã kiểm tra
+trên PostgreSQL tạm riêng; chưa áp dụng lên database ứng dụng hoặc migration cũ.
+
 ## Mục đích
 
 Thư mục này sở hữu kết nối PostgreSQL dùng chung, schema Drizzle và quan hệ giữa các bảng. Các bảng nghiệp vụ được khai báo trong `schema/`; migration được sinh và quản lý tại `backend/drizzle/`.
+
+## Schema Chợ Nihongo — đã triển khai
+
+`market_products` lưu catalog, category, JLPT level, trang, giá, mô tả, mục lục JSONB, URL HTTPS sách riêng tư và trạng thái publish. URL không xuất hiện trong catalog public. `market_order_items.book_url` snapshot đường dẫn lúc mua; nullable để giữ đơn cũ. Tủ sách dùng URL hiện tại của sản phẩm làm fallback cho đơn cũ chưa có snapshot. ID text giữ tương thích với ID sản phẩm đang có trong localStorage của giao diện. `market_product_images` lưu object key R2, alt text, thứ tự và cờ ảnh bìa; không lưu URL hoặc binary. Một sản phẩm có tối đa một ảnh bìa. Sản phẩm archive thay vì xóa để tránh mất tham chiếu object R2. Migration `20261214034220_demonic_eternals` đã áp dụng trên PostgreSQL local sau migration trước đó đang chờ `20261212042158_great_echo`; cả hai migration được áp dụng theo thứ tự và riêng trong transaction.
+
+`market_products.stock_quantity` là số nguyên `NOT NULL` không âm; `0` nghĩa là
+hết hàng. Không dùng `NULL` cho hàng không giới hạn. Migration bổ sung backfill
+các giá trị demo `NULL` thành 100; sản phẩm mới mặc định 0 cho đến khi được cấp kho.
+Seed catalog demo dùng 100 ở lần insert đầu và giữ nguyên số lượng đã bán ở các lần chạy lại.
+Migration thay đổi tồn kho đã được sinh, chưa áp dụng trên database.
+
+Module [Market](../../module/market/README.md) đọc dữ liệu đã publish. Local database hiện có 6 sản phẩm published và 6 ảnh bìa demo; `npm run db:seed:market-demo` upsert dữ liệu và key ảnh. SVG được tải lên R2 trước khi ghi PostgreSQL. R2 và PostgreSQL không dùng transaction chung.
+
+Checkout giữ `market_orders` và `market_order_items` làm snapshot sản phẩm/đơn cũ.
+Các cột `payment_code` và `expires_at` nullable cùng `payment_method` mới để giữ
+nguyên đơn QR lịch sử, đồng thời đơn mới dùng ví với trạng thái `PAID`. Wallet thêm
+`user_wallets` (số dư hiện tại), `wallet_topups` (mã nạp duy nhất và trạng thái),
+`wallet_transactions` (ledger CREDIT/DEBIT, số dư sau giao dịch) và
+`wallet_payment_events` (id giao dịch SePay duy nhất, outcome đã xử lý; không lưu
+raw payload). Top-up, ghi có và ledger nằm trong một transaction; checkout tạo đơn,
+ghi nợ và trừ số dư atomic. Migration ví được sinh riêng và chưa áp dụng.
+
+Migration `20261215003426_premium_lily_hollister` thêm `book_url` nullable vào
+`market_products` và `market_order_items`. Migration đã áp dụng trên database local
+ngày 2026-12-15.
 
 ## Schema Grammar — đã triển khai
 
@@ -30,6 +75,10 @@ Nhãn category được lưu bằng trường text trên `vocabulary_words`, `qu
 Giữ contract tìm chuỗi con `ILIKE '%query%'` hiện tại, thêm PostgreSQL `pg_trgm` và GIN `gin_trgm_ops` cho mọi cột text được các endpoint search đọc: `quizzes.title`, `quizzes.description`, `quizzes.category`, `vocabulary_topics.name`, `vocabulary_topics.description`, `grammar_topics.title`, `grammar_topics.description`, `grammar_topics.category`. Search level N1–N5 của Vocabulary giữ như hiện tại; không tạo index trigram riêng cho cột level có miền giá trị nhỏ. Đây là tăng tốc substring search, không đổi thành tìm gần đúng theo độ tương đồng. Migration `20261211083105_pg_trgm_search_indexes` đã áp dụng trên PostgreSQL local.
 
 GIN trigram có thể hỗ trợ `LIKE/ILIKE` với chuỗi con không anchored. Từ khóa quá ngắn có ít hoặc không có trigram sẽ không tận dụng được index và có thể vẫn quét nhiều hàng; vẫn giữ tìm kiếm như cũ để không bỏ kết quả hợp lệ. Extension `pg_trgm` là extension trusted của PostgreSQL nhưng role áp dụng vẫn cần quyền `CREATE` trên database.
+
+## Thống kê phiên học
+
+`learning_activity_sessions` lưu thống kê tổng hợp của phiên đã hoàn tất: loại hoạt động, thời lượng, số lượt trả lời, số đúng và thời điểm server ghi nhận. Unique `(user_id, client_session_id)` chống ghi trùng khi retry; index `(user_id, completed_at)` phục vụ tổng hợp tuần và hoạt động gần nhất. Không lưu đáp án, mastery, hàng ôn hoặc tiến độ mở chặng. Số lượt/thời lượng do client báo, nên chỉ dùng làm thống kê, không dùng làm điểm xác thực hoặc điều kiện mở khóa.
 
 ```mermaid
 sequenceDiagram
@@ -207,3 +256,41 @@ và CSS module); route app/vocabulary/[topicId]/stages/[stageId]. Sửa link ở
 chặng, bỏ giới hạn Zod max(10); thêm core chung features/learning dùng lại từ Quiz.
 Không thêm dependency, không đổi auth hoặc CSV. Kiểm tra typecheck/test/lint/build,
 PostgreSQL transaction rollback và browser chơi đủ 5 trò, thiếu audio, mobile/keyboard.
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../../../../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.
+
+## Upload file sách — đã triển khai code 2026-12-15
+
+Sản phẩm chọn URL hoặc file PDF/EPUB/ZIP tối đa 10 GiB. Multipart 32 MiB, 3 part
+đồng thời, API xin lại URL part lỗi, pause/resume và chỉ gắn READY. Checkout giữ
+snapshot file ID theo đơn. Tải sách bằng attachment stream 2 MiB/giây/request,
+Range/206/416 và cookie HttpOnly sau xác minh JWT/PAID; không gom cả file vào RAM.
+Xem [báo cáo và review](../../../../docs/testing/BOOK_MULTIPART_REPORT.md). Migration mới
+20261215010355_spotty_the_hand chỉ kiểm chứng trên PostgreSQL riêng; chưa áp dụng
+vào database ứng dụng hoặc restart server ứng dụng. Không thêm package.
+
+## Đã kích hoạt local multipart — 2026-12-15
+
+Theo yêu cầu người dùng, đã áp dụng riêng migration 20261215010355_spotty_the_hand
+vào database local nihongo trong transaction + ledger, build và restart backend
+cổng 3000. Hai migration learning đã có ledger đúng hash, không chạy lại. Sản phẩm,
+đơn và dòng đơn giữ nguyên. Health/ready, API sản phẩm, học tập và purchases đều
+200; route multipart/download đã nạp và kiểm đúng JWT admin. Không tạo upload thử
+hoặc thay CORS bucket. Ghi nhận “chưa áp dụng migration multipart” trước đây đã
+được thay thế. Báo cáo: [Book multipart](../../../../docs/testing/BOOK_MULTIPART_REPORT.md).
+
+## Checkout sách 0đ — đã sửa và kích hoạt local 2026-12-15
+
+Tổng đơn 0 được nhận miễn phí, không trừ/cập nhật số dư ví hoặc tạo ledger 0đ;
+đơn PAID, stock và snapshot sách vẫn atomic. Có tiền giữ debit và ledger >0.
+Frontend hiện Nhận miễn phí, chỉ link nạp ví khi thực sự thiếu tiền. Validator
+response được tách trong feature market/schemas. Migration
+20261215013528_tan_puppet_master đã áp dụng local; backend/frontend đã chạy lại.
+Kiểm chứng và review: [Free checkout report](../../../../docs/testing/FREE_CHECKOUT_REPORT.md).

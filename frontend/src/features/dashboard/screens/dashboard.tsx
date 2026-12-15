@@ -1,10 +1,10 @@
-import { LogoutButton } from '@/features/auth/components/logout-controls';
-import Link from 'next/link';
-import { LearningHeader } from '@/components/layout/learning-header';
-import { WeeklyProgress } from '../components/weekly-progress';
-import { DashboardCatalogs } from '../components/dashboard-catalogs';
-import { LearningScene } from '@/components/shared/learning-scene';
-import { LearningIcon } from '@/components/ui/learning-icon';
+import { LogoutButton } from "@/features/auth/components/logout-controls";
+import Link from "next/link";
+import { LearningHeader } from "@/components/layout/learning-header";
+import { WeeklyProgress } from "../components/weekly-progress";
+import { DashboardCatalogs } from "../components/dashboard-catalogs";
+import { LearningScene } from "@/components/shared/learning-scene";
+import { LearningIcon } from "@/components/ui/learning-icon";
 
 export function Dashboard() {
   return (
@@ -37,10 +37,11 @@ export function Dashboard() {
             <Link className="button dashboard-button" href="/vocabulary">Chọn chủ đề <span aria-hidden="true">→</span></Link>
           </article>
         </section>
-
         <DashboardCatalogs />
       </main>
-      <footer className="dashboard-footer"><span>© 2026 NihongoHub</span></footer>
+      <footer className="dashboard-footer">
+        <span>© 2026 NihongoHub</span>
+      </footer>
     </div>
   );
 }

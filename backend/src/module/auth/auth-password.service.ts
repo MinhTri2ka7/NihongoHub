@@ -5,7 +5,7 @@ import { ErrorCode } from '../../common/errors/error-code.js';
 @Injectable()
 export class AuthPasswordService {
   async hashPassword(password: string): Promise<string> {
-    this.validatePassword(password);
+    this.validateNewPassword(password);
     try {
       return await hash(password, {
         type: argon2id,
@@ -48,6 +48,12 @@ export class AuthPasswordService {
     ) {
       throw new TypeError('Password must contain 1 to 1024 UTF-8 bytes');
     }
+  }
+
+  private validateNewPassword(password: string): void {
+    this.validatePassword(password);
+    if ([...password].length < 8)
+      throw new TypeError('Password must contain at least 8 characters');
   }
 
   private hashingError(): InternalServerErrorException {

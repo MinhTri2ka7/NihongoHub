@@ -25,6 +25,15 @@ describe('AuthPasswordService', () => {
     );
   });
 
+  it.each(['1234567', 'あ'.repeat(7)])(
+    'rejects a new password shorter than eight Unicode characters (%#)',
+    async (password) => {
+      await expect(service.hashPassword(password)).rejects.toThrow(
+        'Password must contain at least 8 characters',
+      );
+    },
+  );
+
   it.each(['', 'x'.repeat(1025), null, 42])(
     'rejects invalid password input without including it in the error (%#)',
     async (password) => {

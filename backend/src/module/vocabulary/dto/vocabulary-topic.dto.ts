@@ -1,7 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { VOCABULARY_LEVELS } from '../vocabulary.constants.js';
+import type { VocabularyLevel } from '../vocabulary.constants.js';
 
-export const VOCABULARY_LEVELS = ['N1', 'N2', 'N3', 'N4', 'N5'] as const;
-export type VocabularyLevel = (typeof VOCABULARY_LEVELS)[number];
+export { VOCABULARY_LEVELS } from '../vocabulary.constants.js';
+export type { VocabularyLevel } from '../vocabulary.constants.js';
 export type VocabularyPracticeStatus = 'completed' | 'active' | 'locked';
 
 export class VocabularyCurrentStageDto {

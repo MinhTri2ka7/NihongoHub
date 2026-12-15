@@ -2,7 +2,7 @@
 
 ## Thiết kế đã duyệt
 
-Feature học ngữ pháp tách khỏi Quiz và Vocabulary. Cấu trúc nội dung là chủ đề → chặng → mẫu ngữ pháp/câu hỏi. Bốn loại câu ban đầu: `CHOOSE_PATTERN`, `REORDER_SENTENCE`, `DIALOGUE_GAP`, `REWRITE_SENTENCE`. API trả bộ câu hỏi và đáp án theo chặng; frontend chọn renderer theo `typeKey`, áp dụng lõi điểm mastery/retry dùng chung của feature learning. Tiến độ giữ trong state của phiên, chưa lưu database.
+Feature học ngữ pháp tách khỏi Quiz và Vocabulary. Cấu trúc nội dung là chủ đề → chặng → mẫu ngữ pháp/câu hỏi. Bốn loại câu ban đầu: `CHOOSE_PATTERN`, `REORDER_SENTENCE`, `DIALOGUE_GAP`, `REWRITE_SENTENCE`. API trả bộ câu hỏi và đáp án theo chặng; frontend chọn renderer theo `typeKey`, áp dụng lõi điểm mastery/retry dùng chung của feature learning. Mastery vẫn giữ trong state phiên; khi hoàn tất, Progress API chỉ lưu thống kê tổng hợp.
 
 ## Màn luyện tập — đã triển khai 2026-12-08
 

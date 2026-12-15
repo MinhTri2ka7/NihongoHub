@@ -1,8 +1,16 @@
 # Feature Dashboard
 
+## Trang chủ gọn — đã cập nhật 2026-12-15
+
+Route `/` giữ dashboard Tổng quan, phần chào mừng, mục tiêu, tuần học, tiếp tục học
+và danh sách chủ đề/quiz. Chỉ bỏ tab Bài học và Tiến độ khỏi LearningHeader. Widget
+thời gian học hôm nay từng báo lỗi được tháo khỏi trang; dashboard không gọi
+`GET /progress/overview`. Các màn học vẫn tiếp tục gửi thống kê phiên qua Progress
+API. `components/dashboard-progress.tsx` và CSS được giữ lại nhưng không mount.
+
 ## Mục đích và phạm vi
 
-Dashboard hiển thị tổng quan học tập tại route `/`. Route và guard đăng nhập vẫn do `src/app/page.tsx` sở hữu; feature sở hữu giao diện dashboard. Các danh sách Bài học và Quiz lấy dữ liệu thật từ API. Chưa có API mục tiêu/tiến độ học hoặc lịch sử học nên những phần đó vẫn hiển thị trạng thái rỗng, không tạo số liệu giả.
+Dashboard tại route `/` hiển thị lời chào, phần tiếp tục học, mục tiêu, tuần học và danh sách chủ đề Ngữ pháp/Quiz từ API. Route và guard đăng nhập vẫn do `src/app/page.tsx` sở hữu; feature sở hữu giao diện. Progress API vẫn lưu phiên học, nhưng Dashboard không tải thống kê overview.
 
 ## Cấu trúc
 
@@ -12,7 +20,8 @@ src/features/dashboard/
 ├── components/
 │   ├── dashboard-catalogs.tsx
 │   ├── dashboard-catalogs.module.css
-│   └── weekly-progress.tsx
+│   ├── dashboard-progress.tsx
+│   └── dashboard-progress.module.css
 ├── hooks/
 │   └── use-dashboard-catalogs.ts
 ├── services/
@@ -21,12 +30,13 @@ src/features/dashboard/
     └── dashboard.tsx
 ```
 
-- `screens/dashboard.tsx`: ghép menu dùng chung, mục tiêu và hoạt động gần đây; nhúng danh sách bài học/quiz.
+- `screens/dashboard.tsx`: ghép menu dùng chung, các khu vực Tổng quan và danh sách chủ đề Ngữ pháp/quiz.
 - `services/dashboard.service.ts`: gọi `GET /grammar/topics`, `GET /vocabulary/quizzes`, `GET /quizzes`; chuyển response metadata thành model hiển thị, giữ phần quiz endpoint thành công nếu nguồn còn lại lỗi và xen kẽ quiz từ vựng/quiz A–D. Không tạo dữ liệu tiến độ.
 - `hooks/use-dashboard-catalogs.ts`: tải độc lập danh sách bài học/quiz, quản lý loading/error/retry riêng, hủy request khi component unmount.
 - `components/dashboard-catalogs.tsx`: hiển thị tối đa ba chủ đề Ngữ pháp và ba quiz; liên kết tới route học, trang đầy đủ, trạng thái loading/error/empty.
 - `components/dashboard-catalogs.module.css`: thẻ responsive, focus rõ; hover gạch chân tiêu đề.
-- `components/weekly-progress.tsx`: khung tiến độ tuần; hiện trạng thái rỗng tới khi có API dữ liệu thật.
+- `components/weekly-progress.tsx`: vùng tuần học với empty state khi chưa có dữ liệu; không gọi API.
+- `components/dashboard-progress.tsx` và CSS: widget thời gian học/biểu đồ gần đây chưa mount do API overview đang lỗi.
 - `src/components/layout/learning-header.tsx`: menu dùng chung dashboard và trang học.
 - `src/app/dashboard-guard.tsx`: bảo vệ route và kiểm tra trạng thái đăng nhập; nếu phiên đã xác thực nhưng hồ sơ còn chờ, giữ loading 5 giây trước khi hiện nút thử tải lại/đăng xuất trong khung than đậm, màu nhấn đỏ cam.
 
@@ -34,7 +44,7 @@ src/features/dashboard/
 
 Custom hook: `useDashboardCatalogs()` không nhận tham số; trả dữ liệu bài học/quiz, state tải/lỗi độc lập, và callback thử lại cho mỗi danh sách. Hai effect gửi GET qua protected API client, truyền `AbortSignal` và hủy request khi rời màn. Component dùng riêng của Dashboard; không thêm component dùng chung.
 
-Danh sách Chủ đề Ngữ pháp dùng `GET /grammar/topics`; danh sách Quiz gộp quiz từ vựng (`GET /vocabulary/quizzes`) và trắc nghiệm tự soạn (`GET /quizzes`). Các API đều cần phiên xác thực. Lỗi ở một danh sách không làm mất dữ liệu danh sách còn lại; hai API quiz được xử lý độc lập, nếu một nguồn lỗi thì hiện dữ liệu nguồn còn lại cùng thông báo thử lại. Quiz từ vựng và A–D được xen kẽ để một loại không chiếm hết ba thẻ đầu. Metadata quiz hỗ trợ đếm câu/từ và type; không tải chi tiết toàn bộ câu hỏi trên trang chủ.
+Danh sách Chủ đề Ngữ pháp dùng `GET /grammar/topics`; danh sách Quiz gộp quiz từ vựng (`GET /vocabulary/quizzes`) và trắc nghiệm tự soạn (`GET /quizzes`). Các màn bài tập vẫn gửi `POST /progress/sessions`; riêng trang chủ không gọi overview. Các API danh sách cần phiên xác thực. Lỗi ở một danh sách không làm mất dữ liệu danh sách còn lại. Quiz từ vựng và A–D được xen kẽ để một loại không chiếm hết ba thẻ đầu. Metadata quiz hỗ trợ đếm câu/từ và type; không tải chi tiết toàn bộ câu hỏi trên trang chủ.
 
 ## Luồng và kiểm chứng
 
@@ -64,7 +74,7 @@ sequenceDiagram
     end
 ```
 
-Kiểm chứng bằng `npm run typecheck` và `npm run lint`; kiểm tra route `/` vẫn đi qua guard, menu shared vẫn xuất hiện, API chỉ gọi sau khi dashboard được render trong phiên đã xác thực. Tiến độ/hoạt động vẫn chờ API backend riêng. Không đổi xác thực, DB hay dữ liệu nghiệp vụ.
+Dashboard chỉ hiển thị thống kê server trả về. Ghi session được kích hoạt từ màn hình hoàn tất các luồng học; nếu gửi lỗi, người học có thể retry cùng idempotency key. Thời lượng/số đúng là số tổng hợp client báo nên không dùng để mở khóa hoặc xác thực mastery.
 
 ## Tối giản nội dung UI — 2026-12-07
 

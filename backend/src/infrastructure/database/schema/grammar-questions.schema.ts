@@ -23,16 +23,19 @@ export const grammarQuestions = pgTable(
       () => grammarPoints.id,
       { onDelete: 'set null' },
     ),
-    sectionId: uuid('section_id').references(
-      () => grammarPointSections.id,
-      { onDelete: 'set null' },
-    ),
+    sectionId: uuid('section_id').references(() => grammarPointSections.id, {
+      onDelete: 'set null',
+    }),
     typeKey: text('type_key').notNull(),
     prompt: text('prompt').notNull(),
     context: text('context'),
     explanation: text('explanation'),
     questionOrder: integer('question_order').notNull(),
     status: text('status').notNull().default('published'),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),

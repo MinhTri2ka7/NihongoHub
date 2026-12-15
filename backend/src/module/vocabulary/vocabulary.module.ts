@@ -1,3 +1,7 @@
+import { RolesGuard } from '../auth/roles.guard.js';
+import { AdminVocabularyController } from './admin/admin-vocabulary.controller.js';
+import { AdminVocabularyService } from './admin/admin-vocabulary.service.js';
+import { AdminVocabularyRepository } from './admin/admin-vocabulary.repository.js';
 import { Module } from '@nestjs/common';
 import { VerificationsModule } from '../../common/verifications/verifications.module.js';
 import { DatabaseModule } from '../../infrastructure/database/database.module.js';
@@ -9,7 +13,14 @@ import { VocabularyService } from './vocabulary.service.js';
 
 @Module({
   imports: [AuthModule, VerificationsModule, DatabaseModule],
-  controllers: [VocabularyController],
-  providers: [AuthGuard, VocabularyRepository, VocabularyService],
+  controllers: [VocabularyController, AdminVocabularyController],
+  providers: [
+    RolesGuard,
+    AdminVocabularyRepository,
+    AdminVocabularyService,
+    AuthGuard,
+    VocabularyRepository,
+    VocabularyService,
+  ],
 })
 export class VocabularyModule {}

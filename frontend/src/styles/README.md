@@ -1,5 +1,17 @@
 # src/styles
 
+## Điều hướng Chợ Nihongo — 2026-12-14
+
+Menu học thêm tab Chợ Nihongo. Ở viewport <=900px, hàng menu chuyển từ grid cố định
+sang flex cuộn ngang để đủ bảy mục trong chiều cao header hiện tại, không tràn trang.
+Tab vẫn focus được bằng bàn phím. CSS riêng danh mục/chi tiết/giỏ nằm trong
+`features/market/market.module.css`; không đổi theme hoặc bố cục các màn học.
+
+## Link Admin trên header — 2026-12-15
+
+Nút đăng xuất nằm cạnh avatar. Avatar admin mở link Quản trị; popover mở lên ở
+sidebar desktop và mở xuống ở header mobile để không vượt khỏi vùng nhìn.
+
 ## Thiết kế đã duyệt
 
 Người dùng duyệt triển khai auth, gọi API trực tiếp và thiết kế giao diện ngày 2026-11-25. CSS toàn ứng dụng: web học tiếng Nhật hiện đại, trắng/than đậm và đỏ cam, chữ lớn, giảm mô tả, góc 3px; responsive và reduced-motion.

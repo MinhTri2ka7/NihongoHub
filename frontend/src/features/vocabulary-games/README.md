@@ -105,7 +105,8 @@ Sửa VocabularyPracticePath để mở luyện tự do các chặng có từ sa
 Component mới chỉ dùng nội bộ feature, không có shared UI mới.
 
 Hook phiên nhận danh sách từ, trả answer, progress, reviewQueue, completeActivity;
-không gọi API ghi, không persist. Mọi trò duyệt hết danh sách, lượt sai cần ôn lại
+mastery/hàng ôn không persist. Khi hoàn tất chặng, feature progress gửi thống kê
+tổng hợp lượt trả lời/đúng và thời lượng; không gửi từng đáp án. Mọi trò duyệt hết danh sách, lượt sai cần ôn lại
 2 lần (3 khi sai liên tiếp); cuối chặng ôn thêm tới ngưỡng mastery từ learningPolicy.
 Điểm dùng chung với Quiz: bắt đầu 50, đúng +15, sai -20/-25, giới hạn 0–100.
 Không giọng Nhật thì có nút bỏ qua hoạt động nghe, tổng kết ghi rõ đã bỏ qua.

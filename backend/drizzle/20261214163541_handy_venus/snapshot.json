@@ -1,0 +1,869 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "20c8a7d2-ddb9-4bcc-bd00-e225c56c0031",
+  "prevIds": [
+    "08f800bf-25db-42e0-8094-0593174d897f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_audit_logs"
+      ],
+      "writes": [
+        "s|tbl|public.market_audit_logs",
+        "n|tbl|public.market_audit_logs",
+        "e|tbl|public.market_audit_logs",
+        "n|rel|public.market_audit_logs",
+        "n|type|public.market_audit_logs",
+        "n|rel|public.market_audit_logs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_image_uploads"
+      ],
+      "writes": [
+        "s|tbl|public.market_image_uploads",
+        "n|tbl|public.market_image_uploads",
+        "e|tbl|public.market_image_uploads",
+        "n|rel|public.market_image_uploads",
+        "n|type|public.market_image_uploads",
+        "n|rel|public.market_image_uploads_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "users",
+        "role"
+      ],
+      "writes": [
+        "s|col|public.users.role",
+        "n|col|public.users.role",
+        "e|col|public.users.role"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_audit_logs",
+        "market_audit_logs_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_audit_logs_created_idx",
+        "n|idx|public.market_audit_logs_created_idx",
+        "e|idx|public.market_audit_logs_created_idx",
+        "n|rel|public.market_audit_logs_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_audit_logs",
+        "n|sch|public",
+        "n|col|public.market_audit_logs.created_at",
+        "n|col|public.market_audit_logs.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_image_uploads",
+        "market_image_uploads_key_unique"
+      ],
+      "writes": [
+        "s|idx|public.market_image_uploads_key_unique",
+        "n|idx|public.market_image_uploads_key_unique",
+        "e|idx|public.market_image_uploads_key_unique",
+        "n|rel|public.market_image_uploads_key_unique"
+      ],
+      "reads": [
+        "n|tbl|public.market_image_uploads",
+        "n|sch|public",
+        "n|col|public.market_image_uploads.object_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_image_uploads",
+        "market_image_uploads_final_key_unique"
+      ],
+      "writes": [
+        "s|idx|public.market_image_uploads_final_key_unique",
+        "n|idx|public.market_image_uploads_final_key_unique",
+        "e|idx|public.market_image_uploads_final_key_unique",
+        "n|rel|public.market_image_uploads_final_key_unique"
+      ],
+      "reads": [
+        "n|tbl|public.market_image_uploads",
+        "n|sch|public",
+        "n|col|public.market_image_uploads.final_object_key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_image_uploads",
+        "market_image_uploads_cleanup_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_image_uploads_cleanup_idx",
+        "n|idx|public.market_image_uploads_cleanup_idx",
+        "e|idx|public.market_image_uploads_cleanup_idx",
+        "n|rel|public.market_image_uploads_cleanup_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_image_uploads",
+        "n|sch|public",
+        "n|col|public.market_image_uploads.status",
+        "n|col|public.market_image_uploads.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_orders",
+        "market_orders_admin_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_orders_admin_created_idx",
+        "n|idx|public.market_orders_admin_created_idx",
+        "e|idx|public.market_orders_admin_created_idx",
+        "n|rel|public.market_orders_admin_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_orders",
+        "n|sch|public",
+        "n|col|public.market_orders.created_at",
+        "n|col|public.market_orders.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_products",
+        "market_products_admin_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_products_admin_created_idx",
+        "n|idx|public.market_products_admin_created_idx",
+        "e|idx|public.market_products_admin_created_idx",
+        "n|rel|public.market_products_admin_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_products",
+        "n|sch|public",
+        "n|col|public.market_products.created_at",
+        "n|col|public.market_products.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_audit_logs"
+      ],
+      "writes": [
+        "s|fk|public.market_audit_logs.market_audit_logs_actor_id_users_id_fkey",
+        "n|fk|public.market_audit_logs.market_audit_logs_actor_id_users_id_fkey",
+        "e|fk|public.market_audit_logs.market_audit_logs_actor_id_users_id_fkey",
+        "n|con|public.market_audit_logs.market_audit_logs_actor_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_audit_logs",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.market_audit_logs.actor_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_image_uploads"
+      ],
+      "writes": [
+        "s|fk|public.market_image_uploads.market_image_uploads_created_by_users_id_fkey",
+        "n|fk|public.market_image_uploads.market_image_uploads_created_by_users_id_fkey",
+        "e|fk|public.market_image_uploads.market_image_uploads_created_by_users_id_fkey",
+        "n|con|public.market_image_uploads.market_image_uploads_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_image_uploads",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.market_image_uploads.created_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_image_uploads"
+      ],
+      "writes": [
+        "s|fk|public.market_image_uploads.market_image_uploads_product_id_market_products_id_fkey",
+        "n|fk|public.market_image_uploads.market_image_uploads_product_id_market_products_id_fkey",
+        "e|fk|public.market_image_uploads.market_image_uploads_product_id_market_products_id_fkey",
+        "n|con|public.market_image_uploads.market_image_uploads_product_id_market_products_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_image_uploads",
+        "n|sch|public",
+        "n|tbl|public.market_products",
+        "n|sch|public",
+        "n|col|public.market_image_uploads.product_id",
+        "n|col|public.market_products.id",
+        "e|uniqueness|public.market_products.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|ck|public.users.users_role_check",
+        "n|ck|public.users.users_role_check",
+        "e|ck|public.users.users_role_check",
+        "n|con|public.users.users_role_check"
+      ],
+      "reads": [
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.users.role"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "market_audit_logs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "market_image_uploads",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "actor_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "action",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "product_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "product_title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "product_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "object_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "final_object_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "content_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "size_bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'PENDING'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'user'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "market_audit_logs_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_key_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "object_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_final_key_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "final_object_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_cleanup_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_orders",
+        "name": "market_orders_admin_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_products",
+        "name": "market_products_admin_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "market_audit_logs_actor_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_product_id_market_products_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "product_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "market_products",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_audit_logs",
+        "name": "market_audit_logs_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_status_check",
+        "value": "\"status\" IN ('PENDING','READY','REJECTED','EXPIRED')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_size_check",
+        "value": "\"size_bytes\" > 0 AND \"size_bytes\" <= 5242880",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "market_image_uploads_type_check",
+        "value": "\"content_type\" IN ('image/jpeg','image/png','image/webp')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "users_role_check",
+        "value": "\"role\" IN ('user', 'admin')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

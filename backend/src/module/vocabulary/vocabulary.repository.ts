@@ -28,6 +28,7 @@ import { userQuizWords } from '../../infrastructure/database/schema/user-quiz-wo
 import { quizWords } from '../../infrastructure/database/schema/quiz-words.schema.js';
 import type { ImportedVocabularyWord } from './interfaces/vocabulary-import.interface.js';
 import { quizzes } from '../../infrastructure/database/schema/quizzes.schema.js';
+import { VOCABULARY_LEVELS } from './vocabulary.constants.js';
 
 @Injectable()
 export class VocabularyRepository {
@@ -264,7 +265,12 @@ export class VocabularyRepository {
         eq(vocabularyTopics.id, vocabularyLessons.topicId),
       )
       .where(
-        and(eq(vocabularyLessons.id, stageId), eq(vocabularyTopics.slug, slug)),
+        and(
+          eq(vocabularyLessons.id, stageId),
+          eq(vocabularyTopics.slug, slug),
+          eq(vocabularyTopics.status, 'published'),
+          eq(vocabularyLessons.status, 'published'),
+        ),
       )
       .limit(1);
   }
@@ -280,7 +286,21 @@ export class VocabularyRepository {
       })
       .from(lessonWords)
       .innerJoin(vocabularyWords, eq(vocabularyWords.id, lessonWords.wordId))
-      .where(eq(lessonWords.lessonId, stageId))
+      .innerJoin(
+        vocabularyLessons,
+        eq(vocabularyLessons.id, lessonWords.lessonId),
+      )
+      .innerJoin(
+        vocabularyTopics,
+        eq(vocabularyTopics.id, vocabularyLessons.topicId),
+      )
+      .where(
+        and(
+          eq(lessonWords.lessonId, stageId),
+          eq(vocabularyLessons.status, 'published'),
+          eq(vocabularyTopics.status, 'published'),
+        ),
+      )
       .orderBy(asc(lessonWords.wordOrder), asc(vocabularyWords.id));
   }
 
@@ -291,6 +311,13 @@ export class VocabularyRepository {
     filters: { search: string; level: string | null; isStudying: boolean },
   ) {
     const searchPattern = filters.search ? `%${filters.search}%` : undefined;
+    const canResolveSearchLevelInCode =
+      searchPattern !== undefined && !/[%_\\]/.test(filters.search);
+    const matchingSearchLevels = canResolveSearchLevelInCode
+      ? VOCABULARY_LEVELS.filter((level) =>
+          level.toLowerCase().includes(filters.search.toLowerCase()),
+        )
+      : null;
     const matchingLevel = filters.level
       ? exists(
           this.db
@@ -299,63 +326,132 @@ export class VocabularyRepository {
             .where(
               and(
                 eq(vocabularyLessons.topicId, vocabularyTopics.id),
+                eq(vocabularyLessons.status, 'published'),
                 eq(vocabularyLessons.level, filters.level),
               ),
             ),
         )
       : undefined;
-    const matchingSearchLevel = searchPattern
-      ? exists(
-          this.db
-            .select({ id: vocabularyLessons.id })
-            .from(vocabularyLessons)
-            .where(
-              and(
-                eq(vocabularyLessons.topicId, vocabularyTopics.id),
-                ilike(vocabularyLessons.level, searchPattern),
+    const matchingSearchLevel =
+      searchPattern && matchingSearchLevels === null
+        ? exists(
+            this.db
+              .select({ id: vocabularyLessons.id })
+              .from(vocabularyLessons)
+              .where(
+                and(
+                  eq(vocabularyLessons.topicId, vocabularyTopics.id),
+                  eq(vocabularyLessons.status, 'published'),
+                  ilike(vocabularyLessons.level, searchPattern),
+                ),
               ),
+          )
+        : searchPattern && matchingSearchLevels?.length
+          ? exists(
+              this.db
+                .select({ id: vocabularyLessons.id })
+                .from(vocabularyLessons)
+                .where(
+                  and(
+                    eq(vocabularyLessons.topicId, vocabularyTopics.id),
+                    eq(vocabularyLessons.status, 'published'),
+                    inArray(vocabularyLessons.level, matchingSearchLevels),
+                  ),
+                ),
+            )
+          : undefined;
+    const isEnrolled = sql<boolean>`coalesce((
+      select true
+      from ${userTopicEnrollments}
+      where ${userTopicEnrollments.topicId} = ${vocabularyTopics.id}
+        and ${userTopicEnrollments.userId} = ${userId}
+      limit 1
+    ), false)`;
+    const hasMasteredWord = (wordId: typeof lessonWords.wordId) =>
+      exists(
+        this.db
+          .select({ wordId: userWordProgress.wordId })
+          .from(userWordProgress)
+          .where(
+            and(
+              eq(userWordProgress.userId, userId),
+              eq(userWordProgress.wordId, wordId),
+              gt(userWordProgress.masteryLevel, 3),
             ),
+          ),
+      );
+    const currentStage = sql<{
+      id: string;
+      title: string;
+      stageNumber: number;
+    } | null>`(
+      select jsonb_build_object(
+        'id', ${vocabularyLessons.id},
+        'title', ${vocabularyLessons.title},
+        'stageNumber', ${vocabularyLessons.stageNumber}
+      )
+      from ${vocabularyLessons}
+      where ${vocabularyLessons.topicId} = ${vocabularyTopics.id}
+        and ${vocabularyLessons.status} = 'published'
+        and ${isEnrolled}
+        and not exists (
+          select 1
+          from ${userLessonProgress}
+          where ${userLessonProgress.userId} = ${userId}
+            and ${userLessonProgress.lessonId} = ${vocabularyLessons.id}
+            and ${userLessonProgress.status} = 'completed'
         )
-      : undefined;
-    const query = this.db
+      order by ${vocabularyLessons.stageNumber}, ${vocabularyLessons.id}
+      limit 1
+    )`;
+
+    return this.db
       .select({
         id: vocabularyTopics.id,
         slug: vocabularyTopics.slug,
         name: vocabularyTopics.name,
         description: vocabularyTopics.description,
-        levels: sql<
-          string[]
-        >`coalesce(array_agg(distinct ${vocabularyLessons.level} order by ${vocabularyLessons.level}) filter (where ${vocabularyLessons.id} is not null), ARRAY[]::text[])`,
-        practiceStageCount: countDistinct(vocabularyLessons.id),
-        wordCount: countDistinct(lessonWords.wordId),
-        masteredWords: countDistinct(
-          sql`case when ${userWordProgress.masteryLevel} >= 4 then ${lessonWords.wordId} end`,
-        ),
-        isEnrolled: sql<boolean>`${userTopicEnrollments.userId} IS NOT NULL`,
+        levels: sql<string[]>`coalesce((
+          select array_agg(distinct ${vocabularyLessons.level} order by ${vocabularyLessons.level})
+          from ${vocabularyLessons}
+          where ${vocabularyLessons.topicId} = ${vocabularyTopics.id}
+        and ${vocabularyLessons.status} = 'published'
+        ), ARRAY[]::text[])`,
+        practiceStageCount: sql<number>`(
+          select count(*)::int
+          from ${vocabularyLessons}
+          where ${vocabularyLessons.topicId} = ${vocabularyTopics.id}
+        and ${vocabularyLessons.status} = 'published'
+        )`,
+        wordCount: sql<number>`(
+          select count(distinct ${lessonWords.wordId})::int
+          from ${lessonWords}
+          where ${lessonWords.lessonId} in (
+            select ${vocabularyLessons.id}
+            from ${vocabularyLessons}
+            where ${vocabularyLessons.topicId} = ${vocabularyTopics.id}
+        and ${vocabularyLessons.status} = 'published'
+          )
+        )`,
+        masteredWords: sql<number>`(
+          select count(distinct ${lessonWords.wordId})::int
+          from ${lessonWords}
+          where ${lessonWords.lessonId} in (
+            select ${vocabularyLessons.id}
+            from ${vocabularyLessons}
+            where ${vocabularyLessons.topicId} = ${vocabularyTopics.id}
+        and ${vocabularyLessons.status} = 'published'
+          )
+          and ${hasMasteredWord(lessonWords.wordId)}
+        )`,
+        isEnrolled,
+        currentStage,
         orderIndex: vocabularyTopics.orderIndex,
       })
       .from(vocabularyTopics)
-      .leftJoin(
-        vocabularyLessons,
-        eq(vocabularyLessons.topicId, vocabularyTopics.id),
-      )
-      .leftJoin(lessonWords, eq(lessonWords.lessonId, vocabularyLessons.id))
-      .leftJoin(
-        userWordProgress,
-        and(
-          eq(userWordProgress.wordId, lessonWords.wordId),
-          eq(userWordProgress.userId, userId),
-        ),
-      )
-      .leftJoin(
-        userTopicEnrollments,
-        and(
-          eq(userTopicEnrollments.topicId, vocabularyTopics.id),
-          eq(userTopicEnrollments.userId, userId),
-        ),
-      )
       .where(
         and(
+          eq(vocabularyTopics.status, 'published'),
           cursor
             ? or(
                 gt(vocabularyTopics.orderIndex, cursor.orderIndex),
@@ -365,9 +461,7 @@ export class VocabularyRepository {
                 ),
               )
             : undefined,
-          filters.isStudying
-            ? isNotNull(userTopicEnrollments.userId)
-            : undefined,
+          filters.isStudying ? isEnrolled : undefined,
           matchingLevel,
           searchPattern
             ? or(
@@ -378,56 +472,8 @@ export class VocabularyRepository {
             : undefined,
         ),
       )
-      .groupBy(
-        vocabularyTopics.id,
-        vocabularyTopics.slug,
-        vocabularyTopics.name,
-        vocabularyTopics.description,
-        vocabularyTopics.orderIndex,
-        userTopicEnrollments.userId,
-      )
-      .orderBy(asc(vocabularyTopics.orderIndex), asc(vocabularyTopics.id));
-
-    return query.limit(limit);
-  }
-
-  findCurrentStageRecords(userId: string, topicIds: string[]) {
-    return this.db
-      .selectDistinctOn([vocabularyLessons.topicId], {
-        topicId: vocabularyLessons.topicId,
-        id: vocabularyLessons.id,
-        title: vocabularyLessons.title,
-        stageNumber: vocabularyLessons.stageNumber,
-      })
-      .from(vocabularyLessons)
-      .innerJoin(
-        userTopicEnrollments,
-        and(
-          eq(userTopicEnrollments.topicId, vocabularyLessons.topicId),
-          eq(userTopicEnrollments.userId, userId),
-        ),
-      )
-      .leftJoin(
-        userLessonProgress,
-        and(
-          eq(userLessonProgress.lessonId, vocabularyLessons.id),
-          eq(userLessonProgress.userId, userId),
-        ),
-      )
-      .where(
-        and(
-          inArray(vocabularyLessons.topicId, topicIds),
-          or(
-            isNull(userLessonProgress.status),
-            ne(userLessonProgress.status, 'completed'),
-          ),
-        ),
-      )
-      .orderBy(
-        asc(vocabularyLessons.topicId),
-        asc(vocabularyLessons.stageNumber),
-        asc(vocabularyLessons.id),
-      );
+      .orderBy(asc(vocabularyTopics.orderIndex), asc(vocabularyTopics.id))
+      .limit(limit);
   }
 
   async enrollTopic(slug: string, userId: string): Promise<string | null> {
@@ -435,7 +481,12 @@ export class VocabularyRepository {
       const [topic] = await tx
         .select({ id: vocabularyTopics.id })
         .from(vocabularyTopics)
-        .where(eq(vocabularyTopics.slug, slug))
+        .where(
+          and(
+            eq(vocabularyTopics.slug, slug),
+            eq(vocabularyTopics.status, 'published'),
+          ),
+        )
         .limit(1);
       if (!topic) return null;
 
@@ -449,7 +500,12 @@ export class VocabularyRepository {
         const [firstStage] = await tx
           .select({ id: vocabularyLessons.id })
           .from(vocabularyLessons)
-          .where(eq(vocabularyLessons.topicId, topic.id))
+          .where(
+            and(
+              eq(vocabularyLessons.topicId, topic.id),
+              eq(vocabularyLessons.status, 'published'),
+            ),
+          )
           .orderBy(
             asc(vocabularyLessons.stageNumber),
             asc(vocabularyLessons.id),
@@ -486,10 +542,18 @@ export class VocabularyRepository {
         ),
       })
       .from(vocabularyTopics)
-      .where(eq(vocabularyTopics.slug, slug))
+      .where(
+        and(
+          eq(vocabularyTopics.slug, slug),
+          eq(vocabularyTopics.status, 'published'),
+        ),
+      )
       .leftJoin(
         vocabularyLessons,
-        eq(vocabularyLessons.topicId, vocabularyTopics.id),
+        and(
+          eq(vocabularyLessons.topicId, vocabularyTopics.id),
+          eq(vocabularyLessons.status, 'published'),
+        ),
       )
       .leftJoin(lessonWords, eq(lessonWords.lessonId, vocabularyLessons.id))
       .leftJoin(
@@ -536,6 +600,7 @@ export class VocabularyRepository {
       .where(
         and(
           eq(vocabularyLessons.topicId, topicId),
+          eq(vocabularyLessons.status, 'published'),
           or(
             isNull(userLessonProgress.status),
             ne(userLessonProgress.status, 'completed'),
@@ -584,6 +649,7 @@ export class VocabularyRepository {
       .where(
         and(
           eq(vocabularyLessons.topicId, topicId),
+          eq(vocabularyLessons.status, 'published'),
           cursor
             ? or(
                 gt(vocabularyLessons.stageNumber, cursor.stageNumber),

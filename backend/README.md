@@ -209,38 +209,38 @@ keep vulnerable transitive dependencies on reviewed patched versions:
 | Dependency | Pinned version | Scope |
 | ---------- | -------------- | ----- |
 | `brace-expansion` | `5.0.12` | Transitive glob handling |
-| `cross-spawn` | `7.1.0` | Transitive command spawning |
+| `cross-spawn` | `7.1.1` | Transitive command spawning |
 | `fast-uri` | `3.1.9` | Transitive URI handling |
 | `source-map-js` | `1.2.2` | Build/test source maps |
 | `vite` | `8.2.4` | Vitest/Vite toolchain |
-| `minimatch` | `11.0.9` | Under `@nestjs/cli` and `@stryker-mutator/core` |
+| `minimatch` | `11.0.10` | Under `@nestjs/cli` and `@stryker-mutator/core` |
 | `qs` | `6.16.1` | Under `typed-rest-client` only |
 | `undici` | `6.29.1` | Under `@nestjs/mau` only |
 | `tmp` | `0.2.7` | Under `external-editor` only |
 
 These overrides are temporary security constraints, not application dependencies.
 The Stryker security fix replaces `minimatch@10.2.6` and the `typed-rest-client`
-copy of `qs@6.15.1`. The later Trivy findings are addressed by pinning
-`cross-spawn@7.1.0` in both apps and raising the scoped backend `minimatch`
-override to `11.0.9`; the frontend lockfile already resolves `minimatch@11.0.9`.
+copy of `qs@6.15.1`. Trivy findings are addressed by pinning `cross-spawn@7.1.1`
+in both apps and the scoped backend `minimatch@11.0.10` override.
 Install with `npm install --ignore-scripts`, then verify `npm audit`, typecheck,
 unit and integration tests, lint, build and the mutation pilot. The `minimatch`
 major override requires the mutation pilot to confirm compatibility on Node.js 24.
 
-Implemented and verified on Node.js 24: a clean `npm ci --ignore-scripts` and
-`npm audit` report zero vulnerabilities including development dependencies.
-Typecheck, lint, build and all 269 tests pass (`npm run test:cov`). The mutation
-pilot completes successfully with 32 killed and 4 surviving mutants (88.89%).
-On Windows, its child-process cleanup requires permission to terminate its test
-workers; the sandboxed run failed cleanup, while the run outside the sandbox passed.
-Trivy must still be rerun in CI; it is not installed locally.
+Latest local verification after the dependency patches: `npm audit` reports zero
+vulnerabilities in both workspaces; backend typecheck, lint and format check pass;
+frontend typecheck, lint and tests pass. Backend `npm run test:cov` passes 644
+tests with 64.76% statements, 60.90% branches, 50.74% functions and 66.18% lines.
+The suite includes wallet webhook signature, replay-window, payload and purchase
+mapping tests. PostgreSQL transaction/concurrency tests and Trivy itself still
+need CI verification; Docker and Trivy are not installed in this local environment.
+The mutation pilot was not rerun after these dependency changes.
 
 ```mermaid
 sequenceDiagram
     participant N as npm
     participant D as Dependency
     participant T as Kiểm tra
-    N->>D: Cài cross-spawn 7.1.0, minimatch 11.0.9 và qs 6.16.1 theo override
+    N->>D: Cài cross-spawn 7.1.1, minimatch 11.0.10 và qs 6.16.1 theo override
     D-->>N: Cập nhật lockfile
     N->>T: Chạy audit, test, build và mutation test
     alt Tất cả kiểm tra đạt

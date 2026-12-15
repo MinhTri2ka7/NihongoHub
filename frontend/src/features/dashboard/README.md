@@ -6,7 +6,7 @@ Route `/` giữ dashboard Tổng quan, phần chào mừng, mục tiêu, tuần 
 và danh sách chủ đề/quiz. Chỉ bỏ tab Bài học và Tiến độ khỏi LearningHeader. Widget
 thời gian học hôm nay từng báo lỗi được tháo khỏi trang; dashboard không gọi
 `GET /progress/overview`. Các màn học vẫn tiếp tục gửi thống kê phiên qua Progress
-API. `components/dashboard-progress.tsx` và CSS được giữ lại nhưng không mount.
+API. Widget thống kê cũ đã được xóa vì không còn được sử dụng.
 
 ## Mục đích và phạm vi
 
@@ -20,8 +20,6 @@ src/features/dashboard/
 ├── components/
 │   ├── dashboard-catalogs.tsx
 │   ├── dashboard-catalogs.module.css
-│   ├── dashboard-progress.tsx
-│   └── dashboard-progress.module.css
 ├── hooks/
 │   └── use-dashboard-catalogs.ts
 ├── services/
@@ -36,7 +34,6 @@ src/features/dashboard/
 - `components/dashboard-catalogs.tsx`: hiển thị tối đa ba chủ đề Ngữ pháp và ba quiz; liên kết tới route học, trang đầy đủ, trạng thái loading/error/empty.
 - `components/dashboard-catalogs.module.css`: thẻ responsive, focus rõ; hover gạch chân tiêu đề.
 - `components/weekly-progress.tsx`: vùng tuần học với empty state khi chưa có dữ liệu; không gọi API.
-- `components/dashboard-progress.tsx` và CSS: widget thời gian học/biểu đồ gần đây chưa mount do API overview đang lỗi.
 - `src/components/layout/learning-header.tsx`: menu dùng chung dashboard và trang học.
 - `src/app/dashboard-guard.tsx`: bảo vệ route và kiểm tra trạng thái đăng nhập; nếu phiên đã xác thực nhưng hồ sơ còn chờ, giữ loading 5 giây trước khi hiện nút thử tải lại/đăng xuất trong khung than đậm, màu nhấn đỏ cam.
 

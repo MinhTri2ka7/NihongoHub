@@ -142,7 +142,37 @@ function parseQueueUrls(value: string): Readonly<Record<string, string>> {
   return Object.freeze(queueUrls);
 }
 
+function readLlmConfig() {
+  const enabled = process.env.CLOUDFLARE_AI_ENABLED ?? 'false';
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID ?? '';
+  const apiToken = process.env.CLOUDFLARE_AI_API_TOKEN ?? '';
+  const model =
+    process.env.CLOUDFLARE_AI_MODEL ??
+    '@cf/deepseek-ai/deepseek-v4.1-flash-1214';
+  const timeoutMs = Number(process.env.CLOUDFLARE_AI_TIMEOUT_MS ?? 60000);
+  if (!['true', 'false'].includes(enabled)) {
+    throw new Error('CLOUDFLARE_AI_ENABLED must be true or false');
+  }
+  if (
+    enabled === 'true' &&
+    (!/^[a-fA-F0-9]{32}$/.test(accountId) ||
+      !apiToken ||
+      apiToken !== apiToken.trim() ||
+      /[\r\n]/.test(apiToken) ||
+      !/^@cf\/[A-Za-z0-9_-]+\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(model) ||
+      !Number.isSafeInteger(timeoutMs) ||
+      timeoutMs < 1000 ||
+      timeoutMs > 120000)
+  ) {
+    throw new Error(
+      'Cloudflare AI requires a valid account, token, model and timeout',
+    );
+  }
+  return { enabled: enabled === 'true', accountId, apiToken, model, timeoutMs };
+}
+
 export const envConfig = {
+  llm: readLlmConfig(),
   email: readEmailConfig(),
   auth: readAuthConfig(),
   nodeEnv: process.env.NODE_ENV ?? 'development',

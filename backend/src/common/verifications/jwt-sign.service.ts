@@ -10,7 +10,7 @@ export class JwtSignService {
     const dto = SignJwtDto.fromPayload(payload);
     return this.jwt.signAsync({
       sub: dto.sub,
-      ...(dto.sid ? { sid: dto.sid } : {}),
+      ...(dto.role ? { role: dto.role } : {}),
     });
   }
 }

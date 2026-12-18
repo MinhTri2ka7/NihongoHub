@@ -1,0 +1,177 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b2932035-4408-4ba4-8559-ce6c44e951dd",
+  "prevIds": [
+    "c80e7b0f-1b92-4194-9682-068bb1c26c99"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quizzes",
+        "quizzes_admin_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.quizzes_admin_created_idx",
+        "n|idx|public.quizzes_admin_created_idx",
+        "e|idx|public.quizzes_admin_created_idx",
+        "n|rel|public.quizzes_admin_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|col|public.quizzes.created_at",
+        "n|col|public.quizzes.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_topics",
+        "vocabulary_topics_admin_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_topics_admin_status_idx",
+        "n|idx|public.vocabulary_topics_admin_status_idx",
+        "e|idx|public.vocabulary_topics_admin_status_idx",
+        "n|rel|public.vocabulary_topics_admin_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_topics",
+        "n|sch|public",
+        "n|col|public.vocabulary_topics.status",
+        "n|col|public.vocabulary_topics.order_index",
+        "n|col|public.vocabulary_topics.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_words",
+        "vocabulary_words_admin_word_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_words_admin_word_idx",
+        "n|idx|public.vocabulary_words_admin_word_idx",
+        "e|idx|public.vocabulary_words_admin_word_idx",
+        "n|rel|public.vocabulary_words_admin_word_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.word",
+        "n|col|public.vocabulary_words.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "quizzes_admin_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_topics",
+        "name": "vocabulary_topics_admin_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_admin_word_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "word",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

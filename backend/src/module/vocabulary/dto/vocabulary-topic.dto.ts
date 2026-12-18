@@ -1,7 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { VOCABULARY_LEVELS } from '../vocabulary.constants.js';
+import type { VocabularyLevel } from '../vocabulary.constants.js';
 
-export const VOCABULARY_LEVELS = ['N1', 'N2', 'N3', 'N4', 'N5'] as const;
-export type VocabularyLevel = (typeof VOCABULARY_LEVELS)[number];
+export { VOCABULARY_LEVELS } from '../vocabulary.constants.js';
+export type { VocabularyLevel } from '../vocabulary.constants.js';
 export type VocabularyPracticeStatus = 'completed' | 'active' | 'locked';
 
 export class VocabularyCurrentStageDto {
@@ -31,10 +33,10 @@ export class VocabularyPracticeStageDto {
   @ApiProperty({ minimum: 1 })
   stageNumber!: number;
 
-  @ApiProperty({ minimum: 0, maximum: 10 })
+  @ApiProperty({ minimum: 0 })
   wordCount!: number;
 
-  @ApiProperty({ minimum: 0, maximum: 10 })
+  @ApiProperty({ minimum: 0 })
   masteredWords!: number;
 
   @ApiProperty({ enum: ['completed', 'active', 'locked'] })
@@ -77,7 +79,7 @@ export class VocabularyTopicPageDto {
   @ApiProperty({ type: [VocabularyTopicDto] })
   items!: VocabularyTopicDto[];
 
-  @ApiProperty({ example: 20, maximum: 20 })
+  @ApiProperty({ example: 30, maximum: 30 })
   limit!: number;
 
   @ApiProperty()
@@ -94,7 +96,7 @@ export class VocabularyPracticeStagePageDto {
   @ApiProperty({ type: [VocabularyPracticeStageDto] })
   items!: VocabularyPracticeStageDto[];
 
-  @ApiProperty({ example: 20, maximum: 20 })
+  @ApiProperty({ example: 30, maximum: 30 })
   limit!: number;
 
   @ApiProperty()

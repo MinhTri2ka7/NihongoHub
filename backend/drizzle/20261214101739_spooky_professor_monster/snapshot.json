@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "dfe8746b-ea67-41c8-bf29-f9e4fb1b2202",
+  "prevIds": [
+    "2b956b3f-eed3-4b7c-a1a7-5ac413d4c699"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_products",
+        "stock_quantity"
+      ],
+      "writes": [
+        "s|col|public.market_products.stock_quantity",
+        "n|col|public.market_products.stock_quantity",
+        "e|col|public.market_products.stock_quantity"
+      ],
+      "reads": [
+        "n|tbl|public.market_products",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_products"
+      ],
+      "writes": [
+        "s|ck|public.market_products.market_products_stock_quantity_check",
+        "n|ck|public.market_products.market_products_stock_quantity_check",
+        "e|ck|public.market_products.market_products_stock_quantity_check",
+        "n|con|public.market_products.market_products_stock_quantity_check"
+      ],
+      "reads": [
+        "n|tbl|public.market_products",
+        "n|sch|public",
+        "n|col|public.market_products.stock_quantity"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_products",
+        "name": "stock_quantity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_products",
+        "name": "market_products_stock_quantity_check",
+        "value": "\"stock_quantity\" IS NULL OR \"stock_quantity\" >= 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

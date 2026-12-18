@@ -1,73 +1,56 @@
 import { Test } from '@nestjs/testing';
 import type { TestingModule } from '@nestjs/testing';
 import { ServiceUnavailableException } from '@nestjs/common';
-import nodemailer from 'nodemailer';
-import type { SendMailOptions } from 'nodemailer/lib/mailer';
 import { envConfig } from '../../../../../src/config/env.config.js';
 import { ErrorCode } from '../../../../../src/common/errors/error-code.js';
 import { EmailModule } from '../../../../../src/infrastructure/email/email.module.js';
 import { EmailService } from '../../../../../src/infrastructure/email/email.service.js';
-import { SendmailService } from '../../../../../src/infrastructure/email/nodemailer/sendmail.service.js';
+import { RESEND_CLIENT } from '../../../../../src/infrastructure/email/nodemailer/email.tokens.js';
+import type { ResendClient } from '../../../../../src/infrastructure/email/nodemailer/email.tokens.js';
 
-describe('Nodemailer email infrastructure', () => {
+describe('Resend email infrastructure', () => {
   const original = envConfig.email;
-  const close = vi.fn();
-  const sendMail = vi.fn<(message: SendMailOptions) => Promise<unknown>>();
+  const send = vi.fn().mockResolvedValue({
+    data: { id: 'test-message' },
+    error: null,
+  });
   let module: TestingModule | undefined;
 
   beforeEach(() => {
-    close.mockReset();
-    sendMail.mockReset().mockResolvedValue({
-      messageId: 'test-message',
-      accepted: ['learner@example.com'],
-      rejected: [],
+    send.mockReset().mockResolvedValue({
+      data: { id: 'test-message' },
+      error: null,
     });
     envConfig.email = {
       enabled: true,
-      host: 'smtp.example.com',
-      port: 465,
-      secure: true,
-      user: 'test-user',
-      pass: 'test-only-password',
+      apiKey: 're_test-key',
       from: 'Test Team <sender@example.com>',
       timeoutMs: 1000,
     };
-    vi.spyOn(nodemailer, 'createTransport').mockReturnValue({
-      sendMail,
-      close,
-    } as unknown as ReturnType<typeof nodemailer.createTransport>);
   });
 
   afterEach(async () => {
     await module?.close();
     module = undefined;
     envConfig.email = original;
-    vi.restoreAllMocks();
   });
 
-  async function createModule() {
-    module = await Test.createTestingModule({
-      imports: [EmailModule],
-    }).compile();
+  async function createModule(
+    client: ResendClient | null = {
+      emails: { send },
+    } as unknown as ResendClient,
+  ) {
+    const builder = Test.createTestingModule({ imports: [EmailModule] });
+    if (client !== null)
+      builder.overrideProvider(RESEND_CLIENT).useValue(client);
+    module = await builder.compile();
     await module.init();
     return module.get(EmailService);
   }
 
-  it('wires Nest DI, configures TLS, renders HBS and sends only on demand', async () => {
+  it('wires Nest DI, renders HBS and sends only on demand with a timeout', async () => {
     const email = await createModule();
-    expect(sendMail).not.toHaveBeenCalled();
-    expect(nodemailer.createTransport).toHaveBeenCalledWith(
-      expect.objectContaining({
-        secure: true,
-        port: 465,
-        logger: false,
-        debug: false,
-        connectionTimeout: 1000,
-        greetingTimeout: 1000,
-        socketTimeout: 1000,
-        tls: { minVersion: 'TLSv1.2' },
-      }),
-    );
+    expect(send).not.toHaveBeenCalled();
     await expect(
       email.sendVerifyEmailCode({
         to: 'learner@example.com',
@@ -75,25 +58,19 @@ describe('Nodemailer email infrastructure', () => {
         expiresInMinutes: 5,
       }),
     ).resolves.toEqual({ messageId: 'test-message' });
-    expect(sendMail).toHaveBeenCalledWith(
+    expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         from: 'Test Team <sender@example.com>',
         to: 'learner@example.com',
-        disableFileAccess: true,
-        disableUrlAccess: true,
-        signal: expect.any(AbortSignal),
+        html: expect.stringContaining('012345'),
       }),
+      { signal: expect.any(AbortSignal) },
     );
-    expect(sendMail.mock.calls[0][0].html).toContain('012345');
-    await module?.close();
-    module = undefined;
-    expect(close).toHaveBeenCalledOnce();
   });
 
-  it('does not create a transport when disabled and does not pretend to send', async () => {
+  it('does not create a client when disabled and does not pretend to send', async () => {
     envConfig.email = { ...envConfig.email, enabled: false };
-    const email = await createModule();
-    expect(nodemailer.createTransport).not.toHaveBeenCalled();
+    const email = await createModule(null);
     await expect(
       email.sendCode({
         to: 'learner@example.com',
@@ -101,63 +78,44 @@ describe('Nodemailer email infrastructure', () => {
         expiresInMinutes: 5,
       }),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
-    expect(sendMail).not.toHaveBeenCalled();
-  });
-
-  it('requires STARTTLS when immediate TLS is not configured', async () => {
-    envConfig.email = { ...envConfig.email, port: 587, secure: false };
-    await createModule();
-    expect(nodemailer.createTransport).toHaveBeenCalledWith(
-      expect.objectContaining({ secure: false, requireTLS: true }),
-    );
+    expect(send).not.toHaveBeenCalled();
   });
 
   it.each([
-    { messageId: '', accepted: ['learner@example.com'], rejected: [] },
-    {
-      messageId: 'test-message',
-      accepted: [],
-      rejected: ['learner@example.com'],
-    },
-    {
-      messageId: 'test-message',
-      accepted: ['someone-else@example.com'],
-      rejected: [],
-    },
-  ])(
-    'rejects incomplete acceptance and sanitizes failures',
-    async (receipt) => {
-      sendMail.mockResolvedValueOnce(receipt);
-      const email = await createModule();
-      const promise = email.sendCode({
+    { data: null, error: { message: 'rejected' } },
+    { data: null, error: null },
+  ])('rejects incomplete acceptance and sanitizes failures', async (result) => {
+    send.mockResolvedValueOnce(result);
+    const email = await createModule();
+    await expect(
+      email.sendCode({
         to: 'learner@example.com',
         code: '012345',
         expiresInMinutes: 5,
-      });
-      await expect(promise).rejects.toMatchObject({
-        options: { errorCode: ErrorCode.EMAIL_UNAVAILABLE },
-      });
-    },
-  );
+      }),
+    ).rejects.toMatchObject({
+      options: { errorCode: ErrorCode.EMAIL_UNAVAILABLE },
+    });
+  });
 
-  it('does not expose SMTP errors containing credentials or message contents', async () => {
-    sendMail.mockRejectedValueOnce(new Error('private-password-and-code'));
+  it('does not expose Resend errors containing credentials or message contents', async () => {
+    send.mockRejectedValueOnce(new Error('private-key-and-code'));
     const email = await createModule();
-    const promise = email.sendCode({
+    const result = email.sendCode({
       to: 'learner@example.com',
       code: '012345',
       expiresInMinutes: 5,
     });
-    await expect(promise).rejects.toThrow('Email delivery is unavailable');
-    await expect(promise).rejects.not.toThrow('private-password-and-code');
+    await expect(result).rejects.toThrow('Email delivery is unavailable');
+    await expect(result).rejects.not.toThrow('private-key-and-code');
   });
 
-  it('sets a real abort deadline for an outstanding SMTP send', async () => {
+  it('sets a deadline for an outstanding Resend request', async () => {
     envConfig.email = { ...envConfig.email, timeoutMs: 20 };
-    sendMail.mockImplementationOnce(
-      (message) =>
+    send.mockImplementationOnce(
+      (_message: unknown, options: { signal: AbortSignal }) =>
         new Promise((_resolve, reject) => {
-          message.signal?.addEventListener(
+          options.signal.addEventListener(
             'abort',
             () => reject(new Error('private-timeout')),
             { once: true },
@@ -172,11 +130,5 @@ describe('Nodemailer email infrastructure', () => {
         expiresInMinutes: 5,
       }),
     ).rejects.toThrow('Email delivery is unavailable');
-  });
-
-  it('supports lifecycle without a transporter', () => {
-    expect(() =>
-      new SendmailService(undefined).onApplicationShutdown(),
-    ).not.toThrow();
   });
 });

@@ -1,0 +1,46 @@
+sequenceDiagram
+    actor Admin as Quản trị viên
+    participant UI as Next.js Admin
+    participant API as Admin Market API
+    participant DB as PostgreSQL
+    participant R2 as Cloudflare R2
+    Admin->>UI: Nhập thông tin sản phẩm và chọn ảnh bìa nếu cần
+    opt Có ảnh bìa mới
+        UI->>API: POST /admin/market/images/upload-url với JWT admin và metadata ảnh
+        API->>API: Verify JWT, role admin, loại ảnh và dung lượng tối đa 5 MiB
+        API->>DB: Tạo upload PENDING, gắn người tạo và hạn phiên 10 phút
+        DB-->>API: Metadata upload đã lưu
+        API->>API: Ký URL PUT cho key tạm, hạn 120 giây
+        API-->>UI: imageId, URL PUT và headers
+        UI->>R2: PUT ảnh trực tiếp, không gửi Bearer/cookie của ứng dụng
+        R2-->>UI: Kết quả upload
+        UI->>API: POST /admin/market/images/:imageId/confirm với JWT admin
+        API->>DB: Đọc upload theo ID và người tạo
+        DB-->>API: Trạng thái, kích thước và thời hạn
+        API->>R2: HEAD và GET có giới hạn cho ảnh tạm
+        R2-->>API: Metadata và bytes
+        API->>API: Kiểm tra size, Content-Type và signature ảnh
+        alt Ảnh hợp lệ và phiên chưa hết hạn
+            API->>R2: Ghi bytes đã kiểm tra sang key chính thức không cấp URL PUT
+            R2-->>API: Đã lưu hoặc bản chuẩn đã có khi confirm đồng thời
+            API->>DB: Conditional update PENDING thành READY
+            DB-->>API: READY
+            API-->>UI: imageId READY và đường dẫn preview có auth
+        else Ảnh sai, chưa upload, hết hạn hoặc lỗi storage
+            API-->>UI: Lỗi an toàn, không gắn ảnh vào sản phẩm
+        end
+    end
+    Admin->>UI: Chọn Lưu nháp hoặc Đăng bán
+    UI->>API: POST /admin/market/products, thông tin và coverImageId nếu có
+    API->>API: JWT admin và validation DTO
+    API->>DB: Transaction: kiểm tra ảnh READY, chủ sở hữu và chưa gắn nơi khác
+    alt Slug và ảnh hợp lệ
+        API->>DB: Insert sản phẩm, gắn ảnh và ghi PRODUCT_CREATED audit
+        DB-->>API: Commit
+        API-->>UI: Sản phẩm đã tạo
+        UI-->>Admin: Đóng form và tải lại danh sách/thống kê
+    else Slug trùng hoặc ảnh chưa sẵn sàng/không được phép
+        DB-->>API: Không ghi hoặc rollback
+        API-->>UI: 409 hoặc 400, giữ form để sửa
+    end
+    Note over DB,R2: Transaction sản phẩm chỉ nằm trong PostgreSQL, không bao gồm R2

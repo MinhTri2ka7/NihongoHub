@@ -12,6 +12,6 @@ export const registerRequestSchema = z.object({ email, password }).strict();
 export const verifyRequestSchema = otpSchema.extend({ verificationToken: z.string().min(1) }).strict();
 export const resetRequestSchema = verifyRequestSchema.extend({ newPassword: password }).strict();
 
-export const userSchema = z.object({ id: z.string().min(1), email: z.email(), displayName: z.string().nullable().optional().transform((value) => value ?? null) });
+export const userSchema = z.object({ id: z.string().min(1), email: z.email(), displayName: z.string().nullable().optional().transform((value) => value ?? null), role: z.enum(['user', 'admin']).optional() });
 export const authResponseSchema = z.object({ accessToken: z.string().min(1), tokenType: z.literal('Bearer'), expiresIn: z.number().positive() });
 export const verificationResponseSchema = z.object({ verificationToken: z.string().min(1), expiresIn: z.number().positive() });

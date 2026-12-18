@@ -13,6 +13,11 @@ export function setupSwagger(app: INestApplication): void {
     .setDescription('Nihongo backend API documentation')
     .setVersion(swagger.version)
     .addBearerAuth({ type: 'http', scheme: 'bearer' }, 'access-token')
+    .addCookieAuth(
+      'bookDownload',
+      { type: 'apiKey', in: 'cookie' },
+      'book-download',
+    )
     .build();
 
   SwaggerModule.setup(

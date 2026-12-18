@@ -6,7 +6,7 @@ export function mapVocabularyQuizToItem(quiz: PublishedVocabularyQuiz): QuizItem
   return {
     id: quiz.id,
     title: quiz.title,
-    description: quiz.description ?? 'Luyện từ vựng tiếng Nhật.',
+    description: quiz.description ?? '',
     level: quiz.levels[0] ?? 'Chưa phân loại',
     levels: quiz.levels,
     questionCount: quiz.wordCount,
@@ -19,7 +19,7 @@ export function mapCustomQuizToItem(quiz: PublishedCustomQuiz): QuizItem {
   return {
     id: quiz.id,
     title: quiz.title,
-    description: quiz.description ?? 'Bài tập trắc nghiệm A–D.',
+    description: quiz.description ?? '',
     level: 'Chưa phân loại',
     category: quiz.category,
     questionCount: quiz.questionCount,

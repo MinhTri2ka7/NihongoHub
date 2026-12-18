@@ -1,0 +1,45 @@
+sequenceDiagram
+    actor User as Người nạp
+    participant UI as Next.js Ví
+    participant API as Wallet API
+    participant DB as PostgreSQL
+    participant QR as VietQR.app
+    participant Bank as Ngân hàng
+    participant SePay
+    User->>UI: Nhập số tiền muốn nạp
+    UI->>API: POST /wallet/top-ups, JWT và amountVnd
+    API->>DB: Tạo top-up PENDING, mã nạp duy nhất
+    DB-->>API: Top-up đã lưu, chưa cộng số dư
+    API-->>UI: URL QR, số tiền và mã chuyển khoản
+    UI->>QR: Tải ảnh QR chuyển khoản
+    QR-->>UI: Ảnh QR
+    User->>Bank: Quét QR và chuyển khoản
+    Bank-->>SePay: Giao dịch ngân hàng được SePay ghi nhận
+    SePay->>API: POST /wallet/webhooks/sepay, raw body và chữ ký/timestamp
+    API->>API: Kiểm HMAC-SHA256 và độ lệch timestamp trong 5 phút
+    alt Chữ ký sai hoặc thiếu cấu hình
+        API-->>SePay: 401 hoặc 503, không ghi tiền
+    else Webhook hợp lệ
+        API->>DB: Transaction: insert event ID duy nhất
+        alt Event đã có hoặc top-up đã PAID
+            DB-->>API: Bỏ qua, không cộng lần hai
+        else Sai tài khoản hoặc chiều giao dịch
+            DB-->>API: IGNORED, không cộng tiền
+        else Không khớp mã nạp
+            DB-->>API: UNMATCHED, không cộng tiền
+        else Sai số tiền hoặc vượt giới hạn số dư
+            DB-->>API: REVIEW_REQUIRED, không cộng tiền
+        else Khớp mã, tài khoản và số tiền
+            API->>DB: Khóa top-up và ví, cộng số dư
+            API->>DB: Ghi ledger CREDIT và top-up PAID
+            DB-->>API: Commit event, số dư, top-up và ledger
+        end
+        API-->>SePay: HTTP 200 success sau xử lý/commit
+    end
+    loop Mỗi 5 giây khi chưa PAID hoặc REVIEW_REQUIRED
+        UI->>API: GET /wallet/top-ups/:id với JWT của chủ ví
+        API->>DB: Đọc top-up và số dư
+        DB-->>API: Trạng thái hiện tại
+        API-->>UI: Trạng thái và số dư
+    end
+    UI-->>User: Hiển thị đã nạp hoặc cần đối soát

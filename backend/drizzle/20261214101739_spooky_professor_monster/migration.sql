@@ -1,0 +1,2 @@
+ALTER TABLE "market_products" ADD COLUMN "stock_quantity" integer;--> statement-breakpoint
+ALTER TABLE "market_products" ADD CONSTRAINT "market_products_stock_quantity_check" CHECK ("stock_quantity" IS NULL OR "stock_quantity" >= 0);

@@ -1,0 +1,359 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "02557406-d2c0-4e2b-9a37-f51f513dd142",
+  "prevIds": [
+    "c7a2f179-7bf4-4de7-b275-e5ceb4577a5e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "learning_activity_sessions"
+      ],
+      "writes": [
+        "s|tbl|public.learning_activity_sessions",
+        "n|tbl|public.learning_activity_sessions",
+        "e|tbl|public.learning_activity_sessions",
+        "n|rel|public.learning_activity_sessions",
+        "n|type|public.learning_activity_sessions",
+        "n|rel|public.learning_activity_sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "learning_activity_sessions",
+        "learning_activity_sessions_user_client_unique"
+      ],
+      "writes": [
+        "s|idx|public.learning_activity_sessions_user_client_unique",
+        "n|idx|public.learning_activity_sessions_user_client_unique",
+        "e|idx|public.learning_activity_sessions_user_client_unique",
+        "n|rel|public.learning_activity_sessions_user_client_unique"
+      ],
+      "reads": [
+        "n|tbl|public.learning_activity_sessions",
+        "n|sch|public",
+        "n|col|public.learning_activity_sessions.user_id",
+        "n|col|public.learning_activity_sessions.client_session_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "learning_activity_sessions",
+        "learning_activity_sessions_user_completed_idx"
+      ],
+      "writes": [
+        "s|idx|public.learning_activity_sessions_user_completed_idx",
+        "n|idx|public.learning_activity_sessions_user_completed_idx",
+        "e|idx|public.learning_activity_sessions_user_completed_idx",
+        "n|rel|public.learning_activity_sessions_user_completed_idx"
+      ],
+      "reads": [
+        "n|tbl|public.learning_activity_sessions",
+        "n|sch|public",
+        "n|col|public.learning_activity_sessions.user_id",
+        "n|col|public.learning_activity_sessions.completed_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "learning_activity_sessions"
+      ],
+      "writes": [
+        "s|fk|public.learning_activity_sessions.learning_activity_sessions_user_id_users_id_fkey",
+        "n|fk|public.learning_activity_sessions.learning_activity_sessions_user_id_users_id_fkey",
+        "e|fk|public.learning_activity_sessions.learning_activity_sessions_user_id_users_id_fkey",
+        "n|con|public.learning_activity_sessions.learning_activity_sessions_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.learning_activity_sessions",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.learning_activity_sessions.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "learning_activity_sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "client_session_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "activity_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "duration_seconds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "answered_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "correct_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "completed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "learning_activity_sessions_user_client_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "client_session_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "learning_activity_sessions_user_completed_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "completed_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "learning_activity_sessions_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "learning_activity_sessions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "learning_activity_sessions_type_check",
+        "value": "\"activity_type\" IN ('vocabulary_games','vocabulary_quiz','custom_quiz','grammar_stage')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "learning_activity_sessions_duration_check",
+        "value": "\"duration_seconds\" BETWEEN 0 AND 86400",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learning_activity_sessions",
+        "name": "learning_activity_sessions_counts_check",
+        "value": "\"answered_count\" BETWEEN 0 AND 100000 AND \"correct_count\" BETWEEN 0 AND \"answered_count\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

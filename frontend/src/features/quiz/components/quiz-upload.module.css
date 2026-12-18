@@ -1,0 +1,43 @@
+.panel { margin: 0 0 28px; border: 2px solid var(--line); border-radius: 22px; background: var(--paper); min-width: 0; }
+.summary { padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; color: var(--ink); font-weight: 650; list-style: none; }
+.summary::-webkit-details-marker { display: none; }
+.summary::after { content: '⌄'; color: var(--accent); font-size: 21px; }
+.panel[open] > .summary::after { content: '⌃'; }
+.plus { color: var(--accent); margin-right: 5px; }
+.summaryHint { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 400; }
+.body { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.formSide { padding: 30px; min-width: 0; }
+.eyebrow { display: block; margin-bottom: 12px; color: var(--accent); font-size: 12px; font-weight: 750; letter-spacing: .12em; }
+.formSide h2 { font-size: 26px; letter-spacing: -.035em; margin: 0 0 12px; }
+.formSide > p { font-size: 15px; margin-bottom: 25px; }
+.form { display: grid; gap: 20px; }
+.form label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 650; }
+.form label span { color: var(--accent); }
+.form input[type='text'] { display: block; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--paper); }
+.form input[readonly] { background: var(--wash); }
+.fileBox { padding: 18px; border: 1px dashed var(--line); border-radius: 14px; background: #fafbfc; min-width: 0; }
+.fileBox input { display: block; width: 100%; max-width: 100%; font-size: 14px; color: var(--muted); }
+.fileBox input::file-selector-button { margin: 0 10px 8px 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 14px; background: white; color: var(--ink); font: inherit; cursor: pointer; }
+.fileBox p { margin: 6px 0 0; font-size: 14px; }
+.retryNote, .progress { margin: 0; font-size: 14px; }
+.error { margin: 0; padding: 12px 14px; border-left: 3px solid var(--red); background: #fff3f0; color: #922d21; font-size: 14px; overflow-wrap: anywhere; }
+.success { padding: 20px; border: 1px solid #b8d4c6; background: #f2faf6; border-radius: 14px; }
+.success p { color: #254d3b; overflow-wrap: anywhere; }
+.success a { width: 100%; }
+.textButton { display: block; margin: 14px auto 0; padding: 6px; border: 0; background: transparent; color: var(--ink); font: inherit; }
+.format { padding: 26px; background: var(--wash); border-left: 1px solid var(--line); min-width: 0; border-radius: 0 0 22px 0; }
+.formatHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.formatHeading h3 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+.download { padding: 7px 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 14px; font-weight: 650; white-space: nowrap; }
+.format > p { font-size: 14px; }
+.format table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.format th, .format td { padding: 9px 6px; text-align: left; border-bottom: 1px solid var(--line); }
+.format thead th { color: var(--muted); font-size: 12px; font-weight: 600; }
+.format tbody th { white-space: nowrap; color: var(--ink); font-weight: 500; }
+.format td { color: #59616c; }
+.required { margin: 10px 0; color: var(--muted); font-size: 12px !important; }
+.format pre { margin: 12px 0; padding: 14px; overflow-x: auto; max-width: 100%; border-radius: 14px; background: #202632; color: #f0f2f7; font: 12px/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.formatTip { margin: 0; }
+.caption { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 850px) { .body { grid-template-columns: minmax(0, 1fr); } .format { border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 6px 6px; } .formSide, .format { padding: 24px; } }
+@media (max-width: 480px) { .summary { padding: 16px; } .summaryHint { display: none; } .formSide, .format { padding: 18px; } .formSide h2 { font-size: 23px; } .fileBox { padding: 14px; } .format td { overflow-wrap: anywhere; } }

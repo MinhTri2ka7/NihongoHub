@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor U as Người dùng
+    participant Web as Next.js
+    participant Auth as NestJS Auth
+    participant DB as PostgreSQL
+    participant Redis
+    participant Mail as Resend
+    U->>Web: Nhập email và mật khẩu đăng ký
+    Web->>Auth: POST /auth/register
+    Auth->>DB: Kiểm tra email đã tồn tại
+    alt Email chưa tồn tại và input hợp lệ
+        Auth->>Auth: Hash Argon2id, tạo secret TOTP
+        Auth->>Auth: Mã hóa verification token bằng AES-256-GCM
+        Auth-->>Web: Verification token và TTL, chưa tạo user
+        Web->>Web: Giữ verification token trong bộ nhớ tab
+        Web->>Auth: POST /auth/register/send-code
+        Auth->>Redis: Kiểm tra dấu đã dùng và cooldown 30 giây
+        Redis-->>Auth: Cho phép gửi
+        Auth->>Mail: Gửi email OTP
+        Mail-->>U: Email OTP khi thư được chuyển phát
+        U->>Web: Nhập OTP
+        Web->>Auth: POST /auth/register/verify với token và OTP
+        Auth->>Auth: Giải mã token, kiểm tra purpose, TTL và TOTP
+        alt OTP hợp lệ và chưa dùng lại
+            Auth->>Redis: SET NX PX cho jti và fingerprint secret
+            Redis-->>Auth: Tiêu thụ thành công
+            Auth->>DB: Tạo user đã xác minh email
+            DB-->>Auth: User ID
+            Auth->>DB: Tạo refresh session với token hash
+            DB-->>Auth: Session được tạo
+            Auth-->>Web: Access JWT và refresh cookie HttpOnly
+        else OTP sai, token hết hạn, replay hoặc Redis lỗi
+            Auth-->>Web: Từ chối an toàn, không tạo session
+        end
+    else Email đã có hoặc dữ liệu không hợp lệ
+        Auth-->>Web: Lỗi validation hoặc HTTP 409
+    end

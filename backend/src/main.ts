@@ -7,6 +7,7 @@ import { setupRequestLogging } from './bootstrap/logging.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
+    rawBody: true,
   });
 
   try {

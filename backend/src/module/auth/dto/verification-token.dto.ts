@@ -4,7 +4,7 @@ import { ErrorCode } from '../../../common/errors/error-code.js';
 import { GenerateTotpDto } from '../../../common/verifications/dto/generate-totp.dto.js';
 
 type RegisterUser = { email: string; passwordHash: string };
-type ResetUser = { userId: string; email: string; credentialVersion: number };
+type ResetUser = { userId: string; email: string };
 
 export type VerificationInput =
   | { purpose: 'register'; user: RegisterUser; secret: string }
@@ -81,9 +81,7 @@ export class VerificationTokenDto {
 
     const user = value.user;
     const keys =
-      purpose === 'register'
-        ? ['email', 'passwordHash']
-        : ['userId', 'email', 'credentialVersion'];
+      purpose === 'register' ? ['email', 'passwordHash'] : ['userId', 'email'];
     if (
       !hasKeys(user, keys) ||
       typeof user.email !== 'string' ||
@@ -102,13 +100,7 @@ export class VerificationTokenDto {
       ) {
         throw invalid();
       }
-    } else if (
-      typeof user.userId !== 'string' ||
-      !isUUID(user.userId) ||
-      typeof user.credentialVersion !== 'number' ||
-      !Number.isSafeInteger(user.credentialVersion) ||
-      user.credentialVersion < 0
-    ) {
+    } else if (typeof user.userId !== 'string' || !isUUID(user.userId)) {
       throw invalid();
     }
     if (value.exp <= now) {

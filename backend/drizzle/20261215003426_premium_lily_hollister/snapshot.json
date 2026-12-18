@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9436a3e5-ec51-4434-b951-2781aec9ad7a",
+  "prevIds": [
+    "b2932035-4408-4ba4-8559-ce6c44e951dd"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_order_items",
+        "book_url"
+      ],
+      "writes": [
+        "s|col|public.market_order_items.book_url",
+        "n|col|public.market_order_items.book_url",
+        "e|col|public.market_order_items.book_url"
+      ],
+      "reads": [
+        "n|tbl|public.market_order_items",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_products",
+        "book_url"
+      ],
+      "writes": [
+        "s|col|public.market_products.book_url",
+        "n|col|public.market_products.book_url",
+        "e|col|public.market_products.book_url"
+      ],
+      "reads": [
+        "n|tbl|public.market_products",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_order_items",
+        "name": "book_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_products",
+        "name": "book_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

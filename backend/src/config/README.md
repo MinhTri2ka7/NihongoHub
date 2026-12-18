@@ -4,13 +4,14 @@ Nguồn đọc env duy nhất cho source là envConfig trong env.config.ts; dote
 
 ## Phạm vi
 
-- nodeEnv/port/requestLog, database pool/timeouts, jwt, CloudWatch, S3, SQS, Swagger và Observe giữ contract hiện tại trong README backend và README infrastructure tương ứng.
-- email đọc/validate EMAIL_ENABLED, SMTP_HOST/PORT/SECURE/USER/PASS, EMAIL_FROM và SMTP_TIMEOUT_MS. Khi tắt, bỏ qua SMTP chi tiết và không giữ credentials trong envConfig.email.
+- nodeEnv/port/requestLog, database pool/timeouts, jwt, CloudWatch, Cloudflare R2, SQS, Swagger và Observe giữ contract hiện tại trong README backend và README infrastructure tương ứng.
+- Market nạp ví dùng cấu hình QR `MARKET_PAYMENT_BANK`, `MARKET_PAYMENT_ACCOUNT`, `MARKET_PAYMENT_HOLDER`, `MARKET_PAYMENT_STORE`; backend chỉ dùng để tạo VietQR và đối chiếu account webhook, không nhận thông tin nhận tiền từ frontend. `SEPAY_WEBHOOK_SECRET` xác thực HMAC webhook; để trống cho app khởi động nhưng endpoint từ chối ghi có. `main.ts` giữ raw body chỉ để xác minh chữ ký. Local values thuộc `.env.local` bị ignore; chỉ dùng secret phù hợp ở môi trường deploy.
+- email đọc/validate EMAIL_ENABLED, RESEND_API_KEY, EMAIL_FROM và RESEND_TIMEOUT_MS. Khi tắt, bỏ qua cấu hình Resend và không giữ API key trong envConfig.email.
 - auth.emailVerificationKey đọc AUTH_EMAIL_VERIFICATION_KEY: cho phép trống khi AuthModule chưa tích hợp; nếu có phải là 64 hex/32 byte và khác JWT_SECRET. AuthVerificationTokenService dùng khóa này mã hóa AES-256-GCM và từ chối khởi tạo khi thiếu khóa. Không dùng chung khóa JWT hoặc đọc/sửa env thật trong test.
 - auth.emailVerificationKeyId đọc AUTH_EMAIL_VERIFICATION_KEY_ID, mặc định v1; 1–32 ký tự chữ/số/gạch dưới/gạch ngang. auth.verificationTokenTtlSeconds đọc AUTH_VERIFICATION_TOKEN_TTL_SECONDS, mặc định 300; số nguyên thập phân 60–900 giây, không dấu/khoảng trắng/số thập phân. TTL này chỉ áp dụng token mã hóa, không thay period/tolerance TOTP. Hiện chỉ có một khóa hoạt động; đổi key/key ID khiến token cũ không dùng được.
 - Boolean email phải true/false; khi bật cần hostname, port nguyên 1–65535, secure đúng định dạng, port465 dùng TLS, user/pass có giá trị, sender hợp lệ không CR/LF, timeout nguyên 1–120000ms. Lỗi cấu hình không in giá trị env.
 
-Chi tiết contract và giới hạn tại [email README](../infrastructure/email/README.md). Cấu hình hợp lệ không chứng minh kết nối SMTP hoặc giao thư thật.
+Chi tiết contract và giới hạn tại [email README](../infrastructure/email/README.md). Cấu hình hợp lệ không chứng minh API key được Resend chấp nhận hoặc email đã vào hộp thư.
 
 ## Kiểm chứng
 

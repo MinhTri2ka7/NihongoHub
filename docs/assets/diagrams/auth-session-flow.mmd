@@ -1,0 +1,46 @@
+sequenceDiagram
+    actor U as Người dùng
+    participant Web as Next.js
+    participant Auth as NestJS Auth
+    participant DB as PostgreSQL
+    participant Guard as AuthGuard/JWT
+    U->>Web: Nhập email và mật khẩu
+    Web->>Auth: POST /auth/login
+    Auth->>DB: Đọc tài khoản và password hash
+    DB-->>Auth: User và trạng thái xác minh email
+    Auth->>Auth: Kiểm tra mật khẩu bằng Argon2id
+    alt Mật khẩu đúng và email đã xác minh
+        Auth->>DB: Tạo session, chỉ lưu SHA-256 của refresh token
+        DB-->>Auth: Session được tạo
+        Auth->>Auth: Ký access JWT HS256 có sub
+        Auth-->>Web: Access JWT và refresh cookie HttpOnly
+        Web->>Web: Giữ access JWT trong bộ nhớ/localStorage
+    else Thông tin đăng nhập không hợp lệ
+        Auth-->>Web: HTTP 401, thông báo chung
+    end
+    Web->>Guard: Gọi API bảo vệ bằng Bearer access JWT
+    Guard->>Guard: Kiểm tra chữ ký, hạn, issuer, audience và sub
+    alt Access JWT hợp lệ
+        Guard-->>Web: Cho phép API xử lý, không tra session trong guard
+    else Access JWT sai hoặc hết hạn
+        Guard-->>Web: HTTP 401
+    end
+    Web->>Auth: POST /auth/refresh với cookie và Origin
+    Auth->>Auth: Kiểm tra Origin và hash refresh token
+    Auth->>DB: Khóa session family, kiểm tra TTL và rotate token
+    alt Refresh token hợp lệ, chưa dùng và chưa revoke
+        DB-->>Auth: Token cũ consumed, hash token mới đã lưu
+        Auth-->>Web: Access JWT mới và refresh cookie mới
+    else Replay đã xác định
+        DB->>DB: Thu hồi cả session family
+        Auth-->>Web: HTTP 401 và xóa refresh cookie
+    else Refresh token sai, hết hạn hoặc bị revoke
+        Auth-->>Web: HTTP 401 và xóa refresh cookie
+    end
+    U->>Web: Đăng xuất
+    Web->>Auth: POST /auth/logout với cookie và Origin
+    Auth->>DB: Thu hồi family của refresh token nếu có
+    DB-->>Auth: Hoàn tất
+    Auth-->>Web: HTTP 204 và xóa refresh cookie
+    Web->>Web: Xóa access JWT ở client
+    Note over Guard: Access JWT đã phát hành vẫn hợp lệ đến hạn hết token

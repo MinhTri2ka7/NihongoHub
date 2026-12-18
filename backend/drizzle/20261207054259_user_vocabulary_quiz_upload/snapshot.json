@@ -1,0 +1,806 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "192af775-fce0-4faf-91bc-d0341382171c",
+  "prevIds": [
+    "2796e4a9-d349-4872-96ed-9430225024dd"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "quiz_words"
+      ],
+      "writes": [
+        "s|tbl|public.quiz_words",
+        "n|tbl|public.quiz_words",
+        "e|tbl|public.quiz_words",
+        "n|rel|public.quiz_words",
+        "n|type|public.quiz_words",
+        "n|rel|public.quiz_words_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_words"
+      ],
+      "writes": [
+        "s|fk|public.vocabulary_words.vocabulary_words_quiz_id_quizzes_id_fkey",
+        "n|fk|public.vocabulary_words.vocabulary_words_quiz_id_quizzes_id_fkey",
+        "e|fk|public.vocabulary_words.vocabulary_words_quiz_id_quizzes_id_fkey",
+        "n|con|public.vocabulary_words.vocabulary_words_quiz_id_quizzes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "e|col|public.vocabulary_words.quiz_id"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_words",
+        "vocabulary_words_quiz_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_words_quiz_id_idx",
+        "n|idx|public.vocabulary_words_quiz_id_idx",
+        "e|idx|public.vocabulary_words_quiz_id_idx",
+        "n|rel|public.vocabulary_words_quiz_id_idx"
+      ],
+      "reads": [
+        "e|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "e|col|public.vocabulary_words.quiz_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "quizzes",
+        "owner_id"
+      ],
+      "writes": [
+        "s|col|public.quizzes.owner_id",
+        "n|col|public.quizzes.owner_id",
+        "e|col|public.quizzes.owner_id"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "quizzes",
+        "visibility"
+      ],
+      "writes": [
+        "s|col|public.quizzes.visibility",
+        "n|col|public.quizzes.visibility",
+        "e|col|public.quizzes.visibility"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_words",
+        "owner_id"
+      ],
+      "writes": [
+        "s|col|public.vocabulary_words.owner_id",
+        "n|col|public.vocabulary_words.owner_id",
+        "e|col|public.vocabulary_words.owner_id"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_words",
+        "quiz_id"
+      ],
+      "writes": [
+        "s|col|public.vocabulary_words.quiz_id",
+        "n|col|public.vocabulary_words.quiz_id",
+        "e|col|public.vocabulary_words.quiz_id"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "vocabulary_words",
+        "level"
+      ],
+      "writes": [
+        "s|colprop|public.vocabulary_words.level.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.level"
+      ],
+      "sqlHash": "a517ab467ce50621"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quiz_words",
+        "quiz_words_quiz_position_unique"
+      ],
+      "writes": [
+        "s|idx|public.quiz_words_quiz_position_unique",
+        "n|idx|public.quiz_words_quiz_position_unique",
+        "e|idx|public.quiz_words_quiz_position_unique",
+        "n|rel|public.quiz_words_quiz_position_unique"
+      ],
+      "reads": [
+        "n|tbl|public.quiz_words",
+        "n|sch|public",
+        "n|col|public.quiz_words.quiz_id",
+        "n|col|public.quiz_words.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quiz_words",
+        "quiz_words_word_idx"
+      ],
+      "writes": [
+        "s|idx|public.quiz_words_word_idx",
+        "n|idx|public.quiz_words_word_idx",
+        "e|idx|public.quiz_words_word_idx",
+        "n|rel|public.quiz_words_word_idx"
+      ],
+      "reads": [
+        "n|tbl|public.quiz_words",
+        "n|sch|public",
+        "n|col|public.quiz_words.word_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "quizzes",
+        "quizzes_owner_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.quizzes_owner_created_idx",
+        "n|idx|public.quizzes_owner_created_idx",
+        "e|idx|public.quizzes_owner_created_idx",
+        "n|rel|public.quizzes_owner_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|col|public.quizzes.owner_id",
+        "n|col|public.quizzes.created_at",
+        "n|col|public.quizzes.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "vocabulary_words",
+        "vocabulary_words_owner_idx"
+      ],
+      "writes": [
+        "s|idx|public.vocabulary_words_owner_idx",
+        "n|idx|public.vocabulary_words_owner_idx",
+        "e|idx|public.vocabulary_words_owner_idx",
+        "n|rel|public.vocabulary_words_owner_idx"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.owner_id",
+        "n|col|public.vocabulary_words.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "quiz_words"
+      ],
+      "writes": [
+        "s|fk|public.quiz_words.quiz_words_quiz_id_quizzes_id_fkey",
+        "n|fk|public.quiz_words.quiz_words_quiz_id_quizzes_id_fkey",
+        "e|fk|public.quiz_words.quiz_words_quiz_id_quizzes_id_fkey",
+        "n|con|public.quiz_words.quiz_words_quiz_id_quizzes_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.quiz_words",
+        "n|sch|public",
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|col|public.quiz_words.quiz_id",
+        "n|col|public.quizzes.id",
+        "e|uniqueness|public.quizzes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "quiz_words"
+      ],
+      "writes": [
+        "s|fk|public.quiz_words.quiz_words_word_id_vocabulary_words_id_fkey",
+        "n|fk|public.quiz_words.quiz_words_word_id_vocabulary_words_id_fkey",
+        "e|fk|public.quiz_words.quiz_words_word_id_vocabulary_words_id_fkey",
+        "n|con|public.quiz_words.quiz_words_word_id_vocabulary_words_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.quiz_words",
+        "n|sch|public",
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.quiz_words.word_id",
+        "n|col|public.vocabulary_words.id",
+        "e|uniqueness|public.vocabulary_words.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "quizzes"
+      ],
+      "writes": [
+        "s|fk|public.quizzes.quizzes_owner_id_users_id_fkey",
+        "n|fk|public.quizzes.quizzes_owner_id_users_id_fkey",
+        "e|fk|public.quizzes.quizzes_owner_id_users_id_fkey",
+        "n|con|public.quizzes.quizzes_owner_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.quizzes.owner_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_words"
+      ],
+      "writes": [
+        "s|fk|public.vocabulary_words.vocabulary_words_owner_id_users_id_fkey",
+        "n|fk|public.vocabulary_words.vocabulary_words_owner_id_users_id_fkey",
+        "e|fk|public.vocabulary_words.vocabulary_words_owner_id_users_id_fkey",
+        "n|con|public.vocabulary_words.vocabulary_words_owner_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.owner_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "quizzes"
+      ],
+      "writes": [
+        "s|ck|public.quizzes.quizzes_visibility_check",
+        "n|ck|public.quizzes.quizzes_visibility_check",
+        "e|ck|public.quizzes.quizzes_visibility_check",
+        "n|con|public.quizzes.quizzes_visibility_check"
+      ],
+      "reads": [
+        "n|tbl|public.quizzes",
+        "n|sch|public",
+        "n|col|public.quizzes.visibility"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_words"
+      ],
+      "writes": [
+        "s|ck|public.vocabulary_words.vocabulary_words_word_nonempty",
+        "n|ck|public.vocabulary_words.vocabulary_words_word_nonempty",
+        "e|ck|public.vocabulary_words.vocabulary_words_word_nonempty",
+        "n|con|public.vocabulary_words.vocabulary_words_word_nonempty"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.word"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_words"
+      ],
+      "writes": [
+        "s|ck|public.vocabulary_words.vocabulary_words_reading_nonempty",
+        "n|ck|public.vocabulary_words.vocabulary_words_reading_nonempty",
+        "e|ck|public.vocabulary_words.vocabulary_words_reading_nonempty",
+        "n|con|public.vocabulary_words.vocabulary_words_reading_nonempty"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.reading"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "vocabulary_words"
+      ],
+      "writes": [
+        "s|ck|public.vocabulary_words.vocabulary_words_meaning_nonempty",
+        "n|ck|public.vocabulary_words.vocabulary_words_meaning_nonempty",
+        "e|ck|public.vocabulary_words.vocabulary_words_meaning_nonempty",
+        "n|con|public.vocabulary_words.vocabulary_words_meaning_nonempty"
+      ],
+      "reads": [
+        "n|tbl|public.vocabulary_words",
+        "n|sch|public",
+        "n|col|public.vocabulary_words.meaning"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "quiz_words",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "quiz_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "word_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "owner_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "visibility",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'private'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "owner_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "quiz_words_quiz_position_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "quiz_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "quiz_words_word_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "word_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "quizzes_owner_created_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "owner_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_owner_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "owner_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "quiz_words_quiz_id_quizzes_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "quiz_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "quizzes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "quiz_words_word_id_vocabulary_words_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "word_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "vocabulary_words",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "quizzes_owner_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "owner_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_owner_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "owner_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "quiz_words_pkey",
+        "columns": [
+          "quiz_id",
+          "word_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quiz_words",
+        "name": "quiz_words_position_check",
+        "value": "\"position\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quizzes",
+        "name": "quizzes_visibility_check",
+        "value": "\"visibility\" IN ('private', 'public')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_word_nonempty",
+        "value": "length(btrim(\"word\")) > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_reading_nonempty",
+        "value": "length(btrim(\"reading\")) > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "vocabulary_words",
+        "name": "vocabulary_words_meaning_nonempty",
+        "value": "length(btrim(\"meaning\")) > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"vocabulary_words\",\"quiz_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"vocabulary_words_quiz_id_idx\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"vocabulary_words\",\"vocabulary_words_quiz_id_quizzes_id_fkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"vocabulary_words\",\"level\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

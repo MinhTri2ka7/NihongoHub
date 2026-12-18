@@ -10,35 +10,26 @@ function readEmailConfig() {
   const enabled = flag === 'true';
   const settings = {
     enabled,
-    host: enabled ? (process.env.SMTP_HOST ?? '') : '',
-    port: enabled ? Number(process.env.SMTP_PORT ?? 465) : 465,
-    secure: enabled ? (process.env.SMTP_SECURE ?? 'true') === 'true' : true,
-    user: enabled ? (process.env.SMTP_USER ?? '') : '',
-    pass: enabled ? (process.env.SMTP_PASS ?? '') : '',
+    apiKey: enabled ? (process.env.RESEND_API_KEY ?? '') : '',
     from: enabled ? (process.env.EMAIL_FROM ?? '') : '',
-    timeoutMs: enabled ? Number(process.env.SMTP_TIMEOUT_MS ?? 15000) : 15000,
+    timeoutMs: enabled ? Number(process.env.RESEND_TIMEOUT_MS ?? 15000) : 15000,
   };
   if (!enabled) return settings;
   const sender =
     settings.from.match(/^[^<>\r\n]{1,100}<([^<>\r\n]+)>$/)?.[1] ??
     settings.from;
   if (
-    !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(settings.host) ||
-    !Number.isSafeInteger(settings.port) ||
-    settings.port < 1 ||
-    settings.port > 65535 ||
-    !['true', 'false'].includes(process.env.SMTP_SECURE ?? 'true') ||
-    (settings.port === 465 && !settings.secure) ||
-    !settings.user.trim() ||
-    /[\r\n]/.test(settings.user) ||
-    !settings.pass ||
+    !settings.apiKey.trim() ||
+    settings.apiKey !== settings.apiKey.trim() ||
+    settings.apiKey.length > 512 ||
+    /[\r\n]/.test(settings.apiKey) ||
     !isEmail(sender) ||
     /[\r\n]/.test(settings.from) ||
     !Number.isSafeInteger(settings.timeoutMs) ||
     settings.timeoutMs < 1 ||
     settings.timeoutMs > 120000
   )
-    throw new Error('Email requires valid SMTP settings and sender');
+    throw new Error('Email requires valid Resend settings and sender');
   return settings;
 }
 
@@ -192,23 +183,29 @@ export const envConfig = {
           }
         : undefined,
   },
-  s3: {
-    enabled: process.env.S3_ENABLED === 'true',
-    region: process.env.S3_REGION ?? process.env.AWS_REGION ?? 'ap-southeast-1',
-    bucket: process.env.AWS_S3_BUCKET ?? process.env.S3_BUCKET ?? '',
-    endpoint: process.env.S3_ENDPOINT || undefined,
-    forcePathStyle: process.env.S3_FORCE_PATH_STYLE === 'true',
-    timeoutMs: Number(process.env.S3_TIMEOUT_MS ?? 5000),
+  r2: {
+    enabled: process.env.R2_ENABLED === 'true',
+    region: process.env.R2_REGION ?? 'auto',
+    bucket: process.env.R2_BUCKET ?? '',
+    endpoint: process.env.R2_ENDPOINT || undefined,
+    forcePathStyle: process.env.R2_FORCE_PATH_STYLE === 'true',
+    timeoutMs: Number(process.env.R2_TIMEOUT_MS ?? 5000),
     credentials:
-      process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY
+      process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY
         ? {
-            accessKeyId: process.env.S3_ACCESS_KEY_ID,
-            secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
-            ...(process.env.S3_SESSION_TOKEN
-              ? { sessionToken: process.env.S3_SESSION_TOKEN }
-              : {}),
+            accessKeyId: process.env.R2_ACCESS_KEY_ID,
+            secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
           }
         : undefined,
+  },
+  marketPayment: {
+    bank: process.env.MARKET_PAYMENT_BANK ?? '',
+    account: process.env.MARKET_PAYMENT_ACCOUNT ?? '',
+    holder: process.env.MARKET_PAYMENT_HOLDER ?? '',
+    store: process.env.MARKET_PAYMENT_STORE ?? 'NihongoHub',
+  },
+  sepay: {
+    webhookSecret: process.env.SEPAY_WEBHOOK_SECRET ?? '',
   },
   queue: {
     enabled: process.env.SQS_ENABLED === 'true',

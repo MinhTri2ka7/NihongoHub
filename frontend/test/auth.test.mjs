@@ -25,7 +25,7 @@ test('form schemas normalize email, preserve password and reject invalid confirm
 test('global store contains no tokens and clears user on logout', () => {
   useAuthStore.getState().setUser({ id: 'u1', email: 'x@example.com', displayName: null });
   assert.equal(useAuthStore.getState().status, 'authenticated');
-  assert.deepEqual(Object.keys(useAuthStore.getState()).sort(), ['clearSession', 'setProfilePending', 'setUser', 'status', 'user']);
+  assert.deepEqual(Object.keys(useAuthStore.getState()).sort(), ['clearSession', 'logoutUnconfirmed', 'setLogoutUnconfirmed', 'setProfilePending', 'setUser', 'status', 'user']);
   useAuthStore.getState().clearSession();
   assert.equal(useAuthStore.getState().user, null);
 });
@@ -168,18 +168,20 @@ test('register, verification and reset use separate contracts without sending id
   await service.register({ email: 'learner@example.com', password: 'example-password' });
   await service.verifyRegister({ verificationToken: 'opaque-test-token', otp: '012345' });
   await service.requestPasswordReset('learner@example.com');
+  await service.sendPasswordResetCode('opaque-test-token');
   await service.confirmPasswordReset({ verificationToken: 'opaque-test-token', otp: '012345', newPassword: 'new-example-password' });
-  assert.deepEqual(calls.map((call) => call.url), ['/auth/register', '/auth/register/verify', '/auth/password-reset/request', '/auth/password-reset/confirm']);
+  assert.deepEqual(calls.map((call) => call.url), ['/auth/register', '/auth/register/verify', '/auth/password-reset/request', '/auth/password-reset/send-code', '/auth/password-reset/confirm']);
   assert.deepEqual(Object.keys(calls[1].body).sort(), ['otp', 'verificationToken']);
-  assert.deepEqual(Object.keys(calls[3].body).sort(), ['newPassword', 'otp', 'verificationToken']);
+  assert.deepEqual(Object.keys(calls[4].body).sort(), ['newPassword', 'otp', 'verificationToken']);
   assert.equal(calls[1].credentials, true);
-  assert.equal(calls[3].credentials, true);
-  assert.equal(calls[0].timeout, 70_000);
-  assert.equal(calls[2].timeout, 70_000);
+  assert.equal(calls[4].credentials, true);
+  assert.equal(calls[0].timeout, 30_000);
+  assert.equal(calls[2].timeout, 30_000);
   assert.equal(calls[1].timeout, 30_000);
-  assert.equal(calls[3].timeout, 30_000);
+  assert.equal(calls[3].timeout, 130_000);
+  assert.equal(calls[4].timeout, 30_000);
   await assert.rejects(service.verifyRegister({ verificationToken: 'opaque', otp: '012345', email: 'must-not-be-used@example.com' }));
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 5);
 });
 
 test('API client allows backend email delivery to finish and reports provider errors clearly', () => {

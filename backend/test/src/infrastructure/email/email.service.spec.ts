@@ -87,7 +87,7 @@ describe('template email service', () => {
       expiresInMinutes: 5,
       extra: 'unexpected',
     },
-  ])('rejects invalid code payload before SMTP', async (input) => {
+  ])('rejects invalid code payload before Resend', async (input) => {
     await expect(service.sendCode(input)).rejects.toBeInstanceOf(
       BadRequestException,
     );

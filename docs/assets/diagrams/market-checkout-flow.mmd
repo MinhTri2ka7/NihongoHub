@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor Buyer as Người mua
+    participant UI as Next.js Chợ
+    participant Market as Market API
+    participant Redis
+    participant Wallet as WalletService
+    participant DB as PostgreSQL
+    Buyer->>UI: Chọn thanh toán giỏ hàng
+    UI->>Market: POST /market/orders, JWT và Idempotency-Key
+    Market->>Redis: SET NX PX theo user và UUID, TTL 5 phút
+    alt Khóa đã tồn tại hoặc Redis lỗi
+        Redis-->>Market: Không nhận được khóa
+        Market-->>UI: 409 trùng key hoặc 503, không mua hàng
+    else Có khóa mới
+        Market->>DB: Đọc sản phẩm published và giá hiện hành
+        DB-->>Market: Dữ liệu sản phẩm từ server
+        Market->>Market: Tính tổng, kiểm tra số lượng và giới hạn số tiền
+        Market->>Redis: Gia hạn khóa theo token sở hữu
+        Market->>Wallet: Purchase với tổng và snapshot do backend tính
+        Wallet->>DB: Bắt đầu transaction, khóa sản phẩm theo thứ tự ID
+        DB-->>Wallet: Giá và tồn kho đã khóa
+        alt Giá thay đổi, không đủ số dư hoặc tồn kho
+            Wallet->>DB: Không ghi tiền hoặc rollback thay đổi
+            Wallet-->>Market: Conflict đã xác định
+            Market->>Redis: Giải phóng khóa theo token
+            Market-->>UI: 409, giữ giỏ để xử lý lại
+        else Đủ tiền và đủ kho
+            Wallet->>DB: Trừ ví có điều kiện balance >= total
+            Wallet->>DB: Trừ tồn kho có điều kiện
+            Wallet->>DB: Ghi đơn PAID, dòng hàng và ledger DEBIT
+            DB-->>Wallet: Commit toàn bộ
+            Wallet-->>Market: Đơn và số dư sau thanh toán
+            Market-->>UI: Đơn PAID và số dư còn lại
+            UI->>UI: Xóa giỏ đã gửi và key sau response thành công
+        end
+    end
+    Note over Market,Redis: Giữ key 5 phút sau thành công hoặc khi kết quả ghi tiền chưa rõ; không khôi phục đơn theo key

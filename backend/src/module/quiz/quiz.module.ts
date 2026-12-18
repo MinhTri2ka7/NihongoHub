@@ -1,3 +1,7 @@
+import { RolesGuard } from '../auth/roles.guard.js';
+import { AdminQuizController } from './admin/admin-quiz.controller.js';
+import { AdminQuizService } from './admin/admin-quiz.service.js';
+import { AdminQuizRepository } from './admin/admin-quiz.repository.js';
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../infrastructure/database/database.module.js';
 import { VerificationsModule } from '../../common/verifications/verifications.module.js';
@@ -9,7 +13,14 @@ import { QuizService } from './quiz.service.js';
 
 @Module({
   imports: [AuthModule, VerificationsModule, DatabaseModule],
-  controllers: [QuizController],
-  providers: [AuthGuard, QuizRepository, QuizService],
+  controllers: [QuizController, AdminQuizController],
+  providers: [
+    RolesGuard,
+    AdminQuizRepository,
+    AdminQuizService,
+    AuthGuard,
+    QuizRepository,
+    QuizService,
+  ],
 })
 export class QuizModule {}

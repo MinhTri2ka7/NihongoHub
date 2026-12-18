@@ -26,6 +26,8 @@ export class RegisterDto {
       !isEmail(email) ||
       /[\r\n]/.test(email) ||
       !value.password.length ||
+      [...value.password].length < 8 ||
+      [...value.password].length > 128 ||
       Buffer.byteLength(value.password, 'utf8') > 1024
     )
       throw invalid();

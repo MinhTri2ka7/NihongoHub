@@ -41,8 +41,8 @@ export function Register() {
   return (
     <div className="auth-form-container">
       <div className="form-heading">
-        <h2>Tạo tài khoản</h2>
-        <p>Bắt đầu hành trình tiếng Nhật.</p>
+        <h1>Tạo tài khoản</h1>
+        <p>Tạo tài khoản để bắt đầu học tiếng Nhật theo cách của bạn.</p>
       </div>
       <form method="post" onSubmit={submit} noValidate className="auth-form" aria-label="Tạo tài khoản">
         <AuthField name="email" label="Địa chỉ email" type="email" pending={request.pending} error={errors.email} />

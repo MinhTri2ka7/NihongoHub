@@ -1,5 +1,10 @@
 # src/types
 
+## Admin role — 2026-12-14
+
+User thêm role?: user | admin cho profile. Thiếu role được UI coi là chưa có quyền
+admin; backend kiểm tra JWT. Optional giữ tương thích response/profile cũ.
+
 ## Thiết kế đã duyệt
 
 Người dùng duyệt triển khai auth, gọi API trực tiếp và thiết kế giao diện ngày 2026-11-25. User tối thiểu gồm id, email, displayName nullable; không chứa credential. Auth request/response thuộc feature.

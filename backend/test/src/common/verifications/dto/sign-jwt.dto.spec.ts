@@ -4,6 +4,7 @@ describe('SignJwtDto', () => {
   it('retains only the subject without changing its value', () => {
     const dto = SignJwtDto.fromPayload({
       sub: ' user-123 ',
+      sid: 'session-id',
       secret: 'private-field',
     });
     expect(dto).toBeInstanceOf(SignJwtDto);

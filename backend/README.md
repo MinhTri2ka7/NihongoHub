@@ -1,5 +1,27 @@
 ## Tài liệu kỹ thuật dành cho AI và lập trình viên
 
+## Kích hoạt local — 2026-12-15
+
+Đã áp dụng riêng hai migration admin 20261214163541_handy_venus và
+20261214164736_colorful_typhoid_mary trên database ứng dụng theo yêu cầu tạo tài
+khoản admin thử nghiệm. Đã cấp role cho đúng tài khoản người dùng chỉ định và
+khởi động lại backend. Login/profile và tám API admin đọc dữ liệu trả 200;
+JWT thiếu/sai trả 401, JWT role user trả 403. Phiên đăng nhập kiểm thử đã logout.
+Tài khoản mới đặt mật khẩu riêng qua Quên mật khẩu. Không lưu mật khẩu/token
+kiểm thử trong tài liệu. Trạng thái này thay phần “chưa áp dụng migration admin”
+trong các ghi nhận kiểm chứng trước đó; R2/CORS thật vẫn chưa được kiểm chứng.
+
+## Admin Chợ Nihongo — code 2026-12-14
+
+Frontend /admin, API /admin/market và /admin/wallet yêu cầu role admin trong access
+JWT đã verify. Xem src/module/market/admin/README.md. Cần áp dụng migration theo
+thứ tự trước khi chạy code mới; task này chưa chạy migration trên database ứng dụng.
+Cấp quyền có chủ đích: node scripts/set-user-role.mjs <email> admin (dry-run),
+thêm --apply để ghi; đăng nhập lại để nhận JWT role mới. Không có tài khoản tự được
+nâng quyền. Ảnh upload cần cấu hình bucket CORS từ scripts/market-upload-cors.example.json.
+Dọn staging/ảnh hết hạn: node scripts/cleanup-market-images.mjs (dry-run), --apply
+để thực hiện; script không đụng ảnh chính thức đã gắn sản phẩm. Không tự chạy cleanup.
+
 Trước mỗi lần viết hoặc sửa code backend, đọc [docs/backend/README.md](../docs/backend/README.md) và tuân thủ [AGENTS.md](./AGENTS.md). README kỹ thuật dẫn tới các quy ước trong [structure/](../docs/backend/structure/README.md), mô tả ranh giới giữa các phần và các kiểm tra bắt buộc.
 
 <p align="center">
@@ -32,16 +54,23 @@ Trước mỗi lần viết hoặc sửa code backend, đọc [docs/backend/READ
 ## Email infrastructure
 
 The [email module](src/infrastructure/email/README.md) exports `EmailService` for code,
-email verification code and study reminder messages. It uses Nodemailer SMTP with
-three HBS templates copied into `dist` during build. The `ses/` folder is a placeholder
-only. See [configuration](src/config/README.md) for validated SMTP settings.
+email verification code and study reminder messages. It uses the Resend Node.js SDK with
+three HBS templates copied into `dist` during build. See [configuration](src/config/README.md)
+for the validated `RESEND_API_KEY`, sender and request timeout settings.
 
 Email is disabled by default in `.env.example`. Local configuration supplied by the
 user is stored only in the Git-ignored `.env.local`; no real email is sent at startup
 or in tests. `AUTH_EMAIL_VERIFICATION_KEY` is configured separately from JWT settings
-and is used by the auth verification-token helper. AuthModule is not yet wired into
-AppModule and has no HTTP routes or email flow. Sending a reminder does not schedule
-it; the caller owns delivery policy and timing. SMTP acceptance is not inbox delivery.
+and is used by the auth verification-token helper. Auth sends registration OTPs through
+EmailService. Sending a reminder does not schedule it; the caller owns delivery policy
+and timing. Resend accepting an API request does not guarantee inbox delivery.
+
+## Market API
+
+The public catalog is served from PostgreSQL by [MarketModule](src/module/market/README.md).
+Product cover art is stored in Cloudflare R2; PostgreSQL keeps only the object key.
+For local demo catalog data, run `npm run db:seed:market-demo` from `backend/`.
+The script is restricted to the local `nihongo` database and R2 bucket `nihongo`.
 
 ## Continuous integration
 
@@ -180,38 +209,38 @@ keep vulnerable transitive dependencies on reviewed patched versions:
 | Dependency | Pinned version | Scope |
 | ---------- | -------------- | ----- |
 | `brace-expansion` | `5.0.12` | Transitive glob handling |
-| `cross-spawn` | `7.1.0` | Transitive command spawning |
+| `cross-spawn` | `7.1.1` | Transitive command spawning |
 | `fast-uri` | `3.1.9` | Transitive URI handling |
 | `source-map-js` | `1.2.2` | Build/test source maps |
 | `vite` | `8.2.4` | Vitest/Vite toolchain |
-| `minimatch` | `11.0.9` | Under `@nestjs/cli` and `@stryker-mutator/core` |
+| `minimatch` | `11.0.10` | Under `@nestjs/cli` and `@stryker-mutator/core` |
 | `qs` | `6.16.1` | Under `typed-rest-client` only |
 | `undici` | `6.29.1` | Under `@nestjs/mau` only |
 | `tmp` | `0.2.7` | Under `external-editor` only |
 
 These overrides are temporary security constraints, not application dependencies.
 The Stryker security fix replaces `minimatch@10.2.6` and the `typed-rest-client`
-copy of `qs@6.15.1`. The later Trivy findings are addressed by pinning
-`cross-spawn@7.1.0` in both apps and raising the scoped backend `minimatch`
-override to `11.0.9`; the frontend lockfile already resolves `minimatch@11.0.9`.
+copy of `qs@6.15.1`. Trivy findings are addressed by pinning `cross-spawn@7.1.1`
+in both apps and the scoped backend `minimatch@11.0.10` override.
 Install with `npm install --ignore-scripts`, then verify `npm audit`, typecheck,
 unit and integration tests, lint, build and the mutation pilot. The `minimatch`
 major override requires the mutation pilot to confirm compatibility on Node.js 24.
 
-Implemented and verified on Node.js 24: a clean `npm ci --ignore-scripts` and
-`npm audit` report zero vulnerabilities including development dependencies.
-Typecheck, lint, build and all 269 tests pass (`npm run test:cov`). The mutation
-pilot completes successfully with 32 killed and 4 surviving mutants (88.89%).
-On Windows, its child-process cleanup requires permission to terminate its test
-workers; the sandboxed run failed cleanup, while the run outside the sandbox passed.
-Trivy must still be rerun in CI; it is not installed locally.
+Latest local verification after the dependency patches: `npm audit` reports zero
+vulnerabilities in both workspaces; backend typecheck, lint and format check pass;
+frontend typecheck, lint and tests pass. Backend `npm run test:cov` passes 644
+tests with 64.76% statements, 60.90% branches, 50.74% functions and 66.18% lines.
+The suite includes wallet webhook signature, replay-window, payload and purchase
+mapping tests. PostgreSQL transaction/concurrency tests and Trivy itself still
+need CI verification; Docker and Trivy are not installed in this local environment.
+The mutation pilot was not rerun after these dependency changes.
 
 ```mermaid
 sequenceDiagram
     participant N as npm
     participant D as Dependency
     participant T as Kiểm tra
-    N->>D: Cài cross-spawn 7.1.0, minimatch 11.0.9 và qs 6.16.1 theo override
+    N->>D: Cài cross-spawn 7.1.1, minimatch 11.0.10 và qs 6.16.1 theo override
     D-->>N: Cập nhật lockfile
     N->>T: Chạy audit, test, build và mutation test
     alt Tất cả kiểm tra đạt
@@ -339,11 +368,12 @@ port configured in `PORT`). A running backend returns HTTP 200:
 This endpoint checks application liveness only; it does not check database or
 external service connectivity. `uptime` is the process uptime in seconds.
 
-## S3 storage
+## Cloudflare R2 storage
 
-`src/infrastructure/storage/` configures S3 storage through `envConfig.s3` and is imported
-by `AppModule`. See [S3 configuration](./src/infrastructure/storage/README.md) for credentials,
-bucket settings, startup checks and how feature modules access the client.
+`src/infrastructure/storage/` configures Cloudflare R2 through its S3-compatible API,
+using `envConfig.r2` and the AWS SDK S3 client. It is imported by `AppModule`. See
+[R2 configuration](./src/infrastructure/storage/README.md) for credentials, bucket settings,
+startup checks and how feature modules access the client.
 
 ## HTTP exception handling
 
@@ -658,3 +688,42 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Admin nội dung học tập — 2026-12-15
+
+Đã triển khai Quiz + Từ vựng + Ngữ pháp trong một đợt: frontend form/xem trước,
+API admin kiểm tra role JWT, phân trang SELECT ID trước JOIN, transaction và
+expectedUpdatedAt. Xem [báo cáo triển khai và review](../docs/testing/ADMIN_LEARNING_REPORT.md).
+Hai migration learning 20261214175736_absent_phil_sheldon và
+20261214180602_tired_reptil mới được kiểm chứng trên PostgreSQL riêng, chưa áp
+dụng database ứng dụng; cần migration và restart build mới trước khi sử dụng.
+
+## Upload file sách — đã triển khai code 2026-12-15
+
+Sản phẩm chọn URL hoặc file PDF/EPUB/ZIP tối đa 10 GiB. Multipart 32 MiB, 3 part
+đồng thời, API xin lại URL part lỗi, pause/resume và chỉ gắn READY. Checkout giữ
+snapshot file ID theo đơn. Tải sách bằng attachment stream 2 MiB/giây/request,
+Range/206/416 và cookie HttpOnly sau xác minh JWT/PAID; không gom cả file vào RAM.
+Xem [báo cáo và review](../docs/testing/BOOK_MULTIPART_REPORT.md). Migration mới
+20261215010355_spotty_the_hand chỉ kiểm chứng trên PostgreSQL riêng; chưa áp dụng
+vào database ứng dụng hoặc restart server ứng dụng. Không thêm package.
+
+## Đã kích hoạt local multipart — 2026-12-15
+
+Theo yêu cầu người dùng, đã áp dụng riêng migration 20261215010355_spotty_the_hand
+vào database local nihongo trong transaction + ledger, build và restart backend
+cổng 3000. Hai migration learning đã có ledger đúng hash, không chạy lại. Sản phẩm,
+đơn và dòng đơn giữ nguyên. Health/ready, API sản phẩm, học tập và purchases đều
+200; route multipart/download đã nạp và kiểm đúng JWT admin. Không tạo upload thử
+hoặc thay CORS bucket. Ghi nhận “chưa áp dụng migration multipart” trước đây đã
+được thay thế. Báo cáo: [Book multipart](../docs/testing/BOOK_MULTIPART_REPORT.md).
+
+## Checkout sách 0đ — đã sửa và kích hoạt local 2026-12-15
+
+Tổng đơn 0 được nhận miễn phí qua cùng conditional UPDATE ví như đơn có tiền:
+`balance = balance - total WHERE balance >= total`; trừ 0 giữ nguyên số dư và làm
+mới `updated_at`. Ledger chỉ ghi khoản dương. Đơn PAID, stock và snapshot vẫn atomic.
+Frontend hiện Nhận miễn phí, chỉ link nạp ví khi thực sự thiếu tiền. Validator
+response được tách trong feature market/schemas. Migration
+20261215013528_tan_puppet_master đã áp dụng local; backend/frontend đã chạy lại.
+Lần refactor luồng ví chưa chạy lại kiểm chứng tích hợp; xem [Free checkout report](../docs/testing/FREE_CHECKOUT_REPORT.md).

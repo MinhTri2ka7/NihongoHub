@@ -10,6 +10,20 @@
 | Backend | [Backend documentation](backend/README.md) | [backend/AGENTS.md](../backend/AGENTS.md) |
 | Mobile | [Mobile documentation](mobile/README.md) | [mobile/AGENTS.md](../mobile/AGENTS.md) |
 
+## Backend testing
+
+- [Free checkout report](testing/FREE_CHECKOUT_REPORT.md) — nhận sách 0đ, giữ nguyên ví và hiển thị đúng lỗi thanh toán.
+
+- [Book multipart report](testing/BOOK_MULTIPART_REPORT.md) — upload file sách, xin lại part lỗi, download stream và review.
+
+- [Admin Learning report](testing/ADMIN_LEARNING_REPORT.md) — Quiz, Từ vựng, Ngữ pháp; kiểm thử và review sau code.
+
+- [Admin Market report](testing/ADMIN_MARKET_REPORT.md) — triển khai admin, kiểm chứng JWT/upload/phân trang và review sau code.
+
+- [API inventory](testing/api-inventory.md) — controller routes currently implemented and their data effects.
+- [Test plan](testing/test-plan.md) — phased functional, security, concurrency, database-growth and load testing.
+- [Backend test report](testing/backend-test-report.md) — latest isolated backend suite results and unrun environment-dependent checks.
+
 Hướng dẫn cài/chạy ở cạnh ứng dụng: [backend/README.md](../backend/README.md) và [mobile/README.md](../mobile/README.md).
 
 ## Phân loại tài liệu

@@ -1,0 +1,462 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d6146cf6-6ffe-4c17-a5ac-c67b001a2929",
+  "prevIds": [
+    "540c39c3-0728-465f-bc12-4be580d33877"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_point_sections"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_point_sections",
+        "n|tbl|public.grammar_point_sections",
+        "e|tbl|public.grammar_point_sections",
+        "n|rel|public.grammar_point_sections",
+        "n|type|public.grammar_point_sections",
+        "n|rel|public.grammar_point_sections_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "grammar_questions",
+        "section_id"
+      ],
+      "writes": [
+        "s|col|public.grammar_questions.section_id",
+        "n|col|public.grammar_questions.section_id",
+        "e|col|public.grammar_questions.section_id"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_questions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_point_sections",
+        "grammar_point_sections_point_order_unique"
+      ],
+      "writes": [
+        "s|idx|public.grammar_point_sections_point_order_unique",
+        "n|idx|public.grammar_point_sections_point_order_unique",
+        "e|idx|public.grammar_point_sections_point_order_unique",
+        "n|rel|public.grammar_point_sections_point_order_unique"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_point_sections",
+        "n|sch|public",
+        "n|col|public.grammar_point_sections.grammar_point_id",
+        "n|col|public.grammar_point_sections.section_order"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_point_sections",
+        "grammar_point_sections_point_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_point_sections_point_order_idx",
+        "n|idx|public.grammar_point_sections_point_order_idx",
+        "e|idx|public.grammar_point_sections_point_order_idx",
+        "n|rel|public.grammar_point_sections_point_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_point_sections",
+        "n|sch|public",
+        "n|col|public.grammar_point_sections.grammar_point_id",
+        "n|col|public.grammar_point_sections.section_order",
+        "n|col|public.grammar_point_sections.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_questions",
+        "grammar_questions_section_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_questions_section_order_idx",
+        "n|idx|public.grammar_questions_section_order_idx",
+        "e|idx|public.grammar_questions_section_order_idx",
+        "n|rel|public.grammar_questions_section_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|col|public.grammar_questions.section_id",
+        "n|col|public.grammar_questions.question_order",
+        "n|col|public.grammar_questions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_point_sections"
+      ],
+      "writes": [
+        "s|fk|public.grammar_point_sections.grammar_point_sections_grammar_point_id_grammar_points_id_fkey",
+        "n|fk|public.grammar_point_sections.grammar_point_sections_grammar_point_id_grammar_points_id_fkey",
+        "e|fk|public.grammar_point_sections.grammar_point_sections_grammar_point_id_grammar_points_id_fkey",
+        "n|con|public.grammar_point_sections.grammar_point_sections_grammar_point_id_grammar_points_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_point_sections",
+        "n|sch|public",
+        "n|tbl|public.grammar_points",
+        "n|sch|public",
+        "n|col|public.grammar_point_sections.grammar_point_id",
+        "n|col|public.grammar_points.id",
+        "e|uniqueness|public.grammar_points.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_questions"
+      ],
+      "writes": [
+        "s|fk|public.grammar_questions.grammar_questions_section_id_grammar_point_sections_id_fkey",
+        "n|fk|public.grammar_questions.grammar_questions_section_id_grammar_point_sections_id_fkey",
+        "e|fk|public.grammar_questions.grammar_questions_section_id_grammar_point_sections_id_fkey",
+        "n|con|public.grammar_questions.grammar_questions_section_id_grammar_point_sections_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|tbl|public.grammar_point_sections",
+        "n|sch|public",
+        "n|col|public.grammar_questions.section_id",
+        "n|col|public.grammar_point_sections.id",
+        "e|uniqueness|public.grammar_point_sections.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_point_sections",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "grammar_point_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "section_order",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "theory_content",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "section_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "grammar_point_sections_point_order_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "grammar_point_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "section_order",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "grammar_point_sections_point_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "grammar_point_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "section_order",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_section_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "section_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "question_order",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "grammar_point_sections_grammar_point_id_grammar_points_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "grammar_point_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_points",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_section_id_grammar_point_sections_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "section_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_point_sections",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "grammar_point_sections_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "grammar_point_sections_order_check",
+        "value": "\"section_order\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_point_sections",
+        "name": "grammar_point_sections_content_array_check",
+        "value": "jsonb_typeof(\"theory_content\") = 'array'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

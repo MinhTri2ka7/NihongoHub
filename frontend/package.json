@@ -29,6 +29,6 @@
     "eslint-config-next": "16.4.6"
   },
   "overrides": {
-    "cross-spawn": "7.1.0"
+    "cross-spawn": "7.1.1"
   }
 }

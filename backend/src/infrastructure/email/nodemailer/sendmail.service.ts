@@ -3,7 +3,6 @@ import {
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import type { OnApplicationShutdown } from '@nestjs/common';
 import { envConfig } from '../../../config/env.config.js';
 import { ErrorCode } from '../../../common/errors/error-code.js';
 import type {
@@ -11,45 +10,34 @@ import type {
   EmailSendResult,
   RenderedEmail,
 } from '../interfaces/email.interface.js';
-import { SMTP_TRANSPORT } from './email.tokens.js';
-import type { SmtpTransport } from './email.tokens.js';
+import { RESEND_CLIENT } from './email.tokens.js';
+import type { ResendClient } from './email.tokens.js';
 
 @Injectable()
-export class SendmailService implements EmailSender, OnApplicationShutdown {
+export class ResendEmailSender implements EmailSender {
   constructor(
-    @Inject(SMTP_TRANSPORT)
-    private readonly transport: SmtpTransport | undefined,
+    @Inject(RESEND_CLIENT)
+    private readonly resend: ResendClient | undefined,
   ) {}
 
   async send(message: RenderedEmail): Promise<EmailSendResult> {
-    if (!this.transport) throw this.unavailable();
+    if (!this.resend) throw this.unavailable();
     try {
-      const result = await this.transport.sendMail({
-        from: envConfig.email.from,
-        to: message.to,
-        subject: message.subject,
-        html: message.html,
-        text: message.text,
-        disableFileAccess: true,
-        disableUrlAccess: true,
-        signal: AbortSignal.timeout(envConfig.email.timeoutMs),
-      });
-      if (
-        !result.messageId ||
-        result.rejected.length ||
-        !result.accepted.some(
-          (address) => address.toLowerCase() === message.to.toLowerCase(),
-        )
-      )
-        throw this.unavailable();
-      return { messageId: result.messageId };
+      const { data, error } = await this.resend.emails.send(
+        {
+          from: envConfig.email.from,
+          to: message.to,
+          subject: message.subject,
+          html: message.html,
+          text: message.text,
+        },
+        { signal: AbortSignal.timeout(envConfig.email.timeoutMs) },
+      );
+      if (error || !data?.id) throw this.unavailable();
+      return { messageId: data.id };
     } catch {
       throw this.unavailable();
     }
-  }
-
-  onApplicationShutdown(): void {
-    this.transport?.close();
   }
 
   private unavailable(): ServiceUnavailableException {

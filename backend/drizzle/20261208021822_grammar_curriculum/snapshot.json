@@ -1,0 +1,1891 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "540c39c3-0728-465f-bc12-4be580d33877",
+  "prevIds": [
+    "d5c89378-fa8f-4148-b700-2872fccb02af"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_choice_options"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_choice_options",
+        "n|tbl|public.grammar_choice_options",
+        "e|tbl|public.grammar_choice_options",
+        "n|rel|public.grammar_choice_options",
+        "n|type|public.grammar_choice_options",
+        "n|rel|public.grammar_choice_options_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_points"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_points",
+        "n|tbl|public.grammar_points",
+        "e|tbl|public.grammar_points",
+        "n|rel|public.grammar_points",
+        "n|type|public.grammar_points",
+        "n|rel|public.grammar_points_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_questions"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_questions",
+        "n|tbl|public.grammar_questions",
+        "e|tbl|public.grammar_questions",
+        "n|rel|public.grammar_questions",
+        "n|type|public.grammar_questions",
+        "n|rel|public.grammar_questions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_reorder_items"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_reorder_items",
+        "n|tbl|public.grammar_reorder_items",
+        "e|tbl|public.grammar_reorder_items",
+        "n|rel|public.grammar_reorder_items",
+        "n|type|public.grammar_reorder_items",
+        "n|rel|public.grammar_reorder_items_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_rewrite_answers"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_rewrite_answers",
+        "n|tbl|public.grammar_rewrite_answers",
+        "e|tbl|public.grammar_rewrite_answers",
+        "n|rel|public.grammar_rewrite_answers",
+        "n|type|public.grammar_rewrite_answers",
+        "n|rel|public.grammar_rewrite_answers_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_stages"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_stages",
+        "n|tbl|public.grammar_stages",
+        "e|tbl|public.grammar_stages",
+        "n|rel|public.grammar_stages",
+        "n|type|public.grammar_stages",
+        "n|rel|public.grammar_stages_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_topics"
+      ],
+      "writes": [
+        "s|tbl|public.grammar_topics",
+        "n|tbl|public.grammar_topics",
+        "e|tbl|public.grammar_topics",
+        "n|rel|public.grammar_topics",
+        "n|type|public.grammar_topics",
+        "n|rel|public.grammar_topics_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_choice_options",
+        "grammar_choice_options_question_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_choice_options_question_order_idx",
+        "n|idx|public.grammar_choice_options_question_order_idx",
+        "e|idx|public.grammar_choice_options_question_order_idx",
+        "n|rel|public.grammar_choice_options_question_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_choice_options",
+        "n|sch|public",
+        "n|col|public.grammar_choice_options.question_id",
+        "n|col|public.grammar_choice_options.option_order"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_choice_options",
+        "grammar_choice_options_question_order_unique"
+      ],
+      "writes": [
+        "s|idx|public.grammar_choice_options_question_order_unique",
+        "n|idx|public.grammar_choice_options_question_order_unique",
+        "e|idx|public.grammar_choice_options_question_order_unique",
+        "n|rel|public.grammar_choice_options_question_order_unique"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_choice_options",
+        "n|sch|public",
+        "n|col|public.grammar_choice_options.question_id",
+        "n|col|public.grammar_choice_options.option_order"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_points",
+        "grammar_points_stage_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_points_stage_order_idx",
+        "n|idx|public.grammar_points_stage_order_idx",
+        "e|idx|public.grammar_points_stage_order_idx",
+        "n|rel|public.grammar_points_stage_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_points",
+        "n|sch|public",
+        "n|col|public.grammar_points.stage_id",
+        "n|col|public.grammar_points.order_index",
+        "n|col|public.grammar_points.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_questions",
+        "grammar_questions_stage_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_questions_stage_order_idx",
+        "n|idx|public.grammar_questions_stage_order_idx",
+        "e|idx|public.grammar_questions_stage_order_idx",
+        "n|rel|public.grammar_questions_stage_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|col|public.grammar_questions.stage_id",
+        "n|col|public.grammar_questions.question_order",
+        "n|col|public.grammar_questions.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_reorder_items",
+        "grammar_reorder_question_position_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_reorder_question_position_idx",
+        "n|idx|public.grammar_reorder_question_position_idx",
+        "e|idx|public.grammar_reorder_question_position_idx",
+        "n|rel|public.grammar_reorder_question_position_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_reorder_items",
+        "n|sch|public",
+        "n|col|public.grammar_reorder_items.question_id",
+        "n|col|public.grammar_reorder_items.correct_position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_rewrite_answers",
+        "grammar_rewrite_answers_question_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_rewrite_answers_question_idx",
+        "n|idx|public.grammar_rewrite_answers_question_idx",
+        "e|idx|public.grammar_rewrite_answers_question_idx",
+        "n|rel|public.grammar_rewrite_answers_question_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_rewrite_answers",
+        "n|sch|public",
+        "n|col|public.grammar_rewrite_answers.question_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_stages",
+        "grammar_stages_topic_stage_unique"
+      ],
+      "writes": [
+        "s|idx|public.grammar_stages_topic_stage_unique",
+        "n|idx|public.grammar_stages_topic_stage_unique",
+        "e|idx|public.grammar_stages_topic_stage_unique",
+        "n|rel|public.grammar_stages_topic_stage_unique"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_stages",
+        "n|sch|public",
+        "n|col|public.grammar_stages.topic_id",
+        "n|col|public.grammar_stages.stage_number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_stages",
+        "grammar_stages_topic_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_stages_topic_order_idx",
+        "n|idx|public.grammar_stages_topic_order_idx",
+        "e|idx|public.grammar_stages_topic_order_idx",
+        "n|rel|public.grammar_stages_topic_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_stages",
+        "n|sch|public",
+        "n|col|public.grammar_stages.topic_id",
+        "n|col|public.grammar_stages.stage_number",
+        "n|col|public.grammar_stages.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_topics",
+        "grammar_topics_slug_unique"
+      ],
+      "writes": [
+        "s|idx|public.grammar_topics_slug_unique",
+        "n|idx|public.grammar_topics_slug_unique",
+        "e|idx|public.grammar_topics_slug_unique",
+        "n|rel|public.grammar_topics_slug_unique"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public",
+        "n|col|public.grammar_topics.slug"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "grammar_topics",
+        "grammar_topics_level_order_idx"
+      ],
+      "writes": [
+        "s|idx|public.grammar_topics_level_order_idx",
+        "n|idx|public.grammar_topics_level_order_idx",
+        "e|idx|public.grammar_topics_level_order_idx",
+        "n|rel|public.grammar_topics_level_order_idx"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_topics",
+        "n|sch|public",
+        "n|col|public.grammar_topics.jlpt_level",
+        "n|col|public.grammar_topics.order_index",
+        "n|col|public.grammar_topics.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_choice_options"
+      ],
+      "writes": [
+        "s|fk|public.grammar_choice_options.grammar_choice_options_question_id_grammar_questions_id_fkey",
+        "n|fk|public.grammar_choice_options.grammar_choice_options_question_id_grammar_questions_id_fkey",
+        "e|fk|public.grammar_choice_options.grammar_choice_options_question_id_grammar_questions_id_fkey",
+        "n|con|public.grammar_choice_options.grammar_choice_options_question_id_grammar_questions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_choice_options",
+        "n|sch|public",
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|col|public.grammar_choice_options.question_id",
+        "n|col|public.grammar_questions.id",
+        "e|uniqueness|public.grammar_questions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_points"
+      ],
+      "writes": [
+        "s|fk|public.grammar_points.grammar_points_stage_id_grammar_stages_id_fkey",
+        "n|fk|public.grammar_points.grammar_points_stage_id_grammar_stages_id_fkey",
+        "e|fk|public.grammar_points.grammar_points_stage_id_grammar_stages_id_fkey",
+        "n|con|public.grammar_points.grammar_points_stage_id_grammar_stages_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_points",
+        "n|sch|public",
+        "n|tbl|public.grammar_stages",
+        "n|sch|public",
+        "n|col|public.grammar_points.stage_id",
+        "n|col|public.grammar_stages.id",
+        "e|uniqueness|public.grammar_stages.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_questions"
+      ],
+      "writes": [
+        "s|fk|public.grammar_questions.grammar_questions_stage_id_grammar_stages_id_fkey",
+        "n|fk|public.grammar_questions.grammar_questions_stage_id_grammar_stages_id_fkey",
+        "e|fk|public.grammar_questions.grammar_questions_stage_id_grammar_stages_id_fkey",
+        "n|con|public.grammar_questions.grammar_questions_stage_id_grammar_stages_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|tbl|public.grammar_stages",
+        "n|sch|public",
+        "n|col|public.grammar_questions.stage_id",
+        "n|col|public.grammar_stages.id",
+        "e|uniqueness|public.grammar_stages.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_questions"
+      ],
+      "writes": [
+        "s|fk|public.grammar_questions.grammar_questions_grammar_point_id_grammar_points_id_fkey",
+        "n|fk|public.grammar_questions.grammar_questions_grammar_point_id_grammar_points_id_fkey",
+        "e|fk|public.grammar_questions.grammar_questions_grammar_point_id_grammar_points_id_fkey",
+        "n|con|public.grammar_questions.grammar_questions_grammar_point_id_grammar_points_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|tbl|public.grammar_points",
+        "n|sch|public",
+        "n|col|public.grammar_questions.grammar_point_id",
+        "n|col|public.grammar_points.id",
+        "e|uniqueness|public.grammar_points.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_reorder_items"
+      ],
+      "writes": [
+        "s|fk|public.grammar_reorder_items.grammar_reorder_items_question_id_grammar_questions_id_fkey",
+        "n|fk|public.grammar_reorder_items.grammar_reorder_items_question_id_grammar_questions_id_fkey",
+        "e|fk|public.grammar_reorder_items.grammar_reorder_items_question_id_grammar_questions_id_fkey",
+        "n|con|public.grammar_reorder_items.grammar_reorder_items_question_id_grammar_questions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_reorder_items",
+        "n|sch|public",
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|col|public.grammar_reorder_items.question_id",
+        "n|col|public.grammar_questions.id",
+        "e|uniqueness|public.grammar_questions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_rewrite_answers"
+      ],
+      "writes": [
+        "s|fk|public.grammar_rewrite_answers.grammar_rewrite_answers_question_id_grammar_questions_id_fkey",
+        "n|fk|public.grammar_rewrite_answers.grammar_rewrite_answers_question_id_grammar_questions_id_fkey",
+        "e|fk|public.grammar_rewrite_answers.grammar_rewrite_answers_question_id_grammar_questions_id_fkey",
+        "n|con|public.grammar_rewrite_answers.grammar_rewrite_answers_question_id_grammar_questions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_rewrite_answers",
+        "n|sch|public",
+        "n|tbl|public.grammar_questions",
+        "n|sch|public",
+        "n|col|public.grammar_rewrite_answers.question_id",
+        "n|col|public.grammar_questions.id",
+        "e|uniqueness|public.grammar_questions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "grammar_stages"
+      ],
+      "writes": [
+        "s|fk|public.grammar_stages.grammar_stages_topic_id_grammar_topics_id_fkey",
+        "n|fk|public.grammar_stages.grammar_stages_topic_id_grammar_topics_id_fkey",
+        "e|fk|public.grammar_stages.grammar_stages_topic_id_grammar_topics_id_fkey",
+        "n|con|public.grammar_stages.grammar_stages_topic_id_grammar_topics_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.grammar_stages",
+        "n|sch|public",
+        "n|tbl|public.grammar_topics",
+        "n|sch|public",
+        "n|col|public.grammar_stages.topic_id",
+        "n|col|public.grammar_topics.id",
+        "e|uniqueness|public.grammar_topics.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_choice_options",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_points",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_questions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_reorder_items",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_rewrite_answers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_stages",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "grammar_topics",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "question_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "option_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "is_correct",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "option_order",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "stage_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "pattern",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "explanation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "order_index",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "stage_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_point_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "type_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "prompt",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "context",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "explanation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "question_order",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'published'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_reorder_items",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_reorder_items",
+        "name": "question_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_reorder_items",
+        "name": "item_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_reorder_items",
+        "name": "correct_position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_rewrite_answers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_rewrite_answers",
+        "name": "question_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_rewrite_answers",
+        "name": "expected_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_rewrite_answers",
+        "name": "match_mode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'normalized'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "topic_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "stage_number",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "slug",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "jlpt_level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "order_index",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'published'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "grammar_choice_options_question_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "question_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "option_order",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "grammar_choice_options_question_order_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "question_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "option_order",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "grammar_points_stage_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "stage_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_stage_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "stage_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "question_order",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_reorder_items",
+        "name": "grammar_reorder_question_position_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "question_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "correct_position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_rewrite_answers",
+        "name": "grammar_rewrite_answers_question_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "question_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "grammar_stages_topic_stage_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "topic_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "stage_number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "grammar_stages_topic_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "topic_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "stage_number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_slug_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "slug",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_level_order_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "jlpt_level",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "order_index",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "grammar_choice_options_question_id_grammar_questions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "question_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_questions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "grammar_points_stage_id_grammar_stages_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "stage_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_stages",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_stage_id_grammar_stages_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "stage_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_stages",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_grammar_point_id_grammar_points_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "grammar_point_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_points",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_reorder_items",
+        "name": "grammar_reorder_items_question_id_grammar_questions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "question_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_questions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_rewrite_answers",
+        "name": "grammar_rewrite_answers_question_id_grammar_questions_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "question_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_questions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "grammar_stages_topic_id_grammar_topics_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "topic_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "grammar_topics",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_choice_options",
+        "name": "grammar_choice_options_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_points",
+        "name": "grammar_points_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_reorder_items",
+        "name": "grammar_reorder_items_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_rewrite_answers",
+        "name": "grammar_rewrite_answers_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "grammar_stages_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_type_check",
+        "value": "\"type_key\" IN ('CHOOSE_PATTERN','REORDER_SENTENCE','DIALOGUE_GAP','REWRITE_SENTENCE')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_questions",
+        "name": "grammar_questions_status_check",
+        "value": "\"status\" IN ('draft','published')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_stages",
+        "name": "grammar_stages_stage_number_check",
+        "value": "\"stage_number\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_level_check",
+        "value": "\"jlpt_level\" IN ('N1','N2','N3','N4','N5')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "grammar_topics",
+        "name": "grammar_topics_status_check",
+        "value": "\"status\" IN ('draft','published')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

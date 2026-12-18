@@ -3,18 +3,14 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
 import { ErrorCode } from '../../common/errors/error-code.js';
 import { JwtVerifyService } from '../../common/verifications/jwt-verify.service.js';
-import { AuthSessionService } from './auth-session.service.js';
 
 type AuthenticatedRequest = Request & {
-  authUser?: { userId: string; sessionId: string };
+  authUser?: { userId: string; role: 'user' | 'admin' };
 };
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(
-    private readonly jwt: JwtVerifyService,
-    private readonly sessions: AuthSessionService,
-  ) {}
+  constructor(private readonly jwt: JwtVerifyService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
@@ -25,13 +21,7 @@ export class AuthGuard implements CanActivate {
         : null;
     if (!match) throw this.unauthorized();
     const payload = await this.jwt.verifyToken(match[1]);
-    if (
-      !payload.sid ||
-      !(await this.sessions.isSessionActive(payload.sid, payload.sub))
-    ) {
-      throw this.unauthorized();
-    }
-    request.authUser = { userId: payload.sub, sessionId: payload.sid };
+    request.authUser = { userId: payload.sub, role: payload.role ?? 'user' };
     return true;
   }
 

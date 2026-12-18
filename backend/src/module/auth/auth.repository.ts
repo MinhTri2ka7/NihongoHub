@@ -56,23 +56,27 @@ export class AuthRepository {
     return user ?? null;
   }
 
-  async isSessionActive(sessionId: string, userId: string): Promise<boolean> {
-    const now = new Date();
-    const [session] = await this.db
-      .select({ id: refreshTokens.id })
-      .from(refreshTokens)
-      .where(
-        and(
-          eq(refreshTokens.sessionId, sessionId),
-          eq(refreshTokens.userId, userId),
-          isNull(refreshTokens.revokedAt),
-          isNull(refreshTokens.consumedAt),
-          gt(refreshTokens.expiresAt, now),
-          gt(refreshTokens.absoluteExpiresAt, now),
-        ),
-      )
+  async findPasswordResetUserByEmail(email: string) {
+    const [user] = await this.db
+      .select({
+        userId: users.id,
+        email: sql<string>`lower(${users.email})`,
+      })
+      .from(users)
+      .where(sql`lower(${users.email}) = ${email}`)
       .limit(1);
-    return Boolean(session);
+    return user ?? null;
+  }
+
+  async findPasswordResetUserById(userId: string) {
+    const [user] = await this.db
+      .select({
+        email: sql<string>`lower(${users.email})`,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    return user ?? null;
   }
 
   async createSession(input: {
@@ -81,8 +85,16 @@ export class AuthRepository {
     tokenHash: string;
     expiresAt: Date;
     absoluteExpiresAt: Date;
-  }) {
-    await this.db.transaction(async (tx) => {
+    expectedPasswordHash: string;
+  }): Promise<false | { role: 'user' | 'admin' }> {
+    return this.db.transaction(async (tx) => {
+      const [user] = await tx
+        .select({ passwordHash: users.passwordHash, role: users.role })
+        .from(users)
+        .where(eq(users.id, input.userId))
+        .for('update');
+      if (!user || user.passwordHash !== input.expectedPasswordHash)
+        return false;
       await tx.insert(refreshTokens).values({
         sessionId: input.sessionId,
         userId: input.userId,
@@ -90,6 +102,55 @@ export class AuthRepository {
         expiresAt: input.expiresAt,
         absoluteExpiresAt: input.absoluteExpiresAt,
       });
+      return { role: user.role };
+    });
+  }
+
+  async updatePasswordAndRevokeSessions(input: {
+    userId: string;
+    passwordHash: string;
+  }): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [user] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, input.userId))
+        .for('update');
+      if (!user) return false;
+
+      const sessions = await tx
+        .selectDistinct({ sessionId: refreshTokens.sessionId })
+        .from(refreshTokens)
+        .where(eq(refreshTokens.userId, input.userId));
+      for (const sessionId of sessions
+        .map(({ sessionId }) => sessionId)
+        .sort()) {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended(${sessionId}, 0))`,
+        );
+      }
+
+      const now = new Date();
+      const [updatedUser] = await tx
+        .update(users)
+        .set({
+          passwordHash: input.passwordHash,
+          updatedAt: now,
+        })
+        .where(eq(users.id, input.userId))
+        .returning({ id: users.id });
+      if (!updatedUser) return false;
+
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(refreshTokens.userId, input.userId),
+            isNull(refreshTokens.revokedAt),
+          ),
+        );
+      return true;
     });
   }
 
@@ -100,6 +161,23 @@ export class AuthRepository {
     expiresAt: Date;
   }) {
     return this.db.transaction(async (tx) => {
+      const [family] = await tx
+        .select({ sessionId: refreshTokens.sessionId })
+        .from(refreshTokens)
+        .where(eq(refreshTokens.tokenHash, input.oldTokenHash))
+        .limit(1);
+      if (!family) return null;
+      // Read role for every newly issued access token; existing JWTs remain stateless.
+      const [currentUser] = await tx
+        .select({ role: users.role })
+        .from(users)
+        .innerJoin(refreshTokens, eq(refreshTokens.userId, users.id))
+        .where(eq(refreshTokens.tokenHash, input.oldTokenHash))
+        .limit(1);
+      if (!currentUser) return null;
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${family.sessionId}, 0))`,
+      );
       const [oldToken] = await tx
         .update(refreshTokens)
         .set({ consumedAt: input.now })
@@ -161,9 +239,33 @@ export class AuthRepository {
       return {
         sessionId: oldToken.sessionId,
         userId: oldToken.userId,
+        role: currentUser.role,
         expiresAt,
         absoluteExpiresAt: oldToken.absoluteExpiresAt,
       };
+    });
+  }
+
+  async revokeSessionByRefreshToken(tokenHash: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const [family] = await tx
+        .select({ sessionId: refreshTokens.sessionId })
+        .from(refreshTokens)
+        .where(eq(refreshTokens.tokenHash, tokenHash))
+        .limit(1);
+      if (!family) return;
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${family.sessionId}, 0))`,
+      );
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: new Date() })
+        .where(
+          and(
+            eq(refreshTokens.sessionId, family.sessionId),
+            isNull(refreshTokens.revokedAt),
+          ),
+        );
     });
   }
 }

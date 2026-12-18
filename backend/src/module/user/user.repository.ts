@@ -10,7 +10,7 @@ export class UserRepository {
 
   async findCurrentProfile(userId: string) {
     const [user] = await this.db
-      .select({ id: users.id, email: users.email })
+      .select({ id: users.id, email: users.email, role: users.role })
       .from(users)
       .where(eq(users.id, userId))
       .limit(1);

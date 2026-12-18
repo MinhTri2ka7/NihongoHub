@@ -8,6 +8,7 @@ import { BrandLoadingState } from '@/components/shared/brand-loading-state';
 import { Button } from '@/components/ui/button';
 import { FormMessage } from '@/components/shared/form-message';
 import { AuthField } from '../components/auth-field';
+import { LogoutFeedback } from '../components/logout-controls';
 import { AuthProfilePending } from '../components/auth-state';
 import { useAuth } from '../hooks/use-auth';
 import { useAuthRequest } from '../hooks/use-auth-request';
@@ -54,9 +55,10 @@ export function Login() {
   return (
     <div className="auth-form-container">
       <div className="form-heading">
-        <h2>{profilePending ? 'Tải hồ sơ' : 'Đăng nhập'}</h2>
-        <p>{profilePending ? 'Phiên đã được xác thực. Đang chờ thông tin tài khoản.' : 'Chào mừng bạn trở lại.'}</p>
+        <h1>{profilePending ? 'Tải hồ sơ' : 'Đăng nhập'}</h1>
+        <p>{profilePending ? 'Đã xác thực. Chưa tải được hồ sơ.' : 'Chào mừng bạn trở lại. Cùng tiếp tục học tiếng Nhật nhé!'}</p>
       </div>
+      <LogoutFeedback />
       {profilePending ? (
         <AuthProfilePending
           error={request.error}

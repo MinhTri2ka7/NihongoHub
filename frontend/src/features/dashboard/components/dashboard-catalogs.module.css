@@ -1,0 +1,57 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  min-height: 164px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 3px 0 #e1ebf1;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card:hover .title { text-decoration: underline; text-underline-offset: 3px; }
+.card:focus-visible { outline: 3px solid #087caf; outline-offset: 4px; }
+
+.icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.copy { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.meta { color: var(--accent-ink); font-size: 13px; font-weight: 850; }
+.title { font-size: 17px; font-weight: 850; line-height: 1.35; overflow-wrap: anywhere; }
+.description { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.action { margin-top: 5px; color: var(--accent-ink); font-size: 14px; font-weight: 850; }
+.state { min-height: 96px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px; border: 2px solid var(--line); border-radius: 16px; background: #fff; }
+.state p { margin: 0; color: var(--ink); font-weight: 700; }
+.partialError { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+.partialError button { margin-left: 6px; padding: 0; border: 0; background: transparent; color: var(--accent-ink); font: inherit; font-weight: 850; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+@media (max-width: 1050px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .grid { grid-auto-flow: column; grid-auto-columns: minmax(260px, 88%); grid-template-columns: none; overflow-x: auto; padding: 0 2px 9px; scroll-snap-type: x mandatory; }
+  .grid > li { scroll-snap-align: start; }
+  .card { min-height: 148px; }
+  .state { align-items: flex-start; flex-direction: column; }
+}

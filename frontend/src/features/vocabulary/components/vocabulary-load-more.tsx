@@ -1,6 +1,4 @@
-'use client';
-
-import { useEffect, useRef } from 'react';
+"use client";
 
 type VocabularyLoadMoreProps = {
   hasMore: boolean;
@@ -19,34 +17,26 @@ export function VocabularyLoadMore({
   onRetry,
   label,
 }: VocabularyLoadMoreProps) {
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const target = sentinelRef.current;
-    if (!target || !hasMore || loading || error || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) onLoadMore();
-      },
-      { rootMargin: '280px 0px' },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [error, hasMore, loading, onLoadMore]);
-
   if (!hasMore && !loading && !error) return null;
 
   return (
-    <div className="vocabulary-load-more" ref={sentinelRef}>
+    <div className="vocabulary-load-more">
       {loading ? (
-        <p role="status" aria-live="polite"><span className="spinner" aria-hidden="true" /> Đang tải thêm {label}...</p>
+        <p role="status" aria-live="polite">
+          <span className="spinner" aria-hidden="true" /> Đang tải thêm {label}
+          ...
+        </p>
       ) : error ? (
         <div role="alert">
           <span>{error}</span>
-          <button type="button" onClick={onRetry}>Thử tải lại</button>
+          <button type="button" onClick={onRetry}>
+            Thử tải lại
+          </button>
         </div>
       ) : (
-        <button type="button" onClick={onLoadMore}>Tải thêm</button>
+        <button type="button" onClick={onLoadMore}>
+          Tải thêm
+        </button>
       )}
     </div>
   );

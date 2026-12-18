@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "26b24e53-8d3c-4668-bd75-b902a5f13403",
+  "prevIds": [
+    "20c8a7d2-ddb9-4bcc-bd00-e225c56c0031"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "market_image_uploads",
+        "staging_cleaned_at"
+      ],
+      "writes": [
+        "s|col|public.market_image_uploads.staging_cleaned_at",
+        "n|col|public.market_image_uploads.staging_cleaned_at",
+        "e|col|public.market_image_uploads.staging_cleaned_at"
+      ],
+      "reads": [
+        "n|tbl|public.market_image_uploads",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_image_uploads",
+        "name": "staging_cleaned_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

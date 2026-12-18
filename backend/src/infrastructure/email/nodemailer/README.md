@@ -1,12 +1,11 @@
-# Nodemailer SMTP adapter
+# Resend adapter (giữ đường dẫn hiện có)
 
-Đã triển khai theo task email được duyệt ngày 2026-11-25. Đọc [email README](../README.md) và [backend AGENTS](../../../../AGENTS.md).
+Đã thay transport sang Resend theo yêu cầu ngày 2026-12-12. Giữ nguyên thư mục và các hàm email hiện có. Đọc [email README](../README.md) và [backend AGENTS](../../../../AGENTS.md).
 
-- SmtpEmailModule tạo một transporter qua SMTP_TRANSPORT, đăng ký SendmailService cho EMAIL_SENDER và export token này. Interface nằm trong email/interfaces/email.interface.ts.
-- Mặc định tắt. Khi bật dùng envConfig.email; module không đọc env trực tiếp. Không verify hoặc send lúc startup.
-- Port 465 dùng TLS ngay; secure=false bắt buộc STARTTLS. Giữ xác minh chứng chỉ mặc định, TLS tối thiểu 1.2. SMTP phase timeout và AbortSignal deadline đều theo SMTP_TIMEOUT_MS.
-- Tắt logger/debug và truy cập file/URL của Nodemailer; mail chỉ nhận HTML/text đã render và một người nhận. Không hỗ trợ attachment/URL nội dung tùy ý.
-- Chỉ trả messageId sau khi accepted chứa đúng mailbox, rejected rỗng và có messageId. Lỗi trả EMAIL_UNAVAILABLE; không chuyển raw lỗi SMTP/cause ra ngoài hoặc log dữ liệu.
-- onApplicationShutdown đóng transporter. Không retry tự động; timeout có thể xảy ra sau khi SMTP đã tiếp nhận, nên không khẳng định exactly-once.
+- ResendEmailModule tạo SDK client qua RESEND_CLIENT, đăng ký ResendEmailSender cho EMAIL_SENDER. Interface nằm trong email/interfaces/email.interface.ts.
+- Mặc định tắt. Khi bật dùng `envConfig.email`; module không đọc env trực tiếp. Không gọi API lúc startup.
+- Mỗi request gửi HTML/text đã render, một người nhận, `EMAIL_FROM` và `AbortSignal.timeout(RESEND_TIMEOUT_MS)`. Không hỗ trợ attachment hoặc URL nội dung tùy ý.
+- Chỉ trả messageId nếu Resend trả email ID. Lỗi API/timeout trả EMAIL_UNAVAILABLE; không chuyển raw lỗi upstream hoặc API key ra ngoài/log.
+- Không retry tự động: timeout có thể xảy ra sau khi Resend đã nhận request.
 
-Test mock createTransport/sendMail, không kết nối Gmail hoặc dịch vụ SMTP thật. Các giá trị thật chỉ nằm trong env local bị Git bỏ qua; xem email README để biết contract và lệnh kiểm chứng.
+Test mock Resend SDK, không gọi dịch vụ thật. API key chỉ nằm trong env local bị Git bỏ qua; không kiểm tra bằng cách gửi thư thật.

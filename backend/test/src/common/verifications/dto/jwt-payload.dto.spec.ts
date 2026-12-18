@@ -16,6 +16,7 @@ describe('JwtPayloadDto', () => {
   it('returns only validated claims', () => {
     const dto = JwtPayloadDto.fromVerifiedPayload({
       ...payload,
+      sid: 'session-id',
       privateField: 'private-value',
     });
     expect(dto).toBeInstanceOf(JwtPayloadDto);

@@ -25,6 +25,11 @@ export class RedisService implements OnApplicationShutdown {
     return this.client.get(key);
   }
 
+  async take(key: string): Promise<string | null> {
+    if (!this.client) throw new Error('Redis is unavailable');
+    return this.client.getDel(key);
+  }
+
   async delete(key: string): Promise<boolean> {
     if (!this.client) throw new Error('Redis is unavailable');
     return (await this.client.del(key)) > 0;

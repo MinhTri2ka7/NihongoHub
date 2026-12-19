@@ -2,6 +2,7 @@ export { users } from './users.schema.js';
 export { marketImageUploads } from './market-image-uploads.schema.js';
 export { marketAuditLogs } from './market-audit-logs.schema.js';
 export { refreshTokens } from './refresh-tokens.schema.js';
+export { oauthSessions, oauthRefreshTokens } from './oauth-sessions.schema.js';
 export { quizzes } from './quizzes.schema.js';
 export { quizQuestions } from './quiz-questions.schema.js';
 export { quizAttempts } from './quiz-attempts.schema.js';

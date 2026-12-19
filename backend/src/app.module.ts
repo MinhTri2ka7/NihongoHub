@@ -16,6 +16,8 @@ import { SqsModule } from './infrastructure/queue/sqs.module.js';
 import { EmailModule } from './infrastructure/email/email.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { VerificationsModule } from './common/verifications/verifications.module.js';
+import { OAuthModule } from './module/oauth/oauth.module.js';
+import { NihongoMcpModule } from './module/mcp/nihongo-mcp.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { VocabularyModule } from './module/vocabulary/vocabulary.module.js';
@@ -32,6 +34,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     VerificationsModule,
     AuthModule,
+    OAuthModule,
+    ...(envConfig.mcp.enabled ? [NihongoMcpModule] : []),
     UserModule,
     VocabularyModule,
     QuizModule,

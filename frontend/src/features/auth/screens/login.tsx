@@ -14,7 +14,7 @@ import { useAuth } from '../hooks/use-auth';
 import { useAuthRequest } from '../hooks/use-auth-request';
 import { loginSchema } from '../schemas/auth.schema';
 
-export function Login() {
+export function Login({ oauthRequestId }: { oauthRequestId?: string }) {
   const auth = useAuth();
   const request = useAuthRequest();
   const router = useRouter();
@@ -23,8 +23,10 @@ export function Login() {
   const profilePending = auth.status === 'profile-pending';
 
   useEffect(() => {
-    if (authenticated) router.replace('/');
-  }, [authenticated, router]);
+    if (authenticated) {
+      router.replace(oauthRequestId ? `/oauth/consent?requestId=${oauthRequestId}` : '/');
+    }
+  }, [authenticated, oauthRequestId, router]);
 
   if (authenticated) {
     return (

@@ -4,6 +4,7 @@ import { VerificationsModule } from '../../common/verifications/verifications.mo
 import { R2Module } from '../../infrastructure/storage/r2.module.js';
 import { RedisModule } from '../../infrastructure/redis/redis.module.js';
 import { AuthGuard } from '../auth/auth.guard.js';
+import { OAuthModule } from '../oauth/oauth.module.js';
 import { WalletModule } from '../wallet/wallet.module.js';
 import { MarketController } from './market.controller.js';
 import { MarketRepository } from './market.repository.js';
@@ -21,6 +22,7 @@ import { BookDownloadService } from './books/book-download.service.js';
 @Module({
   imports: [
     DatabaseModule,
+    OAuthModule,
     R2Module,
     RedisModule,
     VerificationsModule,
@@ -43,5 +45,6 @@ import { BookDownloadService } from './books/book-download.service.js';
     AdminMarketService,
     AdminMarketRepository,
   ],
+  exports: [AdminMarketService],
 })
 export class MarketModule {}

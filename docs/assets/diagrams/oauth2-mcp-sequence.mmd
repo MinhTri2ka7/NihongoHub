@@ -1,0 +1,58 @@
+sequenceDiagram
+    actor U as Quản trị viên
+    participant C as Codex
+    participant W as Next.js consent
+    participant O as OAuth Nihongo
+    participant R as Redis
+    participant D as PostgreSQL
+    participant M as MCP trong NestJS
+    participant S as Service quản trị
+    C->>O: Authorize với challenge S256, state, scope và resource
+    O->>O: Kiểm tra client và redirect URI đăng ký trước
+    O->>R: Lưu yêu cầu trong 5 phút
+    O-->>W: Mở consent bằng requestId
+    opt Chưa đăng nhập
+        U->>W: Đăng nhập Nihongo và quay lại consent
+    end
+    W->>O: Lấy chi tiết quyền bằng JWT web
+    O->>D: Kiểm tra admin đã xác minh email
+    O-->>W: Client, resource và scope
+    U->>W: Chọn cho phép hoặc từ chối
+    W->>O: Gửi quyết định kèm JWT web
+    O->>D: Kiểm tra lại admin hiện tại
+    O->>R: Tiêu thụ yêu cầu một lần
+    alt Đồng ý và yêu cầu còn hạn
+        O->>R: Lưu hash authorization code, hạn 60 giây
+        O-->>W: URL callback chứa code và state
+        W-->>C: Mở callback đã đăng ký
+        C->>O: Đổi code và verifier tại /oauth/token
+        O->>R: Lấy và xóa code, đối chiếu PKCE
+        O->>D: Kiểm tra admin, lưu phiên và hash refresh token
+        O-->>C: Access token 15 phút và refresh token
+        C->>M: Gọi tool bằng token dành cho MCP
+        M->>M: OAuthMcpAccessService xác minh JWT, issuer, audience và hạn
+        M->>D: Kiểm tra phiên còn hoạt động, admin và scope đã cấp
+        D-->>M: Trạng thái cấp quyền hiện tại
+        alt Phiên và scope tool hợp lệ
+            M->>M: Kiểm tra schema và DTO đầu vào
+            M->>S: Gọi trực tiếp service quản trị
+            S->>D: Đọc hoặc ghi qua repository nghiệp vụ
+            D-->>S: Kết quả
+            S-->>M: Dữ liệu nghiệp vụ
+            M-->>C: Kết quả tool
+        else Token, phiên hoặc quyền không hợp lệ
+            M-->>C: Từ chối truy cập
+        end
+    else Từ chối
+        O-->>W: Callback chứa access_denied và state
+        W-->>C: Chuyển kết quả từ chối
+    end
+    opt Làm mới khi phiên còn hạn
+        C->>O: Gửi refresh token
+        O->>D: Khóa phiên, kiểm tra admin và xoay hash token
+        alt Token hợp lệ, chưa dùng và phiên chưa quá 15 ngày
+            O-->>C: Cặp token mới trong phạm vi đã cấp
+        else Token đã dùng lại hoặc phiên không hợp lệ
+            O-->>C: Từ chối, thu hồi phiên khi phát hiện dùng lại
+        end
+    end

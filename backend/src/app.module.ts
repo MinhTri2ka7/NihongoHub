@@ -10,11 +10,14 @@ import { RequestLogService } from './common/logging/request-log.service.js';
 import { RequestLoggingMiddleware } from './common/middleware/request-logging.middleware.js';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { CloudwatchModule } from './infrastructure/cloudwatch/cloudwatch.module.js';
+import { LlmModule } from './infrastructure/llm/llm.module.js';
 import { R2Module } from './infrastructure/storage/r2.module.js';
 import { SqsModule } from './infrastructure/queue/sqs.module.js';
 import { EmailModule } from './infrastructure/email/email.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { VerificationsModule } from './common/verifications/verifications.module.js';
+import { OAuthModule } from './module/oauth/oauth.module.js';
+import { NihongoMcpModule } from './module/mcp/nihongo-mcp.module.js';
 import { AuthModule } from './module/auth/auth.module.js';
 import { UserModule } from './module/user/user.module.js';
 import { VocabularyModule } from './module/vocabulary/vocabulary.module.js';
@@ -22,6 +25,7 @@ import { QuizModule } from './module/quiz/quiz.module.js';
 import { GrammarModule } from './module/grammar/grammar.module.js';
 import { ProgressModule } from './module/progress/progress.module.js';
 import { MarketModule } from './module/market/market.module.js';
+import { ReaderModule } from './module/reader/reader.module.js';
 import { WalletModule } from './module/wallet/wallet.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -30,6 +34,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     VerificationsModule,
     AuthModule,
+    OAuthModule,
+    ...(envConfig.mcp.enabled ? [NihongoMcpModule] : []),
     UserModule,
     VocabularyModule,
     QuizModule,
@@ -37,6 +43,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProgressModule,
     MarketModule,
     WalletModule,
+    ReaderModule,
+    LlmModule,
     DatabaseModule,
     CloudwatchModule,
     R2Module,

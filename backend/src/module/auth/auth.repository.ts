@@ -6,6 +6,7 @@ import { ErrorCode } from '../../common/errors/error-code.js';
 import type { Database } from '../../infrastructure/database/database.types.js';
 import { users } from '../../infrastructure/database/schema/users.schema.js';
 import { refreshTokens } from '../../infrastructure/database/schema/refresh-tokens.schema.js';
+import { oauthSessions } from '../../infrastructure/database/schema/oauth-sessions.schema.js';
 
 @Injectable()
 export class AuthRepository {
@@ -150,6 +151,9 @@ export class AuthRepository {
             isNull(refreshTokens.revokedAt),
           ),
         );
+      await tx.update(oauthSessions).set({ revokedAt: now }).where(
+        and(eq(oauthSessions.userId, input.userId), isNull(oauthSessions.revokedAt)),
+      );
       return true;
     });
   }

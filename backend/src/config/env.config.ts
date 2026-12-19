@@ -3,6 +3,56 @@ import { isEmail } from 'class-validator';
 
 config({ path: ['.env.local', '.env'], quiet: true });
 
+function readOAuthConfig() {
+  const issuer = process.env.OAUTH_ISSUER?.trim() ?? '';
+  const clientId = process.env.OAUTH_CLIENT_ID?.trim() ?? '';
+  const resource = process.env.OAUTH_RESOURCE?.trim() ?? '';
+  const consentUrl = process.env.OAUTH_CONSENT_URL?.trim() ?? '';
+  const signingPrivateKey = (process.env.OAUTH_SIGNING_PRIVATE_KEY ?? '').replace(/\\n/g, '\n');
+  const keyId = process.env.OAUTH_KEY_ID?.trim() || 'v1';
+  const mcpClientId = process.env.OAUTH_MCP_CLIENT_ID?.trim() ?? '';
+  const mcpClientSecret = process.env.OAUTH_MCP_CLIENT_SECRET ?? '';
+  if ((mcpClientId || mcpClientSecret) &&
+      (!/^[A-Za-z0-9_-]{1,100}$/.test(mcpClientId) || !/^[A-Za-z0-9_-]{32,128}$/.test(mcpClientSecret)))
+    throw new Error('OAuth MCP client credentials are invalid');
+  const redirectUris = (process.env.OAUTH_REDIRECT_URIS ?? '')
+    .split(',')
+    .map((uri) => uri.trim())
+    .filter(Boolean);
+  if (!issuer && !clientId && !resource && !redirectUris.length && !signingPrivateKey && !mcpClientId && !consentUrl)
+    return { issuer, clientId, resource, redirectUris, signingPrivateKey, keyId, mcpClientId, mcpClientSecret, consentUrl };
+  if (!issuer || !resource || !signingPrivateKey || !/^[A-Za-z0-9_-]{1,32}$/.test(keyId) ||
+      !/^[A-Za-z0-9_-]{1,100}$/.test(clientId) || !redirectUris.length)
+    throw new Error('OAuth issuer, resource, client ID and redirect URIs are required together');
+  const validUrl = (value: string, isIssuer: boolean) => {
+    try {
+      const url = new URL(value);
+      const loopback = ['127.0.0.1', '[::1]'].includes(url.hostname);
+      return (
+        !url.username && !url.password && !url.hash && (!isIssuer || !url.search) &&
+        (url.protocol === 'https:' || (url.protocol === 'http:' && loopback))
+      );
+    } catch {
+      return false;
+    }
+  };
+  if (!validUrl(issuer, true) || !validUrl(resource, true) || redirectUris.some((uri) => !validUrl(uri, false)))
+    throw new Error('OAuth URLs must use HTTPS or HTTP loopback');
+  if (consentUrl) {
+    if (!/^\/(?:[A-Za-z0-9_~.-]+\/?)*$/.test(new URL(issuer).pathname))
+      throw new Error('OAuth issuer path is invalid for metadata discovery');
+    try {
+      const url = new URL(consentUrl);
+      if (url.username || url.password || url.search || url.hash ||
+          !(url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))))
+        throw new Error();
+    } catch {
+      throw new Error('OAuth consent URL must use HTTPS or HTTP loopback without query or fragment');
+    }
+  }
+  return { issuer: issuer.replace(/\/$/, ''), clientId, resource, redirectUris, signingPrivateKey, keyId, mcpClientId, mcpClientSecret, consentUrl };
+}
+
 function readEmailConfig() {
   const flag = process.env.EMAIL_ENABLED ?? 'false';
   if (!['true', 'false'].includes(flag))
@@ -142,7 +192,47 @@ function parseQueueUrls(value: string): Readonly<Record<string, string>> {
   return Object.freeze(queueUrls);
 }
 
+function readLlmConfig() {
+  const enabled = process.env.CLOUDFLARE_AI_ENABLED ?? 'false';
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID ?? '';
+  const apiToken = process.env.CLOUDFLARE_AI_API_TOKEN ?? '';
+  const model =
+    process.env.CLOUDFLARE_AI_MODEL ??
+    '@cf/deepseek-ai/deepseek-v4.1-flash-1214';
+  const timeoutMs = Number(process.env.CLOUDFLARE_AI_TIMEOUT_MS ?? 60000);
+  if (!['true', 'false'].includes(enabled)) {
+    throw new Error('CLOUDFLARE_AI_ENABLED must be true or false');
+  }
+  if (
+    enabled === 'true' &&
+    (!/^[a-fA-F0-9]{32}$/.test(accountId) ||
+      !apiToken ||
+      apiToken !== apiToken.trim() ||
+      /[\r\n]/.test(apiToken) ||
+      !/^@cf\/[A-Za-z0-9_-]+\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(model) ||
+      !Number.isSafeInteger(timeoutMs) ||
+      timeoutMs < 1000 ||
+      timeoutMs > 120000)
+  ) {
+    throw new Error(
+      'Cloudflare AI requires a valid account, token, model and timeout',
+    );
+  }
+  return { enabled: enabled === 'true', accountId, apiToken, model, timeoutMs };
+}
+
+const mcpEnabled = process.env.MCP_ENABLED ?? 'false';
+if (!['true', 'false'].includes(mcpEnabled))
+  throw new Error('MCP_ENABLED must be true or false');
+const oauthConfig = readOAuthConfig();
+if (mcpEnabled === 'true' &&
+    (!oauthConfig.issuer || oauthConfig.resource !== `${oauthConfig.issuer}/mcp`))
+  throw new Error('MCP_ENABLED requires OAUTH_RESOURCE to equal OAUTH_ISSUER/mcp');
+
 export const envConfig = {
+  oauth: oauthConfig,
+  mcp: { enabled: mcpEnabled === 'true' },
+  llm: readLlmConfig(),
   email: readEmailConfig(),
   auth: readAuthConfig(),
   nodeEnv: process.env.NODE_ENV ?? 'development',

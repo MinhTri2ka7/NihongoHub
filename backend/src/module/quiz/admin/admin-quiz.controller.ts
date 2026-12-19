@@ -31,6 +31,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthGuard } from '../../auth/auth.guard.js';
+import { OAuthScope } from '../../auth/oauth-scope.decorator.js';
 import { RolesGuard } from '../../auth/roles.guard.js';
 import { Roles } from '../../auth/roles.decorator.js';
 import { AdminContentQueryDto } from '../../../common/dto/admin-content.dto.js';
@@ -56,6 +57,7 @@ import { AdminQuizService } from './admin-quiz.service.js';
 @Controller('admin/quizzes')
 export class AdminQuizController {
   constructor(private readonly service: AdminQuizService) {}
+  @OAuthScope('content:read')
   @Get()
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
@@ -65,6 +67,7 @@ export class AdminQuizController {
   list(@Query() query: AdminContentQueryDto) {
     return this.service.list(query);
   }
+  @OAuthScope('content:read')
   @Get(':id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
@@ -74,12 +77,14 @@ export class AdminQuizController {
   get(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.service.get(id);
   }
+  @OAuthScope('content:write')
   @Post()
   @ApiOperation({ summary: 'Create a system quiz' })
   @ContentCreated({ type: AdminQuizDto })
   create(@Body() input: SaveAdminQuizDto) {
     return this.service.save(undefined, input);
   }
+  @OAuthScope('content:write')
   @Put(':id')
   @ApiOperation({
     summary: 'Save quiz and content atomically, preserving question IDs',

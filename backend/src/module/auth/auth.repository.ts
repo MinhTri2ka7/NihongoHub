@@ -151,9 +151,15 @@ export class AuthRepository {
             isNull(refreshTokens.revokedAt),
           ),
         );
-      await tx.update(oauthSessions).set({ revokedAt: now }).where(
-        and(eq(oauthSessions.userId, input.userId), isNull(oauthSessions.revokedAt)),
-      );
+      await tx
+        .update(oauthSessions)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(oauthSessions.userId, input.userId),
+            isNull(oauthSessions.revokedAt),
+          ),
+        );
       return true;
     });
   }

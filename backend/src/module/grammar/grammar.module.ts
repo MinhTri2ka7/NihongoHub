@@ -7,12 +7,13 @@ import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../../infrastructure/database/database.module.js';
 import { VerificationsModule } from '../../common/verifications/verifications.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { OAuthModule } from '../oauth/oauth.module.js';
 import { GrammarController } from './grammar.controller.js';
 import { GrammarRepository } from './grammar.repository.js';
 import { GrammarService } from './grammar.service.js';
 
 @Module({
-  imports: [AuthModule, DatabaseModule, VerificationsModule],
+  imports: [AuthModule, OAuthModule, DatabaseModule, VerificationsModule],
   controllers: [GrammarController, AdminGrammarController],
   providers: [
     RolesGuard,
@@ -22,5 +23,6 @@ import { GrammarService } from './grammar.service.js';
     GrammarRepository,
     GrammarService,
   ],
+  exports: [AdminGrammarService],
 })
 export class GrammarModule {}

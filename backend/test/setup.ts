@@ -21,6 +21,7 @@ vi.mock('@nestjs/observe', async () => {
 
 const environment = {
   NODE_ENV: 'test',
+  MCP_ENABLED: 'false',
   PORT: '3000',
   JWT_SECRET: 'test-only-jwt-secret-at-least-32-bytes-long',
   JWT_EXPIRES_IN_SECONDS: '900',

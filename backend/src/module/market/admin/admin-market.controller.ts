@@ -30,6 +30,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthGuard } from '../../auth/auth.guard.js';
+import { OAuthScope } from '../../auth/oauth-scope.decorator.js';
 import { RolesGuard } from '../../auth/roles.guard.js';
 import { Roles } from '../../auth/roles.decorator.js';
 import { AdminMarketService } from './admin-market.service.js';
@@ -77,6 +78,7 @@ type AdminRequest = { authUser: { userId: string; role: 'admin' } };
 export class AdminMarketController {
   constructor(private readonly service: AdminMarketService) {}
 
+  @OAuthScope('market:read')
   @Get('overview')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read market admin totals' })
@@ -85,6 +87,7 @@ export class AdminMarketController {
     return this.service.overview();
   }
 
+  @OAuthScope('market:read')
   @Get('products')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List products using an ID page subquery' })
@@ -93,6 +96,7 @@ export class AdminMarketController {
     return this.service.listProducts(query);
   }
 
+  @OAuthScope('market:read')
   @Get('products/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read any product, including draft and archived' })
@@ -182,6 +186,7 @@ export class AdminMarketController {
     });
   }
 
+  @OAuthScope('market:read')
   @Get('orders')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read paginated orders before joining details' })
@@ -190,6 +195,7 @@ export class AdminMarketController {
     return this.service.listOrders(query);
   }
 
+  @OAuthScope('market:read')
   @Get('orders/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read an order and its saved item snapshots' })
@@ -198,6 +204,7 @@ export class AdminMarketController {
     return this.service.getOrder(id);
   }
 
+  @OAuthScope('market:read')
   @Get('audit-logs')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read market admin mutation audit entries' })

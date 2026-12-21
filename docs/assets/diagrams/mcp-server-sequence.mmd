@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor U as Người dùng
+    participant C as Codex
+    participant M as MCP trong NestJS
+    participant O as OAuthMcpAccessService
+    participant S as Service quản trị
+    participant D as PostgreSQL
+    U->>C: Yêu cầu nội dung
+    C->>M: Gọi tool kèm access token MCP
+    M->>O: Xác minh access token dành cho resource MCP
+    O->>O: Kiểm tra chữ ký, issuer, audience và thời hạn
+    O->>D: Kiểm tra phiên còn hoạt động và admin hiện tại
+    D-->>O: Phiên và scope đã cấp
+    O-->>M: AuthInfo hợp lệ hoặc từ chối
+    alt Phiên và scope tool hợp lệ
+        M->>M: Kiểm tra schema và DTO đầu vào
+        M->>S: Gọi trực tiếp service qua dependency injection
+        S->>D: Đọc hoặc ghi qua repository nghiệp vụ
+        D-->>S: Kết quả
+        S-->>M: Dữ liệu nghiệp vụ
+        M-->>C: Kết quả tool
+    else Thiếu token, thiếu quyền hoặc phiên bị thu hồi
+        M-->>C: Từ chối hoặc lỗi cấp quyền an toàn
+    end
+    C-->>U: Hiển thị kết quả

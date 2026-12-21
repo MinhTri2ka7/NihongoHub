@@ -39,6 +39,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { AuthGuard } from '../../auth/auth.guard.js';
+import { OAuthScope } from '../../auth/oauth-scope.decorator.js';
 import { RolesGuard } from '../../auth/roles.guard.js';
 import { Roles } from '../../auth/roles.decorator.js';
 import { AdminContentQueryDto } from '../../../common/dto/admin-content.dto.js';
@@ -70,6 +71,7 @@ import { AdminGrammarService } from './admin-grammar.service.js';
 @Controller('admin/grammar')
 export class AdminGrammarController {
   constructor(private readonly service: AdminGrammarService) {}
+  @OAuthScope('content:read')
   @Get('topics')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List grammar topics with ID-first pagination' })
@@ -77,6 +79,7 @@ export class AdminGrammarController {
   topics(@Query() q: AdminContentQueryDto) {
     return this.service.listTopics(q);
   }
+  @OAuthScope('content:read')
   @Get('topics/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read grammar topic' })
@@ -84,12 +87,14 @@ export class AdminGrammarController {
   topic(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.service.getTopic(id);
   }
+  @OAuthScope('content:write')
   @Post('topics')
   @ApiOperation({ summary: 'Create grammar topic draft' })
   @ContentCreated({ type: AdminGrammarTopicDto })
   createTopic(@Body() input: SaveGrammarTopicDto) {
     return this.service.saveTopic(undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('topics/:id')
   @ApiOperation({ summary: 'Update or publish grammar topic' })
   @ContentOk({ type: AdminGrammarTopicDto })
@@ -99,6 +104,7 @@ export class AdminGrammarController {
   ) {
     return this.service.saveTopic(id, input);
   }
+  @OAuthScope('content:read')
   @Get('topics/:parentId/stages')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List grammar stages' })
@@ -109,6 +115,7 @@ export class AdminGrammarController {
   ) {
     return this.service.listStages(parentId, q);
   }
+  @OAuthScope('content:read')
   @Get('topics/:parentId/stages/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read stage in the specified topic' })
@@ -119,6 +126,7 @@ export class AdminGrammarController {
   ) {
     return this.service.getStage(parentId, id);
   }
+  @OAuthScope('content:write')
   @Post('topics/:parentId/stages')
   @ApiOperation({ summary: 'Create grammar stage' })
   @ContentCreated({ type: AdminGrammarStageDto })
@@ -128,6 +136,7 @@ export class AdminGrammarController {
   ) {
     return this.service.saveStage(parentId, undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('topics/:parentId/stages/:id')
   @ApiOperation({ summary: 'Update grammar stage' })
   @ContentOk({ type: AdminGrammarStageDto })
@@ -138,6 +147,7 @@ export class AdminGrammarController {
   ) {
     return this.service.saveStage(parentId, id, input);
   }
+  @OAuthScope('content:read')
   @Get('stages/:parentId/points')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List grammar points' })
@@ -148,6 +158,7 @@ export class AdminGrammarController {
   ) {
     return this.service.listPoints(parentId, q);
   }
+  @OAuthScope('content:read')
   @Get('stages/:parentId/points/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read point within a stage' })
@@ -158,6 +169,7 @@ export class AdminGrammarController {
   ) {
     return this.service.getPoint(parentId, id);
   }
+  @OAuthScope('content:write')
   @Post('stages/:parentId/points')
   @ApiOperation({ summary: 'Create grammar point' })
   @ContentCreated({ type: AdminGrammarPointDto })
@@ -167,6 +179,7 @@ export class AdminGrammarController {
   ) {
     return this.service.savePoint(parentId, undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('stages/:parentId/points/:id')
   @ApiOperation({ summary: 'Update grammar point' })
   @ContentOk({ type: AdminGrammarPointDto })
@@ -177,6 +190,7 @@ export class AdminGrammarController {
   ) {
     return this.service.savePoint(parentId, id, input);
   }
+  @OAuthScope('content:read')
   @Get('points/:parentId/sections')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List lesson sections' })
@@ -187,6 +201,7 @@ export class AdminGrammarController {
   ) {
     return this.service.listSections(parentId, q);
   }
+  @OAuthScope('content:read')
   @Get('points/:parentId/sections/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read lesson section' })
@@ -197,6 +212,7 @@ export class AdminGrammarController {
   ) {
     return this.service.getSection(parentId, id);
   }
+  @OAuthScope('content:write')
   @Post('points/:parentId/sections')
   @ApiOperation({ summary: 'Create structured lesson section' })
   @ContentCreated({ type: AdminGrammarSectionDto })
@@ -206,6 +222,7 @@ export class AdminGrammarController {
   ) {
     return this.service.saveSection(parentId, undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('points/:parentId/sections/:id')
   @ApiOperation({ summary: 'Update structured lesson section' })
   @ContentOk({ type: AdminGrammarSectionDto })
@@ -216,6 +233,7 @@ export class AdminGrammarController {
   ) {
     return this.service.saveSection(parentId, id, input);
   }
+  @OAuthScope('content:read')
   @Get('stages/:parentId/questions')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List stage questions' })
@@ -226,6 +244,7 @@ export class AdminGrammarController {
   ) {
     return this.service.listQuestions(parentId, q);
   }
+  @OAuthScope('content:read')
   @Get('stages/:parentId/questions/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read grammar question with subtype payload' })
@@ -236,6 +255,7 @@ export class AdminGrammarController {
   ) {
     return this.service.getQuestion(parentId, id);
   }
+  @OAuthScope('content:write')
   @Post('stages/:parentId/questions')
   @ApiOperation({ summary: 'Create grammar question and subtype atomically' })
   @ContentCreated({ type: AdminGrammarQuestionDto })
@@ -245,6 +265,7 @@ export class AdminGrammarController {
   ) {
     return this.service.saveQuestion(parentId, undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('stages/:parentId/questions/:id')
   @ApiOperation({ summary: 'Update grammar question and subtype atomically' })
   @ContentOk({ type: AdminGrammarQuestionDto })

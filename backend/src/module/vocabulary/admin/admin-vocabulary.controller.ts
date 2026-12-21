@@ -42,6 +42,7 @@ import {
   ApiConflictResponse,
   ApiNotFoundResponse,
 } from '@nestjs/swagger';
+import { OAuthScope } from '../../auth/oauth-scope.decorator.js';
 import { AuthGuard } from '../../auth/auth.guard.js';
 import { RolesGuard } from '../../auth/roles.guard.js';
 import { Roles } from '../../auth/roles.decorator.js';
@@ -73,6 +74,7 @@ import { ErrorCode } from '../../../common/errors/error-code.js';
 @Controller('admin/vocabulary')
 export class AdminVocabularyController {
   constructor(private readonly service: AdminVocabularyService) {}
+  @OAuthScope('content:read')
   @Get('words')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
@@ -82,6 +84,7 @@ export class AdminVocabularyController {
   words(@Query() q: AdminContentQueryDto) {
     return this.service.listWords(q);
   }
+  @OAuthScope('content:read')
   @Get('words/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read library word' })
@@ -89,12 +92,14 @@ export class AdminVocabularyController {
   word(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.service.getWord(id);
   }
+  @OAuthScope('content:write')
   @Post('words')
   @ApiOperation({ summary: 'Create a shared library word' })
   @ContentCreated({ type: AdminLibraryWordDto })
   createWord(@Body() input: SaveVocabularyWordDto) {
     return this.service.saveWord(undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('words/:id')
   @ApiOperation({
     summary: 'Update a shared library word with version checking',
@@ -130,6 +135,7 @@ export class AdminVocabularyController {
       });
     return this.service.importWords(file.buffer);
   }
+  @OAuthScope('content:read')
   @Get('topics')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List vocabulary admin topics' })
@@ -137,6 +143,7 @@ export class AdminVocabularyController {
   topics(@Query() q: AdminContentQueryDto) {
     return this.service.listTopics(q);
   }
+  @OAuthScope('content:read')
   @Get('topics/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read vocabulary admin topic' })
@@ -144,12 +151,14 @@ export class AdminVocabularyController {
   topic(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.service.getTopic(id);
   }
+  @OAuthScope('content:write')
   @Post('topics')
   @ApiOperation({ summary: 'Create vocabulary topic draft' })
   @ContentCreated({ type: AdminVocabularyTopicDto })
   createTopic(@Body() input: SaveVocabularyTopicDto) {
     return this.service.saveTopic(undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('topics/:id')
   @ApiOperation({ summary: 'Update or publish vocabulary topic' })
   @ContentOk({ type: AdminVocabularyTopicDto })
@@ -159,6 +168,7 @@ export class AdminVocabularyController {
   ) {
     return this.service.saveTopic(id, input);
   }
+  @OAuthScope('content:read')
   @Get('topics/:topicId/stages')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'List stages in an admin topic' })
@@ -169,6 +179,7 @@ export class AdminVocabularyController {
   ) {
     return this.service.listStages(topicId, q);
   }
+  @OAuthScope('content:read')
   @Get('topics/:topicId/stages/:id')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Read stage and ordered library words' })
@@ -179,6 +190,7 @@ export class AdminVocabularyController {
   ) {
     return this.service.getStage(topicId, id);
   }
+  @OAuthScope('content:write')
   @Post('topics/:topicId/stages')
   @ApiOperation({ summary: 'Create stage with ordered library links' })
   @ContentCreated({ type: AdminVocabularyStageDto })
@@ -188,6 +200,7 @@ export class AdminVocabularyController {
   ) {
     return this.service.saveStage(topicId, undefined, input);
   }
+  @OAuthScope('content:write')
   @Put('topics/:topicId/stages/:id')
   @ApiOperation({ summary: 'Save stage and ordered library links atomically' })
   @ContentOk({ type: AdminVocabularyStageDto })
